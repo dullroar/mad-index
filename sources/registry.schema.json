@@ -1,0 +1,660 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Source registry (JSON syntax subset of YAML 1.2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "sources"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "attribution",
+          "bias_dependencies_breaks",
+          "cadence_lag",
+          "denominator",
+          "documentation",
+          "endpoint",
+          "field_mapping",
+          "gaps",
+          "history",
+          "id",
+          "limits_auth",
+          "maintainer",
+          "missingness_revisions",
+          "origin",
+          "permissions",
+          "publisher",
+          "review_date",
+          "sample",
+          "schema_units_timestamps_version",
+          "scope",
+          "status",
+          "storage_retention",
+          "terms",
+          "transition",
+          "url"
+        ],
+        "properties": {
+          "review_date": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "schema_units_timestamps_version": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "sample": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "attribution": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "limits_auth": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "bias_dependencies_breaks": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "gaps": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "documentation": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "denominator": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "history": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "cadence_lag": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "endpoint": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "field_mapping": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "scope": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "origin": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "storage_retention": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "maintainer": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "missingness_revisions": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "publisher": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "terms": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "status": {
+            "enum": [
+              "candidate",
+              "approved",
+              "suspended",
+              "retired"
+            ]
+          },
+          "permissions": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "aggregate_publication",
+              "examples",
+              "redistribution",
+              "replay",
+              "retention",
+              "retrieval",
+              "transformation"
+            ],
+            "properties": {
+              "retrieval": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "decision",
+                  "evidence"
+                ],
+                "properties": {
+                  "decision": {
+                    "enum": [
+                      "allowed",
+                      "denied",
+                      "unresolved"
+                    ]
+                  },
+                  "evidence": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  }
+                },
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "decision": {
+                          "const": "allowed"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "evidence": {
+                          "not": {
+                            "enum": [
+                              "unresolved",
+                              "none"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "replay": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "decision",
+                  "evidence"
+                ],
+                "properties": {
+                  "decision": {
+                    "enum": [
+                      "allowed",
+                      "denied",
+                      "unresolved"
+                    ]
+                  },
+                  "evidence": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  }
+                },
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "decision": {
+                          "const": "allowed"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "evidence": {
+                          "not": {
+                            "enum": [
+                              "unresolved",
+                              "none"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "aggregate_publication": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "decision",
+                  "evidence"
+                ],
+                "properties": {
+                  "decision": {
+                    "enum": [
+                      "allowed",
+                      "denied",
+                      "unresolved"
+                    ]
+                  },
+                  "evidence": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  }
+                },
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "decision": {
+                          "const": "allowed"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "evidence": {
+                          "not": {
+                            "enum": [
+                              "unresolved",
+                              "none"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "retention": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "decision",
+                  "evidence"
+                ],
+                "properties": {
+                  "decision": {
+                    "enum": [
+                      "allowed",
+                      "denied",
+                      "unresolved"
+                    ]
+                  },
+                  "evidence": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  }
+                },
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "decision": {
+                          "const": "allowed"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "evidence": {
+                          "not": {
+                            "enum": [
+                              "unresolved",
+                              "none"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "redistribution": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "decision",
+                  "evidence"
+                ],
+                "properties": {
+                  "decision": {
+                    "enum": [
+                      "allowed",
+                      "denied",
+                      "unresolved"
+                    ]
+                  },
+                  "evidence": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  }
+                },
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "decision": {
+                          "const": "allowed"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "evidence": {
+                          "not": {
+                            "enum": [
+                              "unresolved",
+                              "none"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "examples": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "decision",
+                  "evidence"
+                ],
+                "properties": {
+                  "decision": {
+                    "enum": [
+                      "allowed",
+                      "denied",
+                      "unresolved"
+                    ]
+                  },
+                  "evidence": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  }
+                },
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "decision": {
+                          "const": "allowed"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "evidence": {
+                          "not": {
+                            "enum": [
+                              "unresolved",
+                              "none"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "transformation": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "decision",
+                  "evidence"
+                ],
+                "properties": {
+                  "decision": {
+                    "enum": [
+                      "allowed",
+                      "denied",
+                      "unresolved"
+                    ]
+                  },
+                  "evidence": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  }
+                },
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "decision": {
+                          "const": "allowed"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "evidence": {
+                          "not": {
+                            "enum": [
+                              "unresolved",
+                              "none"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "transition": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "from",
+              "reviewer",
+              "date",
+              "evidence"
+            ],
+            "properties": {
+              "from": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "reviewer": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "date": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "evidence": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "approved"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "transition": {
+                  "properties": {
+                    "from": {
+                      "enum": [
+                        "candidate",
+                        "suspended"
+                      ]
+                    },
+                    "reviewer": {
+                      "not": {
+                        "enum": [
+                          "unresolved",
+                          "none"
+                        ]
+                      }
+                    },
+                    "evidence": {
+                      "not": {
+                        "enum": [
+                          "unresolved",
+                          "none"
+                        ]
+                      }
+                    },
+                    "date": {
+                      "format": "date"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "suspended"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "transition": {
+                  "properties": {
+                    "from": {
+                      "enum": [
+                        "approved"
+                      ]
+                    },
+                    "reviewer": {
+                      "not": {
+                        "enum": [
+                          "unresolved",
+                          "none"
+                        ]
+                      }
+                    },
+                    "evidence": {
+                      "not": {
+                        "enum": [
+                          "unresolved",
+                          "none"
+                        ]
+                      }
+                    },
+                    "date": {
+                      "format": "date"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "retired"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "transition": {
+                  "properties": {
+                    "from": {
+                      "enum": [
+                        "candidate",
+                        "approved",
+                        "suspended"
+                      ]
+                    },
+                    "reviewer": {
+                      "not": {
+                        "enum": [
+                          "unresolved",
+                          "none"
+                        ]
+                      }
+                    },
+                    "evidence": {
+                      "not": {
+                        "enum": [
+                          "unresolved",
+                          "none"
+                        ]
+                      }
+                    },
+                    "date": {
+                      "format": "date"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "$comment": "Unique source IDs are additionally enforced by the loader. Date format must be asserted by validators."
+}

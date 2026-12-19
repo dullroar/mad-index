@@ -1,0 +1,371 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "review_date": "unresolved",
+      "schema_units_timestamps_version": "unresolved",
+      "sample": "unresolved",
+      "attribution": "unresolved",
+      "limits_auth": "unresolved",
+      "bias_dependencies_breaks": "unresolved",
+      "gaps": "Qualification, rights, history and sample review pending.",
+      "documentation": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+      "denominator": "unresolved",
+      "history": "unresolved",
+      "cadence_lag": "unresolved",
+      "endpoint": "unresolved",
+      "status": "candidate",
+      "field_mapping": "unresolved",
+      "scope": "unresolved",
+      "id": "cisa_kev",
+      "origin": "unresolved",
+      "storage_retention": "unresolved",
+      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+      "maintainer": "unresolved",
+      "missingness_revisions": "unresolved",
+      "publisher": "CISA",
+      "terms": "unresolved",
+      "permissions": {
+        "aggregate_publication": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        },
+        "examples": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        },
+        "redistribution": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        },
+        "replay": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        },
+        "retention": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        },
+        "retrieval": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        },
+        "transformation": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        }
+      },
+      "transition": {
+        "from": "none",
+        "reviewer": "unresolved",
+        "date": "unresolved",
+        "evidence": "unresolved"
+      }
+    },
+    {
+      "review_date": "unresolved",
+      "schema_units_timestamps_version": "unresolved",
+      "sample": "unresolved",
+      "attribution": "unresolved",
+      "limits_auth": "unresolved",
+      "bias_dependencies_breaks": "unresolved",
+      "gaps": "Qualification, rights, history and sample review pending.",
+      "documentation": "https://www.financialresearch.gov/financial-stress-index/",
+      "denominator": "unresolved",
+      "history": "unresolved",
+      "cadence_lag": "unresolved",
+      "endpoint": "unresolved",
+      "status": "candidate",
+      "field_mapping": "unresolved",
+      "scope": "unresolved",
+      "id": "ofr_fsi",
+      "origin": "unresolved",
+      "storage_retention": "unresolved",
+      "url": "https://www.financialresearch.gov/financial-stress-index/",
+      "maintainer": "unresolved",
+      "missingness_revisions": "unresolved",
+      "publisher": "Office of Financial Research",
+      "terms": "unresolved",
+      "permissions": {
+        "aggregate_publication": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        },
+        "examples": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        },
+        "redistribution": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        },
+        "replay": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        },
+        "retention": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        },
+        "retrieval": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        },
+        "transformation": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        }
+      },
+      "transition": {
+        "from": "none",
+        "reviewer": "unresolved",
+        "date": "unresolved",
+        "evidence": "unresolved"
+      }
+    },
+    {
+      "review_date": "unresolved",
+      "schema_units_timestamps_version": "unresolved",
+      "sample": "unresolved",
+      "attribution": "unresolved",
+      "limits_auth": "unresolved",
+      "bias_dependencies_breaks": "unresolved",
+      "gaps": "Qualification, rights, history and sample review pending.",
+      "documentation": "https://www.caida.org/projects/ioda/",
+      "denominator": "unresolved",
+      "history": "unresolved",
+      "cadence_lag": "unresolved",
+      "endpoint": "unresolved",
+      "status": "candidate",
+      "field_mapping": "unresolved",
+      "scope": "unresolved",
+      "id": "ioda",
+      "origin": "unresolved",
+      "storage_retention": "unresolved",
+      "url": "https://www.caida.org/projects/ioda/",
+      "maintainer": "unresolved",
+      "missingness_revisions": "unresolved",
+      "publisher": "Georgia Tech",
+      "terms": "unresolved",
+      "permissions": {
+        "aggregate_publication": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        },
+        "examples": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        },
+        "redistribution": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        },
+        "replay": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        },
+        "retention": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        },
+        "retrieval": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        },
+        "transformation": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        }
+      },
+      "transition": {
+        "from": "none",
+        "reviewer": "unresolved",
+        "date": "unresolved",
+        "evidence": "unresolved"
+      }
+    },
+    {
+      "review_date": "unresolved",
+      "schema_units_timestamps_version": "unresolved",
+      "sample": "unresolved",
+      "attribution": "unresolved",
+      "limits_auth": "unresolved",
+      "bias_dependencies_breaks": "unresolved",
+      "gaps": "Qualification, rights, history and sample review pending.",
+      "documentation": "https://data.gdacs.org/About/overview.aspx",
+      "denominator": "unresolved",
+      "history": "unresolved",
+      "cadence_lag": "unresolved",
+      "endpoint": "unresolved",
+      "status": "candidate",
+      "field_mapping": "unresolved",
+      "scope": "unresolved",
+      "id": "gdacs",
+      "origin": "unresolved",
+      "storage_retention": "unresolved",
+      "url": "https://data.gdacs.org/About/overview.aspx",
+      "maintainer": "unresolved",
+      "missingness_revisions": "unresolved",
+      "publisher": "UN and European Commission",
+      "terms": "unresolved",
+      "permissions": {
+        "aggregate_publication": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        },
+        "examples": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        },
+        "redistribution": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        },
+        "replay": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        },
+        "retention": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        },
+        "retrieval": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        },
+        "transformation": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        }
+      },
+      "transition": {
+        "from": "none",
+        "reviewer": "unresolved",
+        "date": "unresolved",
+        "evidence": "unresolved"
+      }
+    },
+    {
+      "review_date": "unresolved",
+      "schema_units_timestamps_version": "unresolved",
+      "sample": "unresolved",
+      "attribution": "unresolved",
+      "limits_auth": "unresolved",
+      "bias_dependencies_breaks": "unresolved",
+      "gaps": "Qualification, rights, history and sample review pending.",
+      "documentation": "https://portwatch.imf.org/",
+      "denominator": "unresolved",
+      "history": "unresolved",
+      "cadence_lag": "unresolved",
+      "endpoint": "unresolved",
+      "status": "candidate",
+      "field_mapping": "unresolved",
+      "scope": "unresolved",
+      "id": "imf_portwatch",
+      "origin": "unresolved",
+      "storage_retention": "unresolved",
+      "url": "https://portwatch.imf.org/",
+      "maintainer": "unresolved",
+      "missingness_revisions": "unresolved",
+      "publisher": "IMF and Oxford",
+      "terms": "unresolved",
+      "permissions": {
+        "aggregate_publication": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        },
+        "examples": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        },
+        "redistribution": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        },
+        "replay": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        },
+        "retention": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        },
+        "retrieval": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        },
+        "transformation": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        }
+      },
+      "transition": {
+        "from": "none",
+        "reviewer": "unresolved",
+        "date": "unresolved",
+        "evidence": "unresolved"
+      }
+    },
+    {
+      "review_date": "unresolved",
+      "schema_units_timestamps_version": "unresolved",
+      "sample": "unresolved",
+      "attribution": "unresolved",
+      "limits_auth": "unresolved",
+      "bias_dependencies_breaks": "unresolved",
+      "gaps": "Qualification, rights, history and sample review pending.",
+      "documentation": "https://acleddata.com/",
+      "denominator": "unresolved",
+      "history": "unresolved",
+      "cadence_lag": "unresolved",
+      "endpoint": "unresolved",
+      "status": "candidate",
+      "field_mapping": "unresolved",
+      "scope": "unresolved",
+      "id": "acled",
+      "origin": "unresolved",
+      "storage_retention": "unresolved",
+      "url": "https://acleddata.com/",
+      "maintainer": "unresolved",
+      "missingness_revisions": "unresolved",
+      "publisher": "ACLED",
+      "terms": "unresolved",
+      "permissions": {
+        "aggregate_publication": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        },
+        "examples": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        },
+        "redistribution": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        },
+        "replay": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        },
+        "retention": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        },
+        "retrieval": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        },
+        "transformation": {
+          "decision": "unresolved",
+          "evidence": "unresolved"
+        }
+      },
+      "transition": {
+        "from": "none",
+        "reviewer": "unresolved",
+        "date": "unresolved",
+        "evidence": "unresolved"
+      }
+    }
+  ]
+}
