@@ -1,0 +1,348 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Source registry (JSON syntax subset of YAML 1.2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "sources"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "attribution",
+          "bias_dependencies_breaks",
+          "cadence_lag",
+          "denominator",
+          "documentation",
+          "endpoint",
+          "field_mapping",
+          "gaps",
+          "history",
+          "limits_auth",
+          "maintainer",
+          "missingness_revisions",
+          "origin",
+          "permissions",
+          "publisher",
+          "review_date",
+          "sample",
+          "schema_units_timestamps_version",
+          "scope",
+          "source_id",
+          "status",
+          "storage_retention",
+          "terms",
+          "transition",
+          "url"
+        ],
+        "properties": {
+          "gaps": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "terms": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "source_id": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "cadence_lag": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "endpoint": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "documentation": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "storage_retention": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "publisher": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "maintainer": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "origin": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "scope": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "url": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "missingness_revisions": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "denominator": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "limits_auth": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "attribution": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "review_date": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "bias_dependencies_breaks": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "schema_units_timestamps_version": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "field_mapping": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "history": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "sample": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "status": {
+            "enum": [
+              "candidate",
+              "approved",
+              "suspended",
+              "retired"
+            ]
+          },
+          "permissions": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "aggregate_publication",
+              "examples",
+              "redistribution",
+              "replay",
+              "retention",
+              "retrieval",
+              "transformation"
+            ],
+            "properties": {
+              "aggregate_publication": {
+                "$ref": "#/$defs/permission"
+              },
+              "examples": {
+                "$ref": "#/$defs/permission"
+              },
+              "transformation": {
+                "$ref": "#/$defs/permission"
+              },
+              "retention": {
+                "$ref": "#/$defs/permission"
+              },
+              "redistribution": {
+                "$ref": "#/$defs/permission"
+              },
+              "retrieval": {
+                "$ref": "#/$defs/permission"
+              },
+              "replay": {
+                "$ref": "#/$defs/permission"
+              }
+            }
+          },
+          "transition": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "from",
+              "reviewer",
+              "date",
+              "evidence"
+            ],
+            "properties": {
+              "from": {
+                "$ref": "#/$defs/nonemptyText"
+              },
+              "reviewer": {
+                "$ref": "#/$defs/nonemptyText"
+              },
+              "date": {
+                "$ref": "#/$defs/nonemptyText"
+              },
+              "evidence": {
+                "$ref": "#/$defs/nonemptyText"
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "approved"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "transition": {
+                  "properties": {
+                    "from": {
+                      "enum": [
+                        "candidate",
+                        "suspended"
+                      ]
+                    },
+                    "reviewer": {
+                      "not": {
+                        "pattern": "^\\s*(?:[uU][nN][rR][eE][sS][oO][lL][vV][eE][dD]|[nN][oO][nN][eE])\\s*$"
+                      }
+                    },
+                    "evidence": {
+                      "not": {
+                        "pattern": "^\\s*(?:[uU][nN][rR][eE][sS][oO][lL][vV][eE][dD]|[nN][oO][nN][eE])\\s*$"
+                      }
+                    },
+                    "date": {
+                      "format": "date"
+                    }
+                  }
+                },
+                "review_date": {
+                  "format": "date"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "suspended"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "transition": {
+                  "properties": {
+                    "from": {
+                      "enum": [
+                        "approved"
+                      ]
+                    },
+                    "reviewer": {
+                      "not": {
+                        "pattern": "^\\s*(?:[uU][nN][rR][eE][sS][oO][lL][vV][eE][dD]|[nN][oO][nN][eE])\\s*$"
+                      }
+                    },
+                    "evidence": {
+                      "not": {
+                        "pattern": "^\\s*(?:[uU][nN][rR][eE][sS][oO][lL][vV][eE][dD]|[nN][oO][nN][eE])\\s*$"
+                      }
+                    },
+                    "date": {
+                      "format": "date"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "retired"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "transition": {
+                  "properties": {
+                    "from": {
+                      "enum": [
+                        "candidate",
+                        "approved",
+                        "suspended"
+                      ]
+                    },
+                    "reviewer": {
+                      "not": {
+                        "pattern": "^\\s*(?:[uU][nN][rR][eE][sS][oO][lL][vV][eE][dD]|[nN][oO][nN][eE])\\s*$"
+                      }
+                    },
+                    "evidence": {
+                      "not": {
+                        "pattern": "^\\s*(?:[uU][nN][rR][eE][sS][oO][lL][vV][eE][dD]|[nN][oO][nN][eE])\\s*$"
+                      }
+                    },
+                    "date": {
+                      "format": "date"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "$comment": "Unique source IDs and ISO calendar dates are additionally enforced by the loader. Date format must be asserted by validators.",
+  "$defs": {
+    "nonemptyText": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "permission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "evidence"
+      ],
+      "properties": {
+        "decision": {
+          "enum": [
+            "allowed",
+            "denied",
+            "unresolved"
+          ]
+        },
+        "evidence": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "decision": {
+                "const": "allowed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "evidence": {
+                "not": {
+                  "pattern": "^\\s*(?:[uU][nN][rR][eE][sS][oO][lL][vV][eE][dD]|[nN][oO][nN][eE])\\s*$"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
