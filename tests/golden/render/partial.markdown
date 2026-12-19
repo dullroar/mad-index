@@ -1,0 +1,103 @@
+# MAD-experimental-2
+
+Experimental report. Values marked NA are unavailable.
+
+- **bounds\.lower\.denominator:** 1
+- **bounds\.lower\.numerator:** 45
+- **bounds\.upper\.denominator:** 1
+- **bounds\.upper\.numerator:** 95
+- **breadth:** 1
+- **concurrence:** N/A
+- **config\_sha256:** c050fc976d77a4bef6d5936c1bf393ea904194129deefd7af91ded81d30cbf31
+- **correction:** NA
+- **coverage\.eligible:** 1
+- **coverage\.target:** 2
+- **cutoff:** 2023\-02\-24T18:00:00\+00:00
+- **domains\[0\]\.excluded:** \[\]
+- **domains\[0\]\.expected\_count:** NA
+- **domains\[0\]\.metric:** CYB\-01
+- **domains\[0\]\.missing\_dates:** \[\]
+- **domains\[0\]\.percentile\.denominator:** 1
+- **domains\[0\]\.percentile\.numerator:** 90
+- **domains\[0\]\.percentile\_display:** 90
+- **domains\[0\]\.provenance\.calendar\_id:** NA
+- **domains\[0\]\.provenance\.coverage\_end:** NA
+- **domains\[0\]\.provenance\.coverage\_start:** NA
+- **domains\[0\]\.provenance\.first\_seen\_at:** 2026\-01\-01T00:00:00\+00:00
+- **domains\[0\]\.provenance\.retrieval\_id:** 1
+- **domains\[0\]\.provenance\.sha256:** bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- **domains\[0\]\.provenance\.snapshot\_mode:** current
+- **domains\[0\]\.provenance\.source\_release\_at:** 2025\-12\-31T00:00:00\+00:00
+- **domains\[0\]\.provenance\.source\_version:** 1
+- **domains\[0\]\.quality:** valid
+- **domains\[0\]\.raw\.denominator:** 1
+- **domains\[0\]\.raw\.numerator:** 4
+- **domains\[0\]\.reason:** NA
+- **domains\[0\]\.reference\.count:** 5
+- **domains\[0\]\.reference\.end\_exclusive:** 2023\-02\-06
+- **domains\[0\]\.reference\.hash:** 704cca96ac680ea3c30ccf1f7baecf8adb9d15978c6918f6d6cc322b78e9bb23
+- **domains\[0\]\.reference\.max\.denominator:** 1
+- **domains\[0\]\.reference\.max\.numerator:** 4
+- **domains\[0\]\.reference\.median\.denominator:** 1
+- **domains\[0\]\.reference\.median\.numerator:** 2
+- **domains\[0\]\.reference\.min\.denominator:** 1
+- **domains\[0\]\.reference\.min\.numerator:** 0
+- **domains\[0\]\.reference\.start:** 2023\-01\-02
+- **domains\[0\]\.reference\.synthetic\_test:** True
+- **domains\[0\]\.reference\.vintage:** retrospective
+- **domains\[0\]\.source:** CISA Known Exploited Vulnerabilities catalog
+- **domains\[0\]\.unit:** cve\-count
+- **domains\[0\]\.valid\_count:** 0
+- **domains\[1\]\.excluded:** \[\]
+- **domains\[1\]\.expected\_count:** NA
+- **domains\[1\]\.metric:** FIN\-01
+- **domains\[1\]\.missing\_dates:** \[\]
+- **domains\[1\]\.percentile:** NA
+- **domains\[1\]\.percentile\_display:** NA
+- **domains\[1\]\.provenance\.calendar\_id:** nyse\-cash\-equity\-2023\-2026\-v1
+- **domains\[1\]\.provenance\.coverage\_end:** NA
+- **domains\[1\]\.provenance\.coverage\_start:** NA
+- **domains\[1\]\.provenance\.first\_seen\_at:** 2026\-01\-01T00:00:00\+00:00
+- **domains\[1\]\.provenance\.retrieval\_id:** 1
+- **domains\[1\]\.provenance\.sha256:** bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- **domains\[1\]\.provenance\.snapshot\_mode:** current
+- **domains\[1\]\.provenance\.source\_release\_at:** NA
+- **domains\[1\]\.provenance\.source\_version:** 1
+- **domains\[1\]\.quality:** missing
+- **domains\[1\]\.raw:** NA
+- **domains\[1\]\.reason:** missing\_input
+- **domains\[1\]\.reference\.count:** 5
+- **domains\[1\]\.reference\.end\_exclusive:** 2023\-02\-06
+- **domains\[1\]\.reference\.hash:** 8c471b492170c72ec7ab1c45e37709c033d7402148eb8023125d0435e948533e
+- **domains\[1\]\.reference\.max\.denominator:** 1
+- **domains\[1\]\.reference\.max\.numerator:** 4
+- **domains\[1\]\.reference\.median\.denominator:** 1
+- **domains\[1\]\.reference\.median\.numerator:** 2
+- **domains\[1\]\.reference\.min\.denominator:** 1
+- **domains\[1\]\.reference\.min\.numerator:** 0
+- **domains\[1\]\.reference\.start:** 2023\-01\-02
+- **domains\[1\]\.reference\.synthetic\_test:** True
+- **domains\[1\]\.reference\.vintage:** retrospective
+- **domains\[1\]\.source:** Office of Financial Research Financial Stress Index
+- **domains\[1\]\.unit:** fsi\-index
+- **domains\[1\]\.valid\_count:** 0
+- **edition\_vintage:** retrospective
+- **limitations\[0\]:** Experimental two\-domain series; not the six\-domain v1 index\.
+- **limitations\[1\]:** A percentile is not a probability, forecast, or measure of harm\.
+- **limitations\[2\]:** Inputs have coverage and revision limits; no causal AI attribution is established\.
+- **limitations\[3\]:** Bounds are arithmetic limits, not confidence intervals\.
+- **manifest\_ref:** synthetic\-manifest
+- **maximum\_observed\.metrics\[0\]:** CYB\-01
+- **maximum\_observed\.percentile\.denominator:** 1
+- **maximum\_observed\.percentile\.numerator:** 90
+- **method\_version:** 1\.0\.0
+- **release\_id:** synthetic\-edition
+- **rights:** Local experimental use only; publication and redistribution are not approved\.
+- **schema\_version:** 1
+- **score:** NA
+- **score\_display:** NA
+- **series:** MAD\-experimental\-2
+- **synthetic\_test:** True
+- **trends:** NA
+- **week\_end\_exclusive:** 2023\-02\-20
+- **week\_start:** 2023\-02\-13
