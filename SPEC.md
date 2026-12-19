@@ -1,6 +1,6 @@
 # MAD Index — Mutually Assured Disruption Index
 
-**Specification v0.2 (proposed)** · 2026-12-19
+**Specification v0.3 (proposed)** · 2026-12-19
 
 **Purpose:** Establish a reproducible, evidence-based weekly measure of observable global systemic stress and the potential for cascading disruption across interconnected systems, with explicit attention to AI as a risk amplifier and mitigator.
 
@@ -77,6 +77,8 @@ Use content-addressed or immutable snapshots where permitted. Restricted sources
 The six-domain roster is the **target v1 basket**, not an unconditional assertion that every feed will pass qualification. First vertical slice: CISA KEV and OFR FSI; then IODA, GDACS, PortWatch and ACLED. Source access below is documented, not tested by this specification. Exact paths/field names beyond those documented must be obtained from live schemas and fixtures during M0/M1. If a source cannot support its specified measure, revise the approved source contract and methodology before freezing a release; do not quietly substitute a look-alike.
 
 An incremental experimental series MAY add a qualified, distinct indicator to the existing two-domain experiment before all six target metrics qualify. Review the candidate against §3.1, record its coverage and rights, and freeze a separate metric ID, source contract, registry and method version before implementation. Prefer primary agencies and research institutions with durable data and independently documented measurement quality. A narrower hazard indicator has its own name and claims. Retain the original target sources and investigate their gaps. [Decision 0002](docs/decisions/0002-incremental-expansion.md) governs this path.
+
+An experimental roster MAY span all six domains with separately reviewed, explicitly narrower proxy contracts. Each proxy MUST disclose geographic scope, observation unit, timing, measurement differences and source limitations. A source-defined weekly reporting interval that differs from the Monday-to-Monday clock requires a reviewed assignment rule and its actual interval in the result. Such an experimental roster remains a separate series from the target v1 basket. [Decision 0004](docs/decisions/0004-six-domain-expansion.md) authorizes investigation of the remaining domains.
 
 | ID / source | Publisher, access, and frequency | Intended core metric; important qualifications |
 |---|---|---|

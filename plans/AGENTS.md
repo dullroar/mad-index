@@ -25,5 +25,7 @@ Read the list. Open only the plans whose "Read me when" line matches your task.
   Read me when: you want to see the format of a plan. (Template only. Copy this folder to start a plan.)
 * [incremental/plan.md](./incremental/plan.md)
   Read me when: you are qualifying an incremental experimental MAD domain and preserving the six-source research program.
+* [six-domain-expansion/plan.md](./six-domain-expansion/plan.md)
+  Read me when: you are qualifying the remaining MAD domains or implementing the local expanded experimental basket.
 
 <!-- END GENERATED INDEX -->
