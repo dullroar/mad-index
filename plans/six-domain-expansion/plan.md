@@ -22,8 +22,9 @@ Follow [decision 0004](../../docs/decisions/0004-six-domain-expansion.md), [SPEC
 | [s12](steps/s12.md) | Six-domain method and registry | s07 | Worker |
 | [s13](steps/s13.md) | Normalization and weekly evidence | s09, s10, s11, s12 | Worker |
 | [s15](steps/s15.md) | Strict reference and scoring | s13 | Worker |
-| [s16](steps/s16.md) | Versioned offline CLI and reports | s15 | Worker |
-| [s14](steps/s14.md) | Local real-data acceptance and replay | s16 | Operator |
+| [s16](steps/s16.md) | Versioned six-domain reports | s13 | Worker |
+| [s17](steps/s17.md) | Versioned offline CLI and replay | s15, s16 | Worker |
+| [s14](steps/s14.md) | Local real-data acceptance and replay | s17 | Operator |
 
 Run the three initial documentation reviews in disjoint worktrees. Use at most three worker jobs for independent reviews. Operator collection is limited to reviewed sources and bounds. A refused or unsuccessful qualification gets a documented disposition and does not halt independent source work. Do not approve a method until qualified evidence supports its precise roster. Source contracts that already qualified can proceed to isolated adapters while the last qualification runs. The full method requires s07 approval. Use the implementation steps, following the incremental plan's successful path for registry, strict method and schema, source adapters, normalized weekly calculations, reference/scoring, report, versioned manifest and independent replay. Preserve original two- and three-domain outputs and code-dependent release identities. Run the full level where shared changes require it and at the final plan head. Record external data receipt hashes only by permitted evidence, no raw data in Git.
 
