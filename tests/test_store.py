@@ -1,7 +1,7 @@
 import hashlib
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -18,7 +18,7 @@ class StoreTests(unittest.TestCase):
         self.store = Store(root / "blobs", root / "history" / "records.db")
         self.addCleanup(self.store.close)
         self.source = load_registry("sources/registry.yaml")["sources"][0]
-        self.meta = dict(run_id="run1", source_version="1", config_hash="abc",
+        self.meta = dict(run_id="run1", source_version="1", config_hash=hashlib.sha256(b"method").hexdigest(),
                          retrieved_at=datetime(2026, 1, 1, tzinfo=timezone.utc),
                          source_release_at=None, schema="synthetic", validator=lambda b: b == b"valid")
         self.url = "https://example.org/private-token?secret=hidden"
@@ -28,12 +28,39 @@ class StoreTests(unittest.TestCase):
             self.store.record(self.source, b"valid", request=self.url, **self.meta)
         records = self.store.records()
         self.assertEqual(len(records), 2)
+        self.assertNotEqual(records[0]["retrieval_id"], records[1]["retrieval_id"])
         self.assertEqual(records[0]["sha256"], records[1]["sha256"])
         self.assertEqual(self.store.read(self.source, records[0]["sha256"]), b"valid")
         self.assertNotIn("secret", str(records))
         self.assertNotIn("private-token", str(records))
+        self.assertEqual(len(list((self.store.root / self.source["source_id"]).iterdir())), 1)
         with self.assertRaises(Exception):
             self.store.db.execute("DELETE FROM retrievals")
+
+    def test_http_failure_and_future_release_cannot_create_blob(self):
+        self.store.record(self.source, b"valid", request=self.url, result_code=500, **self.meta)
+        metadata = dict(self.meta, source_release_at=self.meta["retrieved_at"] + timedelta(seconds=1))
+        self.store.record(self.source, b"valid", request=self.url, **metadata)
+        records = self.store.records()
+        self.assertEqual([r["failure"] for r in records], ["http", "invalid_release_time"])
+        self.assertTrue(all(r["sha256"] is None for r in records))
+
+    def test_config_hash_must_be_sha256(self):
+        with self.assertRaises(ValueError):
+            self.store.record(self.source, b"valid", request=self.url, **dict(self.meta, config_hash="abc"))
+
+    def test_successful_bounded_transport(self):
+        self.source["permissions"]["retrieval"] = {"decision": "allowed", "evidence": "test authorization"}
+        def transport(url, *, max_bytes, timeout):
+            self.assertEqual(url, self.source["endpoint"])
+            self.assertEqual((max_bytes, timeout), (100, 1))
+            return 200, b"valid", 5
+        identifier = retrieve(self.store, self.source, transport, url=self.source["endpoint"],
+                              max_bytes=100, timeout=1, **self.meta)
+        record = self.store.records()[0]
+        self.assertEqual(record["retrieval_id"], identifier)
+        self.assertEqual(record["status"], "ok")
+        self.assertEqual(self.store.read(self.source, record["sha256"]), b"valid")
 
     def test_failures_have_no_blob(self):
         self.store.record(self.source, b"valid", request=self.url, expected_length=6, **self.meta)

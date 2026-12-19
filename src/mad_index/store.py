@@ -24,7 +24,7 @@ def utc(value):
 
 
 def request_label(url):
-    """Keep only scheme, host and path; discard user info, query and fragment."""
+    """Keep only scheme and host; discard user info, path, query and fragment."""
     parsed = urlsplit(url)
     if parsed.scheme not in ("https", "http") or not parsed.hostname:
         raise ValueError("invalid request URL")
@@ -48,7 +48,8 @@ class Store:
         self.db.close()
 
     def records(self):
-        return [json.loads(row[0]) for row in self.db.execute("SELECT record FROM retrievals ORDER BY id")]
+        return [dict(json.loads(record), retrieval_id=identifier)
+                for identifier, record in self.db.execute("SELECT id, record FROM retrievals ORDER BY id")]
 
     def _append(self, record):
         with self.db:
@@ -80,9 +81,11 @@ class Store:
         """
         if not permits_use(source, "retention") or not permits_use(source, "transformation"):
             raise PermissionError("local use denied")
-        for value in (run_id, source_version, config_hash, schema):
+        for value in (run_id, source_version, schema):
             if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9_.-]{1,128}", value):
                 raise ValueError("invalid provenance identifier")
+        if not isinstance(config_hash, str) or not re.fullmatch(r"[0-9a-f]{64}", config_hash):
+            raise ValueError("invalid config hash")
         if result_code is not None and (type(result_code) is not int or not 100 <= result_code <= 599):
             raise ValueError("invalid result code")
         if record_count is not None and (type(record_count) is not int or record_count < 0):
@@ -100,6 +103,12 @@ class Store:
                   "failure": None, "length": None, "sha256": None, "locator": None}
         # Failure strings come from a fixed vocabulary, never transport exceptions.
         reason = failure if failure in {"timeout", "transport", "http", "truncated", "schema", "corrupt", "storage"} else "transport"
+        if result_code is not None and result_code != 200:
+            record["failure"] = "http"
+            return self._append(record)
+        if source_release_at and source_release_at > retrieved_at:
+            record["failure"] = "invalid_release_time"
+            return self._append(record)
         if status != "ok" or not isinstance(data, bytes):
             record["failure"] = reason
             return self._append(record)
@@ -117,9 +126,9 @@ class Store:
         if record["failure"]:
             return self._append(record)
         path = self._path(source_id, digest)
-        path.parent.mkdir(parents=True, exist_ok=True)
         temporary = None
         try:
+            path.parent.mkdir(parents=True, exist_ok=True)
             if path.exists():
                 if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
                     raise ValueError("corrupt existing blob")
@@ -141,5 +150,9 @@ class Store:
             record["failure"] = "storage"
         finally:
             if temporary is not None:
-                temporary.unlink(missing_ok=True)
+                try:
+                    temporary.unlink(missing_ok=True)
+                except OSError:
+                    record.update(status="failed", failure="storage", length=None,
+                                  sha256=None, locator=None, record_count=None)
         return self._append(record)
