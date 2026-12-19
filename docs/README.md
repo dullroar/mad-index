@@ -11,9 +11,11 @@ Edit this index by hand. Add one line each time you add a file.
 | [routing.md](./routing.md) | Which executor does which kind of work. |
 | [shortcuts.md](./shortcuts.md) | How to record and report deliberate shortcuts. |
 | [0001-prototype-scope.md](./decisions/0001-prototype-scope.md) | Scope and method for the two-domain experiment. |
+| [0002-incremental-expansion.md](./decisions/0002-incremental-expansion.md) | Approved incremental expansion strategy, acceptance and comparability. |
 | [development.md](./operations/development.md) | Prototype development and verification. |
 | [storage.md](./operations/storage.md) | Storage, rights and replay policy. |
 | [Source rights reviews](./validation/rights/) | Source access, rights and qualification findings. |
 | [Source qualification](./validation/source-qualification.md) | M0 source evidence, gaps and review decisions. |
+| [Source research inventory](./validation/source-research.md) | Retained candidates, alternative measurements and qualification priorities. |
 | [CLI guide](./operations/cli.md) | Local manifest, scoring and offline replay commands. |
 | [Event catalog](./validation/event-catalog.md) | Predeclared independent event and control weeks. |

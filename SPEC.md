@@ -1,6 +1,6 @@
 # MAD Index — Mutually Assured Disruption Index
 
-**Specification v0.1 (proposed)** · 2026-12-17
+**Specification v0.2 (proposed)** · 2026-12-19
 
 **Purpose:** Establish a reproducible, evidence-based weekly measure of observable global systemic stress and the potential for cascading disruption across interconnected systems, with explicit attention to AI as a risk amplifier and mitigator.
 
@@ -75,6 +75,8 @@ Use content-addressed or immutable snapshots where permitted. Restricted sources
 ### 3.2 Proposed core sources
 
 The six-domain roster is the **target v1 basket**, not an unconditional assertion that every feed will pass qualification. First vertical slice: CISA KEV and OFR FSI; then IODA, GDACS, PortWatch and ACLED. Source access below is documented, not tested by this specification. Exact paths/field names beyond those documented must be obtained from live schemas and fixtures during M0/M1. If a source cannot support its specified measure, revise the approved source contract and methodology before freezing a release; do not quietly substitute a look-alike.
+
+An incremental experimental series MAY add a qualified, distinct indicator to the existing two-domain experiment before all six target metrics qualify. Review the candidate against §3.1, record its coverage and rights, and freeze a separate metric ID, source contract, registry and method version before implementation. Prefer primary agencies and research institutions with durable data and independently documented measurement quality. A narrower hazard indicator has its own name and claims. Retain the original target sources and investigate their gaps. [Decision 0002](docs/decisions/0002-incremental-expansion.md) governs this path.
 
 | ID / source | Publisher, access, and frequency | Intended core metric; important qualifications |
 |---|---|---|
@@ -165,6 +167,8 @@ lower = S / 6; upper = (S + 100*k) / 6
 ```
 
 These are arithmetic bounds, not confidence intervals. The complete-case rule makes missingness visible rather than rewarding an outage of the monitoring pipeline. A new complete edition MUST NOT compare its headline difference to an incomplete edition or different method version. It may compare to last comparable week with gap explicitly shown. A two-source prototype score is named `MAD-experimental-2` (and any distinct roster separately named/versioned); it does not become part of the v1 time series.
+
+For a separately approved experimental roster of N distinct domains, the headline is the equal-weight mean of all N eligible domain scores. If any member is missing, the headline is NA and the coverage and arithmetic bounds are `eligible / N`, `S / N` and `(S + 100 * k) / N`. Freeze N and the identities before scoring. Keep each series and its reference manifests separate. A new experiment MUST pass its applicable data-quality and review gates. A narrower roster cannot satisfy the six-domain v1 gate.
 
 ### 5.5 Breadth, extremes, trend and concurrence
 

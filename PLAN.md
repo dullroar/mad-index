@@ -1,6 +1,6 @@
 # MAD Index — implementation plan
 
-**Plan v0.1** · 2026-12-17 · Companion to `SPEC.md` v0.1
+**Plan v0.2** · 2026-12-19 · Companion to `SPEC.md` v0.2
 
 ## 1. Objective and execution approach
 
@@ -170,6 +170,8 @@ The deliverable is a real end-to-end experimental pipeline, even if a source pro
 At the review checkpoint, examine where data collection, history, calendar and methodological choices were harder than expected. Refine M2 and M3 from actual evidence. A failure to qualify an input is a reason for reconsidering scope, not a reason to invent proxy data or wave through an invalid score.
 
 ## 5. M2 — Expand the basket and evidence model
+
+The [six-domain qualification review](plans/completion/records/m2-07.md) withheld contract approval. The owner selected incremental expansion on 2026-12-19. Execute [the incremental plan](plans/incremental/plan.md) to qualify and add an independent, separately versioned experimental domain. Keep the six-domain completion plan pending and the original sources in the [research inventory](docs/validation/source-research.md). Resume the original basket only with qualifying evidence and a reviewed decision.
 
 Refine the task list after M1. Proposed order is IODA and GDACS (directly test event/interval semantics), IMF PortWatch (seasonal aggregation and revisions), and ACLED (structured political violence scope and terms). Qualify in parallel only where lawful access and distinct work permit; independent adapters may be implemented independently after contracts are stable, but shared core schema and method changes must be coordinated.
 

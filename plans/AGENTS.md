@@ -23,5 +23,7 @@ Read the list. Open only the plans whose "Read me when" line matches your task.
   Read me when: you need to qualify the six MAD domains, validate the method, run private shadow editions or release and maintain the index.
 * [for-each-plan/plan.md](./for-each-plan/plan.md)
   Read me when: you want to see the format of a plan. (Template only. Copy this folder to start a plan.)
+* [incremental/plan.md](./incremental/plan.md)
+  Read me when: you are qualifying an incremental experimental MAD domain and preserving the six-source research program.
 
 <!-- END GENERATED INDEX -->
