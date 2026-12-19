@@ -79,7 +79,7 @@ def _verify_prior(root, correction, manifest, store, registry, method):
     if hashlib.sha256(canonical(identity)).hexdigest() != prior_id:
         raise ValueError("invalid prior identity")
     old = identity["manifest"]
-    if any(old[key] != manifest[key] for key in ("config_sha256", "week_start", "vintage", "reference_inputs", "reference_coverage_start", "reference_coverage_end")):
+    if any(old[key] != manifest[key] for key in ("version", "config_sha256", "week_start", "vintage", "reference_inputs", "reference_coverage_start", "reference_coverage_end")):
         raise ValueError("incompatible prior release")
     actual_id, artifacts, _ = run(store, registry, method, old)
     expected, _ = _files(old, artifacts)
@@ -152,7 +152,7 @@ def main(argv=None):
                 if not _matches(folder, files):
                     raise ValueError("release mismatch")
             elif args.command != "render":
-                stage = {"normalize": ["normalized.json"], "build-baseline": ["reference_CYB-01.json", "reference_FIN-01.json"], "score": ["score.json"]}[args.command]
+                stage = {"normalize": ["normalized.json"], "build-baseline": ["reference_" + m["id"] + ".json" for m in method["metrics"]], "score": ["score.json"]}[args.command]
                 stage_id = hashlib.sha256(canonical(manifest)).hexdigest()
                 _publish(Path(args.output) / "stages" / stage_id / args.command, {name: files[name] for name in stage})
             else:

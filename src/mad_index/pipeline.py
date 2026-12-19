@@ -4,7 +4,8 @@ import json
 import re
 from datetime import date, datetime, timedelta, timezone
 
-from .config import canonical_hash
+from .config import canonical_hash, validate_roster
+from .registry import validate_registry, permits_use
 from .normalize.records import load_snapshot, select_snapshot, Selection
 from .normalize.weekly import aggregate
 from .normalize.weeks import bounds
@@ -38,8 +39,9 @@ def canonical_date(value):
 
 
 def validate_manifest(manifest, method):
+    validate_roster(method)
     fields = {"version", "config_sha256", "week_start", "cutoff", "vintage", "evaluated_at", "inputs", "reference_inputs", "kev_coverage_start", "kev_coverage_end", "reference_coverage_start", "reference_coverage_end", "history_weeks", "correction"}
-    if not isinstance(manifest, dict) or set(manifest) != fields or type(manifest["version"]) is not int or manifest["version"] != 1:
+    if not isinstance(manifest, dict) or set(manifest) != fields or type(manifest["version"]) is not int or manifest["version"] != (1 if method["method_id"] == "MAD-experimental-2" else 2):
         raise ValueError("invalid manifest fields")
     if manifest["config_sha256"] != canonical_hash(method) or manifest["vintage"] not in ("as-of", "retrospective"):
         raise ValueError("method or vintage mismatch")
@@ -53,7 +55,7 @@ def validate_manifest(manifest, method):
         raise ValueError("invalid coverage")
     for field in ("inputs", "reference_inputs"):
       inputs = manifest[field]
-      if not isinstance(inputs, dict) or set(inputs) != {"cisa_kev", "ofr_fsi"}:
+      if not isinstance(inputs, dict) or set(inputs) != {m["source_id"] for m in method["metrics"]}:
           raise ValueError("invalid input roster")
       for pin in inputs.values():
         if pin is None:
@@ -76,7 +78,13 @@ def validate_manifest(manifest, method):
 def run(store, registry, method, manifest):
     """Return deterministic release artifacts and status from exact pinned records."""
     start, cutoff, evaluation, coverage_start, coverage_end = validate_manifest(manifest, method)
+    validate_registry(registry)
     sources = {s["source_id"]: s for s in registry["sources"]}
+    required = {m["source_id"] for m in method["metrics"]}
+    allowed = ({"cisa_kev", "ofr_fsi", "ioda", "gdacs", "imf_portwatch", "acled"}
+               if method["method_id"] == "MAD-experimental-2" else required)
+    if set(sources) != allowed or any(not all(permits_use(sources[sid], use) for use in ("retention", "transformation", "replay")) for sid in required):
+        raise ValueError("invalid registry pairing or permissions")
     cfg = manifest["config_sha256"]
     records = {r["retrieval_id"]: r for r in store.records()}
     def load(sid, pin):
@@ -102,7 +110,7 @@ def run(store, registry, method, manifest):
     ref_start = date.fromisoformat(method["reference"]["start"])
     ref_end = date.fromisoformat(method["reference"]["end_exclusive"])
     references = {}
-    for metric, sid in (("CYB-01", "cisa_kev"), ("FIN-01", "ofr_fsi")):
+    for metric, sid in ((m["id"], m["source_id"]) for m in method["metrics"]):
         selected = select_snapshot([ref_snapshots[sid]] if ref_snapshots[sid] else [], source_id=sid, config_hash=cfg, vintage="retrospective")
         weeks = []
         current = ref_start
@@ -114,9 +122,11 @@ def run(store, registry, method, manifest):
     def edition(day):
       _, week_cutoff = bounds(day, evaluation)
       weekly = []
-      for metric, sid in (("CYB-01", "cisa_kev"), ("FIN-01", "ofr_fsi")):
+      for metric, sid in ((m["id"], m["source_id"]) for m in method["metrics"]):
         original = snapshots[sid]
-        if original is None or (manifest["vintage"] == "as-of" and original.first_seen_at > week_cutoff):
+        if sid == "gfz_kp" and manifest["vintage"] == "as-of":
+            selected = Selection(None, "missing", "gfz_as_of_unqualified", "as-of", week_cutoff)
+        elif original is None or (manifest["vintage"] == "as-of" and original.first_seen_at > week_cutoff):
             pin = manifest["inputs"][sid]
             failed_reason = records[pin["retrieval_id"]].get("failure") if pin else None
             allowed_reasons = {"timeout", "transport", "http", "truncated", "schema", "corrupt", "storage", "invalid_release_time"}
@@ -133,12 +143,12 @@ def run(store, registry, method, manifest):
     package = Path(__file__).resolve().parent
     code_files = sorted(package.rglob("*.py"))
     code_hash = hashlib.sha256(canonical({str(p.relative_to(package)).replace("\\", "/"): hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest() for p in code_files})).hexdigest()
-    identity = {"manifest": manifest, "references": {k: v.sha256 for k, v in references.items()}, "registry_sha256": hashlib.sha256(canonical(registry)).hexdigest(), "code_sha256": code_hash, "schema_version": 1}
+    identity = {"manifest": manifest, "references": {k: v.sha256 for k, v in references.items()}, "registry_sha256": hashlib.sha256(canonical(registry)).hexdigest(), "code_sha256": code_hash, "schema_version": manifest["version"]}
     release_id = hashlib.sha256(canonical(identity)).hexdigest()
     artifacts = render(result, references, release_id=release_id, manifest_ref=hashlib.sha256(canonical(manifest)).hexdigest(), correction=manifest["correction"], history=history)
     artifacts.update({"reference_" + key: value.manifest_bytes for key, value in references.items()})
     artifacts["identity"] = canonical(identity)
-    artifacts["normalized"] = canonical(_encode({"inputs": manifest["inputs"], "reference_inputs": manifest["reference_inputs"], "receipts": [records[p["retrieval_id"]] for group in (manifest["inputs"], manifest["reference_inputs"]) for p in group.values() if p is not None], "edition_snapshots": {sid: asdict(item) if item else None for sid, item in snapshots.items()}, "reference_snapshots": {sid: asdict(item) if item else None for sid, item in ref_snapshots.items()}}))
+    artifacts["normalized"] = canonical(_encode({"inputs": manifest["inputs"], "reference_inputs": manifest["reference_inputs"], "receipts": [records[group[m["source_id"]]["retrieval_id"]] for group in (manifest["inputs"], manifest["reference_inputs"]) for m in method["metrics"] if group[m["source_id"]] is not None], "edition_snapshots": {sid: asdict(item) if item else None for sid, item in snapshots.items()}, "reference_snapshots": {sid: asdict(item) if item else None for sid, item in ref_snapshots.items()}}))
     report_data = json.loads(artifacts["json"])
     artifacts["score"] = canonical({"release_id": release_id, "status": "complete" if result.value is not None else "incomplete", "score": report_data["score"], "domains": report_data["domains"], "bounds": report_data["bounds"], "coverage": report_data["coverage"], "report_sha256": hashlib.sha256(artifacts["json"]).hexdigest()})
     return release_id, artifacts, "complete" if result.value is not None else "incomplete"
