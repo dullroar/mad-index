@@ -1,0 +1,42 @@
+schema_version = 1
+
+# The commands are the local gate of AGENTS.md ("Local and hosted verification").
+# scripts/check_context.py is not listed: the controls check runs the same ci profile.
+# The workflow differs in three known ways (see tests/test_levels_parity.py):
+# the PATH= prefix, the -v flag of unittest and the --report flag of the controls check.
+[levels.full]
+commands = [
+  'python3 scripts/secret_guard.py --tracked',
+  '''PATH="$(python3 -c 'from scripts.check_context import pinned, ensure_environment; print(ensure_environment(*pinned()).parent)'):$PATH" python3 -m deterministic_controls check --root . --profile ci --format json''',
+  'python3 scripts/plan_preflight.py --all',
+  '''PATH="$(python3 -c 'from scripts.check_context import pinned, ensure_environment; print(ensure_environment(*pinned()).parent)'):$PATH" python3 -c 'import deterministic_controls'''',
+  '''PATH="$(python3 -c 'from scripts.check_context import pinned, ensure_environment; print(ensure_environment(*pinned()).parent)'):$PATH" python3 -m unittest discover -v -s tests''',
+]
+timeout_minutes = 30
+ids = "unittest-verbose"
+ci_workflow = ".github/workflows/context.yml"
+ci_only = [
+  'python3 scripts/secret_guard.py --range',
+  "python3 -c 'from scripts.check_context import pinned, ensure_environment; print(ensure_environment(*pinned()).parent)' >>",
+]
+
+[[escalate]]
+paths = ["tests/fixtures/**"]
+level = "full"
+compare_ids = true
+reason = "Shared fixtures can change the result of any test."
+
+[[escalate]]
+paths = ["scripts/secret_guard.py"]
+level = "full"
+reason = "The security control runs in the full level."
+
+[[escalate]]
+paths = ["scripts/check_context.py", "scripts/controls-requirements.txt", "controls.toml"]
+level = "full"
+reason = "The shim and the pinned controls decide what the controls check runs."
+
+[[escalate]]
+paths = [".github/workflows/**"]
+level = "full"
+reason = "A workflow change can change the hosted checks."
