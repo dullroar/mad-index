@@ -39,3 +39,7 @@ driver.out
 .lock
 PAUSE
 STOP
+
+# Local data and generated reports
+/data/
+/reports/

@@ -1,0 +1,1 @@
+"""Typed offline snapshot normalization."""

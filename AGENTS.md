@@ -1,7 +1,7 @@
 # Agent contract
 
 This repository holds the proposed Mutually Assured Disruption Index.
-Use [SPEC.md](SPEC.md) for measurement rules and the [prototype plan](plans/prototype/plan.md) for work through the M1 review.
+Use [SPEC.md](SPEC.md) for measurement rules and the [prototype plan](plans/archive/prototype/plan.md) for work through the M1 review.
 
 ## Standing rules
 

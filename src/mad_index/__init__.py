@@ -1,0 +1,1 @@
+"""MAD Index prototype package."""

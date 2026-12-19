@@ -16,8 +16,8 @@ unavailable. The proposed six-domain series has separate acceptance criteria.
 
 - [Specification](SPEC.md) defines the indicators, scoring rules and limits.
 - [Original implementation plan](PLAN.md) records the reasoning and roadmap through M6.
-- [Ralph Looper plan](plans/prototype/plan.md) breaks M0 and M1 into steps with
-  dependencies, tests and operator decisions. Read the [goal](plans/prototype/goal.md) first.
+- [Ralph Looper plan](plans/archive/prototype/plan.md) breaks M0 and M1 into steps with
+  dependencies, tests and operator decisions. Read the [goal](plans/archive/prototype/goal.md) first.
 
 Public access covers this repository. Data collection, redistribution,
 scheduled runs and release of an index need separate review and permission.
@@ -37,7 +37,7 @@ scheduled runs and release of an index need separate review and permission.
 
 ```bash
 python3 scripts/build_indexes.py --check
-python3 scripts/plan_preflight.py plans/prototype
+python3 scripts/plan_preflight.py plans/archive/prototype
 python3 scripts/check_context.py
 ```
 
