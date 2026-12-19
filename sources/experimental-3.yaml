@@ -1,0 +1,188 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "gaps": "Historical as-of availability and routine access remain unresolved; no publication approved",
+      "terms": "docs/validation/rights/kev.md",
+      "source_id": "cisa_kev",
+      "cadence_lag": "Event-driven; mirror generally follows within minutes",
+      "status": "approved",
+      "endpoint": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+      "documentation": "sources/contracts/cisa_kev.md",
+      "storage_retention": "External immutable storage; local qualification and replay; review at M0 and M1",
+      "publisher": "CISA",
+      "maintainer": "prototype operator",
+      "origin": "CISA curated known exploitation",
+      "scope": "CISA curated global-relevance CVE catalog",
+      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+      "missingness_revisions": "Invalid or missing catalog is NA; retain originals and revisions",
+      "denominator": "Distinct CVEs; complete catalog required",
+      "limits_auth": "Bounded probe completed; future routine retrieval not authorized",
+      "attribution": "CISA KEV catalog",
+      "review_date": "2026-12-19",
+      "bias_dependencies_breaks": "CISA selection, detection and reporting bias; history gaps",
+      "schema_units_timestamps_version": "JSON catalog; CVE counts and ISO dates; catalog version and release timestamp",
+      "field_mapping": "cveID, dateAdded, dateReleased, count",
+      "history": "Retrospective 2023-2025 reference; official mirror starts 2025-01-27",
+      "sample": "plans/archive/prototype/records/probes.md; raw snapshots external; fixtures synthetic",
+      "permissions": {
+        "aggregate_publication": {
+          "decision": "unresolved",
+          "evidence": "plans/archive/prototype/records/probes.md: source-derived public use not authorized; docs/decisions/0003-third-domain.md"
+        },
+        "examples": {
+          "decision": "unresolved",
+          "evidence": "plans/archive/prototype/records/probes.md: source-derived public use not authorized; docs/decisions/0003-third-domain.md"
+        },
+        "redistribution": {
+          "decision": "unresolved",
+          "evidence": "plans/archive/prototype/records/probes.md: source-derived public use not authorized; docs/decisions/0003-third-domain.md"
+        },
+        "replay": {
+          "decision": "allowed",
+          "evidence": "plans/archive/prototype/records/probes.md: local experiment only; docs/decisions/0003-third-domain.md"
+        },
+        "retention": {
+          "decision": "allowed",
+          "evidence": "plans/archive/prototype/records/probes.md: local experiment only; docs/decisions/0003-third-domain.md"
+        },
+        "retrieval": {
+          "decision": "denied",
+          "evidence": "plans/archive/prototype/records/probes.md: bounded requests completed; no routine collection; docs/decisions/0003-third-domain.md"
+        },
+        "transformation": {
+          "decision": "allowed",
+          "evidence": "plans/archive/prototype/records/probes.md: local experiment only; docs/decisions/0003-third-domain.md"
+        }
+      },
+      "transition": {
+        "from": "candidate",
+        "reviewer": "delegated operator",
+        "date": "2026-12-19",
+        "evidence": "plans/archive/prototype/records/probes.md: local qualification and replay only; docs/decisions/0003-third-domain.md: extended local retrospective scope"
+      }
+    },
+    {
+      "gaps": "Historical as-of availability and routine access remain unresolved; no publication approved",
+      "terms": "docs/validation/rights/ofr.md",
+      "source_id": "ofr_fsi",
+      "cadence_lag": "US trading days; two business day lag",
+      "status": "approved",
+      "endpoint": "https://www.financialresearch.gov/financial-stress-index/data/fsi.csv",
+      "documentation": "sources/contracts/ofr_fsi.md",
+      "storage_retention": "External immutable storage; local qualification and replay; review at M0 and M1",
+      "publisher": "Office of Financial Research",
+      "maintainer": "prototype operator",
+      "origin": "OFR computed market index",
+      "scope": "Global financial market stress index",
+      "url": "https://www.financialresearch.gov/financial-stress-index/",
+      "missingness_revisions": "Expected NYSE sessions required; retain originals and revisions",
+      "denominator": "All expected NYSE sessions in week",
+      "limits_auth": "Bounded probe completed; future routine retrieval not authorized",
+      "attribution": "Office of Financial Research, Financial Stress Index",
+      "review_date": "2026-12-19",
+      "bias_dependencies_breaks": "Market-input dependence, 2023 revisions and 2026 corrections; calendar discrepancy",
+      "schema_units_timestamps_version": "CSV ten columns; signed index and ISO observation date",
+      "field_mapping": "Date, OFR FSI",
+      "history": "Latest revised 2000-2026 file; retrospective reference",
+      "sample": "plans/archive/prototype/records/probes.md; raw snapshots external; fixtures synthetic",
+      "permissions": {
+        "aggregate_publication": {
+          "decision": "unresolved",
+          "evidence": "plans/archive/prototype/records/probes.md: source-derived public use not authorized; docs/decisions/0003-third-domain.md"
+        },
+        "examples": {
+          "decision": "unresolved",
+          "evidence": "plans/archive/prototype/records/probes.md: source-derived public use not authorized; docs/decisions/0003-third-domain.md"
+        },
+        "redistribution": {
+          "decision": "unresolved",
+          "evidence": "plans/archive/prototype/records/probes.md: source-derived public use not authorized; docs/decisions/0003-third-domain.md"
+        },
+        "replay": {
+          "decision": "allowed",
+          "evidence": "plans/archive/prototype/records/probes.md: local experiment only; docs/decisions/0003-third-domain.md"
+        },
+        "retention": {
+          "decision": "allowed",
+          "evidence": "plans/archive/prototype/records/probes.md: local experiment only; docs/decisions/0003-third-domain.md"
+        },
+        "retrieval": {
+          "decision": "denied",
+          "evidence": "plans/archive/prototype/records/probes.md: bounded requests completed; no routine collection; docs/decisions/0003-third-domain.md"
+        },
+        "transformation": {
+          "decision": "allowed",
+          "evidence": "plans/archive/prototype/records/probes.md: local experiment only; docs/decisions/0003-third-domain.md"
+        }
+      },
+      "transition": {
+        "from": "candidate",
+        "reviewer": "delegated operator",
+        "date": "2026-12-19",
+        "evidence": "plans/archive/prototype/records/probes.md: local qualification and replay only; docs/decisions/0003-third-domain.md: extended local retrospective scope"
+      }
+    },
+    {
+      "gaps": "Nowcast, prospective cutoff and public release not approved",
+      "terms": "docs/validation/rights/gfz-kp.md",
+      "source_id": "gfz_kp",
+      "cadence_lag": "Three-hour slots; definitive publication typically next month",
+      "status": "approved",
+      "endpoint": "https://kp.gfz.de/app/json/?index=Kp&status=def",
+      "documentation": "sources/contracts/gfz_kp.md",
+      "storage_retention": "Licensed snapshots and receipts external; local retrospective replay",
+      "publisher": "GFZ Helmholtz Centre for Geosciences",
+      "maintainer": "experimental operator",
+      "origin": "GFZ definitive Kp from observatory K values",
+      "scope": "Global planetary geomagnetic hazard, not measured disruption",
+      "url": "https://doi.org/10.5880/Kp.0001",
+      "missingness_revisions": "56 unique valid definitive slots required; missing is NA; retain original vintages",
+      "denominator": "56 valid definitive three-hour slots per week",
+      "limits_auth": "Bounded qualification complete; routine retrieval denied",
+      "attribution": "GFZ, DOI 10.5880/Kp.0001 and Matzka et al. 2021",
+      "review_date": "2026-12-19",
+      "bias_dependencies_breaks": "Global index from observatory network; local impacts and as-of availability not established",
+      "schema_units_timestamps_version": "JSON meta, datetime, Kp and status arrays; UTC three-hour starts; dimensionless Kp",
+      "field_mapping": "meta license and source; datetime, Kp, status",
+      "history": "Retrospective reference 2023-01-02 inclusive to 2025-12-29 exclusive",
+      "sample": "plans/incremental/records/i03.md: qualified development history; synthetic fixtures only",
+      "permissions": {
+        "aggregate_publication": {
+          "decision": "denied",
+          "evidence": "docs/decisions/0003-third-domain.md: local retrospective experiment"
+        },
+        "examples": {
+          "decision": "denied",
+          "evidence": "docs/decisions/0003-third-domain.md: local retrospective experiment"
+        },
+        "redistribution": {
+          "decision": "denied",
+          "evidence": "docs/decisions/0003-third-domain.md: local retrospective experiment"
+        },
+        "replay": {
+          "decision": "allowed",
+          "evidence": "docs/decisions/0003-third-domain.md: local retrospective experiment"
+        },
+        "retention": {
+          "decision": "allowed",
+          "evidence": "docs/decisions/0003-third-domain.md: local retrospective experiment"
+        },
+        "retrieval": {
+          "decision": "denied",
+          "evidence": "docs/decisions/0003-third-domain.md: local retrospective experiment"
+        },
+        "transformation": {
+          "decision": "allowed",
+          "evidence": "docs/decisions/0003-third-domain.md: local retrospective experiment"
+        }
+      },
+      "transition": {
+        "from": "candidate",
+        "reviewer": "delegated operator",
+        "date": "2026-12-19",
+        "evidence": "docs/decisions/0003-third-domain.md: local retrospective experiment"
+      }
+    }
+  ]
+}
