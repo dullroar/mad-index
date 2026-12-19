@@ -117,3 +117,16 @@ class NormalizeTests(unittest.TestCase):
         self.assertEqual(changes(archive, current)[0].change, "added")
         with self.assertRaises(ValueError):
             changes(current, archive)
+    def test_same_release_later_receipts_and_revision(self):
+        release = datetime(2025, 1, 10, 12, tzinfo=UTC)
+        first = datetime(2025, 1, 10, 13, tzinfo=UTC)
+        second = datetime(2025, 1, 10, 14, tzinfo=UTC)
+        third = datetime(2025, 1, 10, 15, tzinfo=UTC)
+        data = kev_data([("CVE-2025-0001", "2025-01-06")], release)
+        revised = kev_data([("CVE-2025-0001", "2025-01-07")], release)
+        ids = [self.add("cisa_kev", payload, seen, release, kev.valid_catalog) for payload, seen in ((data, first), (data, second), (revised, third))]
+        a, b, c = [load_snapshot(self.store, self.sources["cisa_kev"], rid, vintage="retrospective") for rid in ids]
+        self.assertEqual(changes(a, b), ())
+        self.assertEqual(changes(b, c)[0].change, "revised")
+        with self.assertRaises(ValueError):
+            changes(c, b)

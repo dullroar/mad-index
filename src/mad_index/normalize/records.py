@@ -148,13 +148,13 @@ def select_snapshot(snapshots, *, source_id, config_hash, vintage, cutoff=None):
 
 def changes(older, newer):
     """Return added/revised/retracted observations linked to both retrievals."""
-    if not isinstance(older, Snapshot) or not isinstance(newer, Snapshot) or older.source_id != newer.source_id or older.config_hash != newer.config_hash :
+    if not isinstance(older, Snapshot) or not isinstance(newer, Snapshot) or older.source_id != newer.source_id or older.config_hash != newer.config_hash:
         raise ValueError("incompatible snapshots")
     if older.source_id == "cisa_kev":
-        if older.source_release_at is None or newer.source_release_at is None or older.source_release_at >= newer.source_release_at:
+        if older.source_release_at is None or newer.source_release_at is None or (older.source_release_at, older.first_seen_at, older.retrieval_id) >= (newer.source_release_at, newer.first_seen_at, newer.retrieval_id):
             raise ValueError("backwards publisher version")
     elif older.source_release_at is not None and newer.source_release_at is not None:
-        if older.source_release_at >= newer.source_release_at:
+        if (older.source_release_at, older.first_seen_at, older.retrieval_id) >= (newer.source_release_at, newer.first_seen_at, newer.retrieval_id):
             raise ValueError("backwards publisher version")
     elif (older.first_seen_at, older.retrieval_id) >= (newer.first_seen_at, newer.retrieval_id):
         raise ValueError("backwards retrieval order")
