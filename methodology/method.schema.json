@@ -1,0 +1,184 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "method_id",
+    "version",
+    "vintage",
+    "week",
+    "cutoff",
+    "reference",
+    "scoring",
+    "metrics",
+    "calendar"
+  ],
+  "properties": {
+    "method_id": {
+      "const": "MAD-experimental-2"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "vintage": {
+      "const": "retrospective"
+    },
+    "week": {
+      "const": "ISO Monday 00:00 UTC inclusive to next Monday exclusive"
+    },
+    "cutoff": {
+      "const": "Friday 18:00 UTC"
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end_exclusive",
+        "minimum_weeks",
+        "requires_variation"
+      ],
+      "properties": {
+        "start": {
+          "const": "2023-01-02"
+        },
+        "end_exclusive": {
+          "const": "2025-12-29"
+        },
+        "minimum_weeks": {
+          "const": 104
+        },
+        "requires_variation": {
+          "const": true
+        }
+      }
+    },
+    "scoring": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "percentile",
+        "weights",
+        "completeness",
+        "arithmetic"
+      ],
+      "properties": {
+        "percentile": {
+          "const": "empirical-midrank"
+        },
+        "weights": {
+          "const": "equal"
+        },
+        "completeness": {
+          "const": "both-required"
+        },
+        "arithmetic": {
+          "const": "exact-rational"
+        }
+      }
+    },
+    "metrics": {
+      "const": [
+        {
+          "id": "CYB-01",
+          "source_id": "cisa_kev",
+          "unit": "cve-count",
+          "precision": "integer",
+          "weight": "1/2"
+        },
+        {
+          "id": "FIN-01",
+          "source_id": "ofr_fsi",
+          "unit": "fsi-index",
+          "precision": "source-decimal-exact",
+          "weight": "1/2"
+        }
+      ]
+    },
+    "calendar": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "start",
+        "end_exclusive",
+        "weekends",
+        "early_close",
+        "full_closures",
+        "evidence"
+      ],
+      "properties": {
+        "id": {
+          "const": "nyse-cash-equity-2023-2026-v1"
+        },
+        "start": {
+          "const": "2023-01-01"
+        },
+        "end_exclusive": {
+          "const": "2027-01-01"
+        },
+        "weekends": {
+          "const": "closed"
+        },
+        "early_close": {
+          "const": "session"
+        },
+        "full_closures": {
+          "const": [
+            "2023-01-02",
+            "2023-01-16",
+            "2023-02-20",
+            "2023-04-07",
+            "2023-05-29",
+            "2023-06-19",
+            "2023-07-04",
+            "2023-09-04",
+            "2023-11-23",
+            "2023-12-25",
+            "2024-01-01",
+            "2024-01-15",
+            "2024-02-19",
+            "2024-03-29",
+            "2024-05-27",
+            "2024-06-19",
+            "2024-07-04",
+            "2024-09-02",
+            "2024-11-28",
+            "2024-12-25",
+            "2025-01-01",
+            "2025-01-09",
+            "2025-01-20",
+            "2025-02-17",
+            "2025-04-18",
+            "2025-05-26",
+            "2025-06-19",
+            "2025-07-04",
+            "2025-09-01",
+            "2025-11-27",
+            "2025-12-25",
+            "2026-01-01",
+            "2026-01-19",
+            "2026-02-16",
+            "2026-04-03",
+            "2026-05-25",
+            "2026-06-19",
+            "2026-07-03",
+            "2026-09-07",
+            "2026-11-26",
+            "2026-12-25"
+          ]
+        },
+        "evidence": {
+          "const": [
+            "https://ir.theice.com/press/news-details/2022/NYSE-Group-Announces-2023-2024-and-2025-Holiday-and-Early-Closings-Calendar/default.aspx",
+            "https://ir.theice.com/press/news-details/2023/NYSE-Group-Announces-2024-2025-and-2026-Holiday-and-Early-Closings-Calendar/default.aspx",
+            "https://ir.theice.com/press/news-details/2024/The-New-York-Stock-Exchange-Will-Close-Markets-on-January-9-to-Honor-the-Passing-of-Former-President-Jimmy-Carter-on-National-Day-of-Mourning/default.aspx"
+          ]
+        }
+      }
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MAD experimental two-domain method",
+  "description": "JSON syntax subset of YAML 1.2. Loader additionally validates source registry permissions."
+}
