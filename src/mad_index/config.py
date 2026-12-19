@@ -35,7 +35,7 @@ def _check(value, schema):
             _check(value[key], child)
     elif "const" in schema:
         expected = schema["const"]
-        if type(value) is not type(expected) or value != expected:
+        if type(value) is not type(expected) or canonical_hash(value) != canonical_hash(expected):
             raise ValueError("unsupported method value")
     elif schema.get("type") == "string":
         if not isinstance(value, str) or re.fullmatch(schema["pattern"], value) is None:
@@ -44,10 +44,47 @@ def _check(value, schema):
         raise ValueError("unsupported schema")
 
 
+_SCHEMAS = {
+    "MAD-experimental-2": ("method.schema.json", "a78d88c073addc39d9ef1cd534bc443b3f49beb211724955c24d1fabd7699b49"),
+    "MAD-experimental-3": ("experimental-3.schema.json", "015d2edfce97153cc1e90a8ede57d2fb9ca55422d6d69bd8c43a508bc9dc6e28"),
+}
+_REGISTRY_IDS = {
+    "MAD-experimental-2": {"cisa_kev", "ofr_fsi", "ioda", "gdacs", "imf_portwatch", "acled"},
+    "MAD-experimental-3": {"cisa_kev", "ofr_fsi", "gfz_kp"},
+}
+
+
+_METHOD_HASHES = {
+    "MAD-experimental-2": "c050fc976d77a4bef6d5936c1bf393ea904194129deefd7af91ded81d30cbf31",
+    "MAD-experimental-3": "59128bb60654f646d05045d5d14af185e7e928d669bb5a26a7f6ac00f8e29bec",
+}
+
+
+def validate_roster(method):
+    """Validate the complete supported method and return ordered metric IDs.
+
+    This does not validate source rights. Call validate_method for registry use.
+    """
+    if not isinstance(method, dict) or method.get("method_id") not in _METHOD_HASHES:
+        raise ValueError("unsupported method")
+    version = method.get("version")
+    if not isinstance(version, str) or re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version) is None:
+        raise ValueError("invalid method version")
+    normalized = dict(method, version="1.0.0")
+    if canonical_hash(normalized) != _METHOD_HASHES[method["method_id"]]:
+        raise ValueError("unsupported method values")
+    return tuple(metric["id"] for metric in method["metrics"])
+
+
 def validate_method(method, registry, schema):
     """Validate method structure and its offline source permissions."""
+    validate_roster(method)
+    if canonical_hash(schema) != _SCHEMAS[method["method_id"]][1]:
+        raise ValueError("unsupported schema")
     _check(method, schema)
     validate_registry(registry)
+    if {item["source_id"] for item in registry["sources"]} != _REGISTRY_IDS[method["method_id"]]:
+        raise ValueError("unsupported registry pairing")
     sources = {item["source_id"]: item for item in registry["sources"]}
     for metric in method["metrics"]:
         source = sources.get(metric["source_id"])
