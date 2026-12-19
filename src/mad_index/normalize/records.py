@@ -1,0 +1,156 @@
+"""Normalize verified complete snapshots without changing prior records.
+
+load_snapshot reads a specific Store retrieval and calls the source adapter.
+select_snapshot chooses one entire snapshot, never individual late rows.
+changes compares two snapshots and returns immutable revision/retraction events.
+"""
+from dataclasses import dataclass
+from datetime import date, datetime, timezone
+from decimal import Decimal
+import re
+import hashlib
+import json
+
+from ..collect import kev, ofr
+
+
+@dataclass(frozen=True)
+class Observation:
+    source_id: str
+    source_key: str
+    observed_date: date
+    value: Decimal | int | None
+    unit: str
+    retrieval_id: int
+    sha256: str
+    config_hash: str
+    source_version: str
+    source_release_at: datetime | None
+    first_seen_at: datetime
+    quality: str
+    reason: str | None
+    change: str = "observed"
+    previous_retrieval_id: int | None = None
+    content_hash: str | None = None
+
+
+@dataclass(frozen=True)
+class Snapshot:
+    source_id: str
+    retrieval_id: int
+    sha256: str
+    config_hash: str
+    source_version: str
+    source_release_at: datetime | None
+    first_seen_at: datetime
+    vintage: str
+    quality: str
+    reason: str | None
+    observations: tuple[Observation, ...]
+
+
+@dataclass(frozen=True)
+class Selection:
+    snapshot: Snapshot | None
+    quality: str
+    reason: str | None
+    vintage: str
+    cutoff: datetime | None
+
+
+def _utc(value):
+    if isinstance(value, str):
+        try:
+            value = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise ValueError("invalid timestamp") from exc
+    if not isinstance(value, datetime) or value.utcoffset() is None:
+        raise ValueError("aware timestamp required")
+    return value.astimezone(timezone.utc)
+
+
+def load_snapshot(store, source, retrieval_id, *, vintage, cutoff=None, snapshot_mode="current", quality="valid", reason=None):
+    """Read one stored retrieval, verify identity and normalize adapter output.
+
+    quality is valid or provisional_valid. Provisional input requires a reason.
+    The caller must establish source-specific freshness/coverage separately.
+    """
+    if vintage not in ("as-of", "retrospective"):
+        raise ValueError("invalid vintage")
+    if quality not in ("valid", "provisional_valid") or (quality == "valid" and reason is not None) or (quality == "provisional_valid" and (not isinstance(reason, str) or not reason.strip())):
+        raise ValueError("invalid quality")
+    limit = _utc(cutoff) if cutoff is not None else None
+    if vintage == "as-of" and limit is None:
+        raise ValueError("cutoff required")
+    if type(retrieval_id) is not int or retrieval_id <= 0:
+        raise ValueError("invalid retrieval id")
+    matches = [r for r in store.records() if r.get("retrieval_id") == retrieval_id]
+    if len(matches) != 1:
+        raise ValueError("retrieval not found")
+    record = matches[0]
+    sid = source.get("source_id")
+    if sid not in ("cisa_kev", "ofr_fsi") or record.get("source_id") != sid or record.get("status") != "ok":
+        raise ValueError("invalid retrieval source or status")
+    if not isinstance(record.get("config_hash"), str) or not re.fullmatch(r"[0-9a-f]{64}", record["config_hash"]) or not isinstance(record.get("source_version"), str) or not record["source_version"]:
+        raise ValueError("invalid provenance")
+    first = _utc(record.get("first_seen_at"))
+    release = _utc(record["source_release_at"]) if record.get("source_release_at") else None
+    if release is not None and release > first:
+        raise ValueError("release after first seen")
+    if vintage == "as-of" and (first > limit or (release is not None and release > limit)):
+        raise ValueError("snapshot unavailable at cutoff")
+    data = store.read(source, record["sha256"])
+    if sid == "cisa_kev":
+        adapted = kev.observations(data, record, snapshot_mode=snapshot_mode, vintage=vintage, cutoff=limit)
+        catalog = kev.parse_catalog(data)
+        fingerprints = {entry["cveID"]: hashlib.sha256(json.dumps(entry, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")).hexdigest() for entry in catalog.entries}
+        rows = [(item.cve_id, item.date_added, 1, "cve-count", fingerprints[item.cve_id]) for item in adapted]
+    else:
+        if snapshot_mode not in ("current", "archive"):
+            raise ValueError("invalid snapshot mode")
+        adapted = ofr.linked_snapshot(data, record)
+        rows = [(day.isoformat(), day, value, "fsi-index", None) for day, value in adapted["observations"].items()]
+    common = dict(source_id=sid, retrieval_id=retrieval_id, sha256=record["sha256"], config_hash=record["config_hash"], source_version=record["source_version"], source_release_at=release, first_seen_at=first, quality=quality, reason=reason)
+    items = tuple(Observation(source_key=key, observed_date=day, value=value, unit=unit, content_hash=fingerprint, **common) for key, day, value, unit, fingerprint in rows)
+    return Snapshot(vintage=vintage, observations=items, **common)
+
+
+def select_snapshot(snapshots, *, source_id, config_hash, vintage, cutoff=None):
+    """Choose latest complete verified snapshot by first-seen then retrieval ID.
+
+    Supply only snapshots returned by load_snapshot. Missing is explicit. Snapshot
+    vintage and configuration must match; an as-of cutoff never accepts late data.
+    """
+    if source_id not in ("cisa_kev", "ofr_fsi") or vintage not in ("as-of", "retrospective") or not isinstance(config_hash, str) or not re.fullmatch(r"[0-9a-f]{64}", config_hash):
+        raise ValueError("invalid selection")
+    limit = _utc(cutoff) if cutoff is not None else None
+    if vintage == "as-of" and limit is None:
+        raise ValueError("cutoff required")
+    candidates = []
+    for item in snapshots:
+        if not isinstance(item, Snapshot):
+            raise ValueError("invalid snapshot")
+        if item.source_id == source_id and item.config_hash == config_hash and item.vintage == vintage and (vintage != "as-of" or (item.first_seen_at <= limit and (item.source_release_at is None or item.source_release_at <= limit))):
+            candidates.append(item)
+    if not candidates:
+        return Selection(None, "missing", "no_eligible_snapshot", vintage, limit)
+    chosen = max(candidates, key=lambda x: (x.first_seen_at, x.retrieval_id))
+    return Selection(chosen, chosen.quality, chosen.reason, vintage, limit)
+
+
+def changes(older, newer):
+    """Return added/revised/retracted observations linked to both retrievals."""
+    if not isinstance(older, Snapshot) or not isinstance(newer, Snapshot) or older.source_id != newer.source_id or older.config_hash != newer.config_hash or (older.first_seen_at, older.retrieval_id) >= (newer.first_seen_at, newer.retrieval_id):
+        raise ValueError("incompatible snapshots")
+    before = {x.source_key: x for x in older.observations}
+    after = {x.source_key: x for x in newer.observations}
+    from dataclasses import replace
+    events = []
+    for key in sorted(before.keys() | after.keys()):
+        if key not in before:
+            events.append(replace(after[key], change="added", previous_retrieval_id=older.retrieval_id))
+        elif key not in after:
+            events.append(replace(before[key], value=None, retrieval_id=newer.retrieval_id, sha256=newer.sha256, source_version=newer.source_version, source_release_at=newer.source_release_at, first_seen_at=newer.first_seen_at, quality=newer.quality, reason=newer.reason, change="retracted", previous_retrieval_id=older.retrieval_id))
+        elif (before[key].observed_date, before[key].value, before[key].content_hash) != (after[key].observed_date, after[key].value, after[key].content_hash):
+            events.append(replace(after[key], change="revised", previous_retrieval_id=older.retrieval_id))
+    return tuple(events)
