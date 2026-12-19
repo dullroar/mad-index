@@ -1,6 +1,6 @@
 ---
 id: m0-06-acled
-status: pending
+status: done
 depends_on: [m0-05]
 touches:
   - docs/validation/rights/acled.md
@@ -8,7 +8,7 @@ lane: none
 gate: "grep -Eq '^metric: GEO-01$' docs/validation/rights/acled.md && grep -Eq '^reviewed-on: [0-9]{4}-[0-9]{2}-[0-9]{2}$' docs/validation/rights/acled.md && grep -Eq '^probe: (permitted|blocked|unresolved)$' docs/validation/rights/acled.md && grep -Eq '^evidence: .+$' docs/validation/rights/acled.md"
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "2026-12-19: focused gate above passed in Git Bash; publisher documentation review recorded in docs/validation/rights/acled.md. Probe blocked."
 ---
 
 # Review ACLED access and history
