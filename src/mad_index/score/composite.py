@@ -7,10 +7,10 @@ import re
 from statistics import median
 
 from ..config import canonical_hash, validate_roster
-from ..normalize.weekly import Weekly
+from ..normalize.weekly import Weekly, ScopedWeekly, SCOPED_METRICS
 from ..normalize.weeks import bounds
 from datetime import date, datetime, time, timedelta, timezone
-from .baseline import Reference, midrank, valid_kp
+from .baseline import Reference, midrank, valid_kp, validate_scoped_evidence, build_reference
 
 
 @dataclass(frozen=True)
@@ -80,13 +80,92 @@ def _kp_reference(manifest):
                 raise ValueError("invalid Kp release time")
 
 
-def _reference(ref, metric, cfg, version, unit, calendar, method_id):
+def _unique_json(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate reference key")
+        result[key] = value
+    return result
+
+
+def _scoped_reference(ref, manifest, method):
+    """Rebuild scoped evidence to validate every derived and serialized field."""
+    start = date.fromisoformat(manifest["start"])
+    end = date.fromisoformat(manifest["end_exclusive"])
+    if (start.isoformat() != manifest["start"] or end.isoformat() != manifest["end_exclusive"]
+            or start.weekday() != 0 or end.weekday() != 0 or not date(2023, 1, 2) <= start < end <= date(2025, 12, 29)
+            or end - start > timedelta(weeks=156)):
+        raise ValueError("invalid scoped reference bounds")
+    if type(manifest["synthetic_test"]) is not bool:
+        raise ValueError("invalid reference mode")
+    if not manifest["synthetic_test"] and (start, end) != (date(2023, 1, 2), date(2025, 12, 29)):
+        raise ValueError("invalid production reference bounds")
+    def day(value):
+        if value is None:
+            return None
+        parsed = date.fromisoformat(value)
+        if parsed.isoformat() != value:
+            raise ValueError("noncanonical date")
+        return parsed
+    def timestamp(value):
+        if value is None:
+            return None
+        parsed = datetime.fromisoformat(value)
+        if parsed.utcoffset() != timedelta(0) or parsed.isoformat() != value:
+            raise ValueError("noncanonical receipt")
+        return parsed
+    if not isinstance(manifest["eligible"], list) or not isinstance(manifest["excluded"], list):
+        raise ValueError("invalid reference rows")
+    weeks = []
+    for eligible, rows in ((True, manifest["eligible"]), (False, manifest["excluded"])):
+        for row in rows:
+            week = day(row["week"])
+            if type(row["expected_count"]) is not int or type(row["valid_count"]) is not int:
+                raise ValueError("invalid reference counts")
+            if eligible:
+                if type(row["numerator"]) is not int or type(row["denominator"]) is not int or row["denominator"] <= 0:
+                    raise ValueError("invalid reference value")
+                value = Fraction(row["numerator"], row["denominator"])
+                if manifest["metric"] == "GEO-UCDP-WEEK-01":
+                    if value.denominator != 1:
+                        raise ValueError("invalid conflict count")
+                    value = value.numerator
+                missing = ()
+            else:
+                value = None
+                if not isinstance(row["missing_dates"], list):
+                    raise ValueError("invalid missing dates")
+                missing = tuple(day(x) for x in row["missing_dates"])
+            if not isinstance(row["diagnostics"], list) or any(not isinstance(x, list) or len(x) != 2 for x in row["diagnostics"]):
+                raise ValueError("invalid reference diagnostics")
+            diagnostics = tuple(tuple(item) for item in row["diagnostics"])
+            w = ScopedWeekly(manifest["metric"], week, week + timedelta(days=7), timestamp(row["cutoff"]),
+                             manifest["vintage"], manifest["unit"], value, row["quality"], row["reason"],
+                             row["expected_count"], row["valid_count"], row["retrieval_id"], row["source_sha256"],
+                             manifest["config_hash"], row["source_version"], manifest["calendar_id"], (),
+                             timestamp(row["first_seen_at"]), timestamp(row["source_release_at"]), row["snapshot_mode"],
+                             missing, day(row["coverage_start"]), day(row["coverage_end"]), diagnostics)
+            weeks.append(w)
+    rebuilt = build_reference(weeks, method=method, metric=manifest["metric"],
+                              synthetic_test=manifest["synthetic_test"],
+                              test_period=(start, end) if manifest["synthetic_test"] else None)
+    if (rebuilt.manifest_bytes != ref.manifest_bytes or rebuilt.sha256 != ref.sha256
+            or rebuilt.values != ref.values or rebuilt.eligible != ref.eligible or rebuilt.reason != ref.reason
+            or rebuilt.synthetic_test != ref.synthetic_test or rebuilt.metric != ref.metric
+            or rebuilt.config_hash != ref.config_hash or rebuilt.method_version != ref.method_version):
+        raise ValueError("scoped reference differs from rebuilt evidence")
+
+
+def _reference(ref, metric, cfg, version, unit, calendar, method_id, method):
     if not isinstance(ref, Reference):
         raise ValueError("reference required")
     if hashlib.sha256(ref.manifest_bytes).hexdigest() != ref.sha256:
         raise ValueError("reference hash mismatch")
     try:
-        manifest = json.loads(ref.manifest_bytes)
+        manifest = json.loads(ref.manifest_bytes, object_pairs_hook=_unique_json)
+        if metric in SCOPED_METRICS:
+            _scoped_reference(ref, manifest, method)
         values = tuple(Fraction(x["numerator"], x["denominator"]) for x in manifest["eligible"])
         if metric == "HAZ-KP-01":
             _kp_reference(manifest)
@@ -99,7 +178,7 @@ def _reference(ref, metric, cfg, version, unit, calendar, method_id):
                 or manifest["vintage"] != "retrospective" or manifest["synthetic_test"] != ref.synthetic_test
                 or values != ref.values or ref.eligible != (not manifest["eligibility_reasons"])):
             raise ValueError("incompatible reference")
-    except (KeyError, TypeError, ValueError, ZeroDivisionError) as exc:
+    except (KeyError, TypeError, ValueError, ZeroDivisionError, OverflowError) as exc:
         raise ValueError("invalid reference") from exc
 
 
@@ -123,9 +202,11 @@ def score(method, weeks, references, *, synthetic_test=False):
                 or w.end != w.start + timedelta(days=7) or w.cutoff != expected_cutoff
                 or (w.start, w.end, w.cutoff, w.vintage) != (first.start, first.end, first.cutoff, first.vintage)):
             raise ValueError("incompatible weekly input")
+        if w.metric in SCOPED_METRICS:
+            validate_scoped_evidence(w)
         ref = references[w.metric]
         if ref is not None:
-            _reference(ref, w.metric, cfg, method["version"], w.unit, calendar, method["method_id"])
+            _reference(ref, w.metric, cfg, method["version"], w.unit, calendar, method["method_id"], method)
             manifest = json.loads(ref.manifest_bytes)
             if ref.synthetic_test != synthetic_test:
                 raise ValueError("reference test mode mismatch")
