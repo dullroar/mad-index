@@ -80,9 +80,12 @@ def linked_snapshot(data, retrieval):
     release = _instant(retrieval["source_release_at"]) if retrieval.get("source_release_at") else None
     if release and release > first_seen:
         raise ValueError("release after retrieval")
+    observations = parse(data)
+    if any(day > first_seen.date() or (release and day > release.date()) for day in observations):
+        raise ValueError("observation after snapshot availability")
     return {"retrieval_id": retrieval["retrieval_id"], "sha256": retrieval["sha256"],
             "first_seen_at": first_seen, "source_release_at": release,
-            "unit": UNIT, "observations": parse(data)}
+            "unit": UNIT, "observations": observations}
 
 
 def compare_revisions(old, new):
@@ -113,13 +116,19 @@ def weekly(snapshot, calendar, week_start, *, cutoff=None, vintage="retrospectiv
         raise ValueError("week outside calendar")
     if vintage not in ("as-of", "retrospective"):
         raise ValueError("invalid vintage")
+    expected = [week_start + timedelta(days=i) for i in range(7)
+                if (week_start + timedelta(days=i)).weekday() < 5
+                and (week_start + timedelta(days=i)) not in closures]
+    base = {"mean": None, "missing": [], "excluded": {}, "expected": expected,
+            "calendar_id": calendar["id"], "retrieval_id": snapshot["retrieval_id"], "vintage": vintage}
     if vintage == "as-of":
         if not isinstance(cutoff, datetime) or cutoff.utcoffset() is None:
             raise ValueError("cutoff required")
         if snapshot["first_seen_at"] > cutoff.astimezone(timezone.utc):
-            return {"eligible": False, "reason": "not_available_at_cutoff", "mean": None}
+            return dict(base, eligible=False, reason="not_available_at_cutoff")
+    if snapshot["first_seen_at"] < datetime.combine(week_end, datetime.min.time(), tzinfo=timezone.utc):
+        return dict(base, eligible=False, reason="week_not_complete")
     days = [week_start + timedelta(days=i) for i in range(7)]
-    expected = [d for d in days if d.weekday() < 5 and d not in closures]
     values = snapshot["observations"]
     missing = [d for d in expected if d not in values]
     excluded = {d: values[d] for d in days if d not in expected and d in values}
