@@ -40,8 +40,10 @@ class Composite:
     coverage: int
     target: int
     max_domain: tuple
+    max_percentile: Fraction | None
     breadth: int
     concurrence: str
+    synthetic_test: bool
 
 
 def _reference(ref, metric, cfg, version, unit, calendar):
@@ -63,10 +65,15 @@ def _reference(ref, metric, cfg, version, unit, calendar):
         raise ValueError("invalid reference") from exc
 
 
-def score(method, weeks, references):
+def score(method, weeks, references, *, synthetic_test=False):
     """Score exactly the reviewed two-domain method using matched references."""
     cfg = canonical_hash(method)
-    if method.get("method_id") != "MAD-experimental-2" or [m.get("id") for m in method.get("metrics", [])] != ["CYB-01", "FIN-01"] or method.get("scoring", {}).get("weights") != "equal":
+    metrics = method.get("metrics", [])
+    if (type(synthetic_test) is not bool or method.get("method_id") != "MAD-experimental-2"
+            or [(m.get("id"), m.get("source_id"), m.get("unit"), m.get("weight")) for m in metrics]
+            != [("CYB-01", "cisa_kev", "cve-count", "1/2"), ("FIN-01", "ofr_fsi", "fsi-index", "1/2")]
+            or method.get("scoring", {}).get("weights") != "equal"
+            or method.get("scoring", {}).get("completeness") != "both-required"):
         raise ValueError("unsupported method")
     if not isinstance(weeks, (tuple, list)) or len(weeks) != 2 or any(not isinstance(w, Weekly) for w in weeks):
         raise ValueError("two weekly inputs required")
@@ -85,12 +92,30 @@ def score(method, weeks, references):
         ref = references[w.metric]
         if ref is not None:
             _reference(ref, w.metric, cfg, method["version"], w.unit, calendar)
+            manifest = json.loads(ref.manifest_bytes)
+            if ref.synthetic_test != synthetic_test:
+                raise ValueError("reference test mode mismatch")
+            if not synthetic_test and (manifest["start"] != "2023-01-02" or manifest["end_exclusive"] != "2025-12-29"
+                                       or (ref.eligible and (len(ref.values) < 104 or len(set(ref.values)) < 2))):
+                raise ValueError("invalid production reference")
+        if w.vintage not in ("as-of", "retrospective"):
+            raise ValueError("invalid vintage")
         if w.value is None:
             if w.quality != "missing" or not w.reason:
                 raise ValueError("missing input requires reason")
             p, reason = None, w.reason
         elif w.quality not in ("valid", "provisional_valid") or (w.quality == "provisional_valid" and not w.reason):
             raise ValueError("invalid input quality")
+        elif (type(w.value) not in (int, Fraction) or (w.metric == "CYB-01" and (type(w.value) is not int or w.value < 0))
+              or type(w.retrieval_id) is not int or w.retrieval_id <= 0
+              or not isinstance(w.sha256, str) or len(w.sha256) != 64
+              or not isinstance(w.first_seen_at, datetime) or w.first_seen_at.utcoffset() is None
+              or not isinstance(w.source_version, str) or not w.source_version
+              or w.snapshot_mode not in ("current", "archive")
+              or (w.metric == "CYB-01" and w.source_release_at is None)
+              or (w.source_release_at is not None and (not isinstance(w.source_release_at, datetime) or w.source_release_at.utcoffset() is None or w.source_release_at > w.first_seen_at))
+              or (w.vintage == "as-of" and w.first_seen_at > w.cutoff)):
+            raise ValueError("invalid input provenance or value")
         elif ref is None or not ref.eligible:
             p, reason = None, "missing_reference" if ref is None else ref.reason or "ineligible_reference"
         else:
@@ -100,10 +125,11 @@ def score(method, weeks, references):
                               median(values) if values else None, min(values) if values else None, max(values) if values else None))
     scores = [d.percentile for d in domains if d.percentile is not None]
     arithmetic = arithmetic_summary(scores, 2)
+    maximum = max(scores, default=None)
     return Composite(method["method_id"], method["version"], cfg, first.start, first.cutoff, first.vintage,
                      tuple(domains), arithmetic["value"], arithmetic["lower"], arithmetic["upper"],
-                     len(scores), 2, tuple(d.metric for d in domains if d.percentile is not None and d.percentile == max(scores)),
-                     arithmetic["breadth"], "N/A") if scores else Composite(method["method_id"], method["version"], cfg, first.start, first.cutoff, first.vintage, tuple(domains), None, Fraction(0), Fraction(100), 0, 2, (), 0, "N/A")
+                     len(scores), 2, tuple(d.metric for d in domains if d.percentile is not None and d.percentile == maximum),
+                     maximum, arithmetic["breadth"], "N/A", synthetic_test)
 
 
 def arithmetic_summary(scores, target):
@@ -116,4 +142,5 @@ def arithmetic_summary(scores, target):
     breadth = sum(x >= 90 for x in values)
     return {"value": total / target if not missing else None, "lower": total / target,
             "upper": (total + 100 * missing) / target, "breadth": breadth,
-            "concurrence": "true" if breadth >= 3 else "false" if not missing else "unknown"}
+            "concurrence": "true" if breadth >= 3 else "false" if not missing else "unknown",
+            "concurrence_partial": bool(missing and breadth >= 3)}

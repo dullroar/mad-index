@@ -29,10 +29,10 @@ class CompositeTests(unittest.TestCase):
                       "retrospective", "cve-count" if metric == "CYB-01" else "fsi-index", value,
                       "missing" if value is None else "valid", "missing_input" if value is None else None,
                       None, 0, 1, "b" * 64, self.cfg, "1", None if metric == "CYB-01" else self.method["calendar"]["id"],
-                      (), datetime(2026, 1, 1, tzinfo=timezone.utc), None, "current", (), None, None)
+                      (), datetime(2026, 1, 1, tzinfo=timezone.utc), datetime(2025, 12, 31, tzinfo=timezone.utc) if metric == "CYB-01" else None, "current", (), None, None)
 
     def edition(self, i, cyb, fin):
-        return score(self.method, [self.week("CYB-01", i, cyb), self.week("FIN-01", i, fin)], self.refs)
+        return score(self.method, [self.week("CYB-01", i, cyb), self.week("FIN-01", i, fin)], self.refs, synthetic_test=True)
 
     def test_incomplete_and_full(self):
         result = self.edition(6, 4, None)
@@ -53,13 +53,16 @@ class CompositeTests(unittest.TestCase):
     def test_mismatch_and_missing_reference(self):
         w = self.week("CYB-01", 6, 1)
         with self.assertRaises(ValueError):
-            score(self.method, [replace(w, config_hash="c" * 64), self.week("FIN-01", 6, 1)], self.refs)
-        result = score(self.method, [w, self.week("FIN-01", 6, 1)], dict(self.refs, **{"CYB-01": None}))
+            score(self.method, [replace(w, config_hash="c" * 64), self.week("FIN-01", 6, 1)], self.refs, synthetic_test=True)
+        with self.assertRaises(ValueError):
+            score(self.method, [w, self.week("FIN-01", 6, 1)], self.refs)
+        result = score(self.method, [w, self.week("FIN-01", 6, 1)], dict(self.refs, **{"CYB-01": None}), synthetic_test=True)
         self.assertEqual(result.domains[0].reason, "missing_reference")
 
     def test_trend_gaps_and_method_identity(self):
         history = [self.edition(i, i % 5, i % 5) for i in range(6, 10)]
         self.assertIsNotNone(summarize(history)["four_week_mean"])
+        self.assertIsNotNone(summarize(history)["domains"]["CYB-01"]["four_week_mean"])
         gap = summarize([history[0], history[2], history[3]])
         self.assertIsNone(gap["four_week_mean"])
         gap = summarize([history[0], history[3]])
