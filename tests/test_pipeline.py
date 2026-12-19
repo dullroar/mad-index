@@ -22,7 +22,7 @@ from mad_index.collect.ofr import HEADER, valid_schema
 from mad_index.config import load_method
 from mad_index.registry import load_registry
 from mad_index.store import Store
-from test_release_identity import expected
+from test_release_identity import BASELINE_CODE_SHA256, canonical, expected
 
 
 class PipelineTests(unittest.TestCase):
@@ -105,7 +105,12 @@ class PipelineTests(unittest.TestCase):
             self.assertEqual(main(["collect", "--source", "cisa_kev"]), 3)
         for name, ident in (("complete", release), ("partial", missing["release_id"]), ("corrected", corrected["release_id"])):
             actual = (self.output / ident / "report.json").read_bytes()
-            self.assertEqual(actual, expected(name, {"complete": self.manifest, "partial": partial, "corrected": revised}[name], ROOT / "src/mad_index"))
+            manifest = {"complete": self.manifest, "partial": partial, "corrected": revised}[name]
+            baseline = json.loads(json.dumps(manifest))
+            if name == "corrected":
+                baseline["correction"]["supersedes"] = json.loads(expected("complete", self.manifest, ROOT / "src/mad_index", BASELINE_CODE_SHA256))["release_id"]
+            self.assertEqual(expected(name, baseline, ROOT / "src/mad_index", BASELINE_CODE_SHA256), (ROOT / "tests/golden/pipeline" / (name + ".json")).read_bytes())
+            self.assertEqual(actual, expected(name, manifest, ROOT / "src/mad_index"))
             self.assertEqual(hashlib.sha256(actual).hexdigest(), json.loads((self.output / ident / "hashes.json").read_bytes())["report.json"])
 
     def test_identity_changes_in_isolated_package(self):
@@ -134,10 +139,11 @@ class PipelineTests(unittest.TestCase):
             oracle = expected(name, manifest, package)
             self.assertEqual(actual, oracle)
             if name == "corrected":
+                self.assertEqual(canonical(json.loads(actual)) + b"\n", oracle)
                 for field in ("release_id", "manifest_ref"):
                     altered = json.loads(actual); altered[field] = "0" * 64
-                    self.assertNotEqual(json.dumps(altered, sort_keys=True, separators=(",", ":")).encode(), oracle)
+                    self.assertNotEqual(canonical(altered) + b"\n", oracle)
                 altered = json.loads(actual); altered["correction"]["supersedes"] = "0" * 64
-                self.assertNotEqual(json.dumps(altered, sort_keys=True, separators=(",", ":")).encode(), oracle)
+                self.assertNotEqual(canonical(altered) + b"\n", oracle)
                 altered = json.loads(actual); altered["score"]["numerator"] += 1
-                self.assertNotEqual(json.dumps(altered, sort_keys=True, separators=(",", ":")).encode(), oracle)
+                self.assertNotEqual(canonical(altered) + b"\n", oracle)
