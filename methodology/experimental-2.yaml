@@ -1,14 +1,14 @@
 {
   "method_id": "MAD-experimental-2",
   "version": "1.0.0",
-  "vintage": "retrospective",
   "week": "ISO Monday 00:00 UTC inclusive to next Monday exclusive",
   "cutoff": "Friday 18:00 UTC",
   "reference": {
     "start": "2023-01-02",
     "end_exclusive": "2025-12-29",
     "minimum_weeks": 104,
-    "requires_variation": true
+    "requires_variation": true,
+    "vintage": "retrospective"
   },
   "scoring": {
     "percentile": "empirical-midrank",

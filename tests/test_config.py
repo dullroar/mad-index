@@ -24,6 +24,8 @@ class ConfigTests(unittest.TestCase):
     def test_real_method_and_offline_permissions(self):
         method, digest = load_method(self.method_path, self.registry_path, self.schema_path)
         self.assertEqual(method, self.method)
+        self.assertEqual(method["reference"]["vintage"], "retrospective")
+        self.assertNotIn("vintage", method)
         self.assertEqual(manifest_method(method, self.registry, self.schema)["method_sha256"], digest)
         self.assertTrue(all(not permits_routine_fetch(x) for x in self.registry["sources"]))
 

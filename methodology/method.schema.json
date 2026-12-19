@@ -4,7 +4,6 @@
   "required": [
     "method_id",
     "version",
-    "vintage",
     "week",
     "cutoff",
     "reference",
@@ -20,9 +19,6 @@
       "type": "string",
       "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
     },
-    "vintage": {
-      "const": "retrospective"
-    },
     "week": {
       "const": "ISO Monday 00:00 UTC inclusive to next Monday exclusive"
     },
@@ -36,7 +32,8 @@
         "start",
         "end_exclusive",
         "minimum_weeks",
-        "requires_variation"
+        "requires_variation",
+        "vintage"
       ],
       "properties": {
         "start": {
@@ -50,6 +47,9 @@
         },
         "requires_variation": {
           "const": true
+        },
+        "vintage": {
+          "const": "retrospective"
         }
       }
     },
