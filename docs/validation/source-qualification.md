@@ -4,10 +4,10 @@ Date: 2026-12-19
 
 CISA KEV: eligible
 OFR FSI: eligible
-replay: local retrospective replay of the three retained probe snapshots, subject to M0 calendar review and M1 implementation
-recommendation: hold
+replay: local retrospective replay of the three retained probe snapshots, subject to M0 review and M1 implementation
+recommendation: proceed
 
-Eligibility here is limited to local retrospective prototype development from the recorded inputs. It is not approval for routine collection, publication, redistribution or a historical as-of claim. Hold M0 acceptance until the operator reviews the OFR calendar discrepancy and accepts or rejects the proposed convention. No score is calculated here. See the [probe record](../../plans/prototype/records/probes.md), [registry](../../sources/registry.yaml), [KEV contract](../../sources/contracts/cisa_kev.md), [OFR contract](../../sources/contracts/ofr_fsi.md), and [event catalog](event-catalog.md).
+Eligibility and the recommendation are limited to local retrospective prototype development from the recorded inputs. They do not approve routine collection, publication, redistribution or a historical as-of claim. Formal M0 review must independently check the evidence and record acceptance. No score is calculated here. See the [probe record](../../plans/prototype/records/probes.md), [registry](../../sources/registry.yaml), [KEV contract](../../sources/contracts/cisa_kev.md), [OFR contract](../../sources/contracts/ofr_fsi.md), and [event catalog](event-catalog.md).
 
 ## Two-domain evidence and gaps
 
@@ -16,7 +16,7 @@ Eligibility here is limited to local retrospective prototype development from th
 | CISA KEV | The operator approved local retention, transformation and replay. Two JSON samples have validated required fields, unique IDs and counts. The latest supports 156 nonconstant retrospective reference weeks. The [review](rights/kev.md) describes CC0 and third-party exclusions. | The 2025 mirror snapshot and latest snapshot do not prove all past releases, corrections or cutoff availability. Verify changes and keep originals. A failed or incomplete catalog is NA, not zero. |
 | OFR FSI | The operator approved local retention, transformation and replay of the published OFR-computed index with credit. The sampled ten-column CSV contains finite numeric values and unique dated records. The contract uses the signed global column and exact decimal values. | The latest revised file is retrospective. It contains 748 of 749 expected NYSE sessions: 2024-02-14 is missing. Exclude that week; 155 complete nonconstant weeks remain under the proposed calendar. The file also contains 31 rows on full NYSE closures. Preserve and audit those rows. |
 
-The proposed prototype convention treats NYSE cash-equity sessions, including early closes, as expected dates and excludes full closure dates from the mean. OFR's broader holiday convention is unresolved. The presence of all 31 closure rows makes this a material open interpretation, not evidence that OFR intended their exclusion. M0 review must explicitly accept or reject the convention before implementation. A different normative rule requires separate review and versioning; do not silently change SPEC. Source dates and later HTTP modification times do not prove historical cutoff availability. Both feeds need independently evidenced vintages for as-of claims.
+The arbiter accepted the NYSE cash-equity session convention for this local retrospective prototype on 2026-12-19. Scheduled and exceptional full-day closures are excluded from the mean; early closes are sessions. Preserve and audit all 31 closure-date rows. OFR's broader holiday convention remains unresolved; the rows do not establish OFR's intent. SPEC section 4.2 requires expected trading-day observations and a calendar. Record sensitivity to the calendar and review and version a future amendment if new evidence warrants a different rule. Formal M0 review independently checks this evidence and decision. Source dates and later HTTP modification times do not prove historical cutoff availability. Both feeds need independently evidenced vintages for as-of claims.
 
 ## Other candidates
 
@@ -39,4 +39,4 @@ Keep each permitted blob immutable in external source-separated content-addresse
 
 The M0-08 focused gate passed 12 tests with no skips. The reported Linux full gate passed 125 tests with one preexisting historical template skip; that skip is not a pass for the skipped test. M0-07 recorded nine synthetic diagnostics. These checks do not establish production adapter correctness or an as-of history. M1 still owes adapter, cutoff, missingness, revision and deterministic replay tests.
 
-M0 review must decide the calendar, review retained evidence and local rights, and accept or reject progression. Review access limits before any further request. Publication and routine collection require separate decisions. The [predeclared event catalog](event-catalog.md) is an independent usefulness check, not an ingestion test or predictive validation. Its holdout remains unseen.
+M0 review must independently review the calendar decision, retained evidence and local rights, and accept or reject progression. Review access limits before any further request. Publication and routine collection require separate decisions. The [predeclared event catalog](event-catalog.md) is an independent usefulness check, not an ingestion test or predictive validation. Its holdout remains unseen.
