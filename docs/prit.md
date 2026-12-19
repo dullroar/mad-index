@@ -74,9 +74,9 @@ The target is 1500 characters.
 - Azure DevOps. Steps 3 to 5 call the GitHub REST API with `gh api`. A host check in `scripts/prit-lib.sh` and calls to `az repos pr` are the work to do.
 - Conflict resolution. The scripts stop and report.
 
-## Install in another repository (repo-template only)
+## Install in another repository
 
-The two install scripts live only in repo-template. They are not copied to other repositories.
+The two install scripts are also present in this repository. A test in `tests/test_prit.py` exercises `prit-install-into.sh`.
 
 Run `scripts/prit-install-into.sh <path-of-repository>`. Add `--update` to replace an older copy of the skill files. It copies the skill (both copies) and the scripts, and it never overwrites a different file.
 
