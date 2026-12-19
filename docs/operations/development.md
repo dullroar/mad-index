@@ -33,3 +33,5 @@ Prototype CI runs the environment test once in its early step, compiles the pack
 | Retrieval integrity and immutable provenance | `test_store`, `test_normalize` |
 
 The synthetic pipeline exercises the standard CLI entry point in process with sockets blocked. It compares complete, partial and corrected JSON golden bytes and checks artifact hashes and repeated replay. Renderer tests separately own CSV and Markdown goldens and escaping. The CLI test owns subprocess launch, tampering and operational failures. These checks do not establish source rights, live availability, source historical vintages, independent replay by another reviewer or hosted workflow results.
+
+The prototype workflow pins Ubuntu 24.04 because the pinned Python 3.12.8 build is available for that runner. Ubuntu latest moved to 26.04, for which setup-python could not find that exact build. Review runner and interpreter compatibility together before changing either pin.
