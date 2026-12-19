@@ -25,6 +25,7 @@ class Observation:
     sha256: str
     config_hash: str
     source_version: str
+    snapshot_mode: str
     source_release_at: datetime | None
     first_seen_at: datetime
     quality: str
@@ -41,6 +42,7 @@ class Snapshot:
     sha256: str
     config_hash: str
     source_version: str
+    snapshot_mode: str
     source_release_at: datetime | None
     first_seen_at: datetime
     vintage: str
@@ -110,13 +112,16 @@ def load_snapshot(store, source, retrieval_id, *, vintage, cutoff=None, snapshot
             raise ValueError("invalid snapshot mode")
         adapted = ofr.linked_snapshot(data, record)
         rows = [(day.isoformat(), day, value, "fsi-index", None) for day, value in adapted["observations"].items()]
-    common = dict(source_id=sid, retrieval_id=retrieval_id, sha256=record["sha256"], config_hash=record["config_hash"], source_version=record["source_version"], source_release_at=release, first_seen_at=first, quality=quality, reason=reason)
+    common = dict(source_id=sid, retrieval_id=retrieval_id, sha256=record["sha256"], config_hash=record["config_hash"], source_version=record["source_version"], snapshot_mode=snapshot_mode, source_release_at=release, first_seen_at=first, quality=quality, reason=reason)
     items = tuple(Observation(source_key=key, observed_date=day, value=value, unit=unit, content_hash=fingerprint, **common) for key, day, value, unit, fingerprint in rows)
     return Snapshot(vintage=vintage, observations=items, **common)
 
 
 def select_snapshot(snapshots, *, source_id, config_hash, vintage, cutoff=None):
-    """Choose latest complete verified snapshot by first-seen then retrieval ID.
+    """Choose KEV by publisher release, then first-seen and retrieval ID.
+
+    For OFR, use publisher release ordering only when all eligible snapshots
+    have release times; otherwise use first-seen and retrieval ID.
 
     Supply only snapshots returned by load_snapshot. Missing is explicit. Snapshot
     vintage and configuration must match; an as-of cutoff never accepts late data.
@@ -134,14 +139,25 @@ def select_snapshot(snapshots, *, source_id, config_hash, vintage, cutoff=None):
             candidates.append(item)
     if not candidates:
         return Selection(None, "missing", "no_eligible_snapshot", vintage, limit)
-    chosen = max(candidates, key=lambda x: (x.first_seen_at, x.retrieval_id))
+    use_release = source_id == "cisa_kev" or all(x.source_release_at is not None for x in candidates)
+    if use_release and any(x.source_release_at is None for x in candidates):
+        raise ValueError("missing source release")
+    chosen = max(candidates, key=lambda x: ((x.source_release_at if use_release else x.first_seen_at), x.first_seen_at, x.retrieval_id))
     return Selection(chosen, chosen.quality, chosen.reason, vintage, limit)
 
 
 def changes(older, newer):
     """Return added/revised/retracted observations linked to both retrievals."""
-    if not isinstance(older, Snapshot) or not isinstance(newer, Snapshot) or older.source_id != newer.source_id or older.config_hash != newer.config_hash or (older.first_seen_at, older.retrieval_id) >= (newer.first_seen_at, newer.retrieval_id):
+    if not isinstance(older, Snapshot) or not isinstance(newer, Snapshot) or older.source_id != newer.source_id or older.config_hash != newer.config_hash :
         raise ValueError("incompatible snapshots")
+    if older.source_id == "cisa_kev":
+        if older.source_release_at is None or newer.source_release_at is None or older.source_release_at >= newer.source_release_at:
+            raise ValueError("backwards publisher version")
+    elif older.source_release_at is not None and newer.source_release_at is not None:
+        if older.source_release_at >= newer.source_release_at:
+            raise ValueError("backwards publisher version")
+    elif (older.first_seen_at, older.retrieval_id) >= (newer.first_seen_at, newer.retrieval_id):
+        raise ValueError("backwards retrieval order")
     before = {x.source_key: x for x in older.observations}
     after = {x.source_key: x for x in newer.observations}
     from dataclasses import replace
@@ -150,7 +166,7 @@ def changes(older, newer):
         if key not in before:
             events.append(replace(after[key], change="added", previous_retrieval_id=older.retrieval_id))
         elif key not in after:
-            events.append(replace(before[key], value=None, retrieval_id=newer.retrieval_id, sha256=newer.sha256, source_version=newer.source_version, source_release_at=newer.source_release_at, first_seen_at=newer.first_seen_at, quality=newer.quality, reason=newer.reason, change="retracted", previous_retrieval_id=older.retrieval_id))
+            events.append(replace(before[key], value=None, retrieval_id=newer.retrieval_id, sha256=newer.sha256, source_version=newer.source_version, source_release_at=newer.source_release_at, first_seen_at=newer.first_seen_at, quality="missing", reason="retracted_from_snapshot", snapshot_mode=newer.snapshot_mode, change="retracted", previous_retrieval_id=older.retrieval_id))
         elif (before[key].observed_date, before[key].value, before[key].content_hash) != (after[key].observed_date, after[key].value, after[key].content_hash):
             events.append(replace(after[key], change="revised", previous_retrieval_id=older.retrieval_id))
     return tuple(events)

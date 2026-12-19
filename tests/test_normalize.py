@@ -54,6 +54,7 @@ class NormalizeTests(unittest.TestCase):
         events = changes(old, recent)
         self.assertEqual([o.change for o in events], ["revised", "retracted", "added"])
         self.assertIsNone(events[1].value)
+        self.assertEqual((events[1].quality, events[1].reason), ("missing", "retracted_from_snapshot"))
         self.assertEqual(events[1].previous_retrieval_id, ia)
         self.assertEqual(old.observations[0].observed_date.isoformat(), "2025-01-06")
         with self.assertRaises(ValueError):
@@ -100,3 +101,19 @@ class NormalizeTests(unittest.TestCase):
         self.assertEqual(select_snapshot([old, new], source_id="ofr_fsi", config_hash=HASH, vintage="as-of", cutoff=b).snapshot, new)
         self.assertEqual(select_snapshot([old], source_id="ofr_fsi", config_hash="b" * 64, vintage="as-of", cutoff=b).quality, "missing")
         self.assertEqual(changes(old, new)[0].change, "revised")
+
+    def test_kev_publisher_order_over_retrieval_order(self):
+        current_release = datetime(2026, 12, 18, 19, tzinfo=UTC)
+        old_release = datetime(2025, 1, 24, 15, tzinfo=UTC)
+        first = datetime(2026, 12, 19, 16, 8, 42, tzinfo=UTC)
+        second = datetime(2026, 12, 19, 16, 8, 43, tzinfo=UTC)
+        current_id = self.add("cisa_kev", kev_data([("CVE-2025-0001", "2025-01-06"), ("CVE-2025-0002", "2025-01-07")], current_release), first, current_release, kev.valid_catalog)
+        archive_id = self.add("cisa_kev", kev_data([("CVE-2025-0001", "2025-01-06")], old_release), second, old_release, kev.valid_catalog)
+        current = load_snapshot(self.store, self.sources["cisa_kev"], current_id, vintage="retrospective", snapshot_mode="current")
+        archive = load_snapshot(self.store, self.sources["cisa_kev"], archive_id, vintage="retrospective", snapshot_mode="archive")
+        selected = select_snapshot([archive, current], source_id="cisa_kev", config_hash=HASH, vintage="retrospective")
+        self.assertEqual(selected.snapshot, current)
+        self.assertEqual((archive.snapshot_mode, archive.observations[0].snapshot_mode), ("archive", "archive"))
+        self.assertEqual(changes(archive, current)[0].change, "added")
+        with self.assertRaises(ValueError):
+            changes(current, archive)
