@@ -4,6 +4,10 @@ import hashlib
 import json
 from pathlib import Path
 import sys
+import os
+import shutil
+import sqlite3
+import tempfile
 
 from .config import load_method
 from .pipeline import canonical, run
@@ -22,6 +26,69 @@ def _read(path):
     return json.loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=unique)
 
 
+def _matches(folder, files):
+    return folder.is_dir() and {p.name for p in folder.iterdir()} == set(files) and all((folder / n).is_file() and (folder / n).read_bytes() == data for n, data in files.items())
+
+
+def _publish(folder, files):
+    folder.parent.mkdir(parents=True, exist_ok=True)
+    lock = folder.parent / ("." + folder.name + ".lock")
+    descriptor = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    os.close(descriptor)
+    temporary = None
+    try:
+        if folder.exists():
+            if not _matches(folder, files):
+                raise ValueError("immutable artifact conflict")
+            return
+        temporary = Path(tempfile.mkdtemp(prefix=".staging-", dir=folder.parent))
+        for name, data in files.items():
+            (temporary / name).write_bytes(data)
+        try:
+            os.rename(temporary, folder)
+        except FileExistsError:
+            if not _matches(folder, files):
+                raise ValueError("immutable artifact conflict")
+    finally:
+        if temporary is not None and temporary.exists():
+            shutil.rmtree(temporary)
+        lock.unlink()
+
+
+def _files(manifest, artifacts):
+    files = {"manifest.json": canonical(manifest), **{("report." + {"json": "json", "csv": "csv", "markdown": "md"}[key]) if key in ("json", "csv", "markdown") else key + ".json": value for key, value in artifacts.items()}}
+    hashes = {name: hashlib.sha256(data).hexdigest() for name, data in files.items()}
+    files["hashes.json"] = canonical(hashes)
+    return files, hashes
+
+
+def _verify_prior(root, correction, manifest, store, registry, method):
+    if correction is None:
+        return
+    prior_id = correction["supersedes"]
+    if len(prior_id) != 64 or any(c not in "0123456789abcdef" for c in prior_id):
+        raise ValueError("invalid prior release")
+    prior = root / prior_id
+    if not prior.is_dir():
+        raise ValueError("prior release missing")
+    hashes = _read(prior / "hashes.json")
+    if (not isinstance(hashes, dict) or any(Path(name).name != name for name in hashes)
+            or {p.name for p in prior.iterdir()} != set(hashes) | {"hashes.json"}):
+        raise ValueError("invalid prior release")
+    if any(hashlib.sha256((prior / name).read_bytes()).hexdigest() != digest for name, digest in hashes.items()):
+        raise ValueError("prior release altered")
+    identity = _read(prior / "identity.json")
+    if hashlib.sha256(canonical(identity)).hexdigest() != prior_id:
+        raise ValueError("invalid prior identity")
+    old = identity["manifest"]
+    if any(old[key] != manifest[key] for key in ("config_sha256", "week_start", "vintage")):
+        raise ValueError("incompatible prior release")
+    actual_id, artifacts, _ = run(store, registry, method, old)
+    expected, _ = _files(old, artifacts)
+    if actual_id != prior_id or not _matches(prior, expected):
+        raise ValueError("prior release does not replay")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="mad-index")
     parser.add_argument("command", choices=["validate-config", "collect", "normalize", "build-baseline", "score", "render", "validate-release", "replay"])
@@ -38,6 +105,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     status = {"status": "invalid", "release_id": None}
     code = 3
+    status_safe = True
     try:
         method, cfg = load_method(args.method, args.registry, args.schema)
         registry = load_registry(args.registry)
@@ -59,34 +127,32 @@ def main(argv=None):
             manifest = _read(args.manifest)
             store = Store(args.blobs, args.history)
             try:
+                _verify_prior(Path(args.output), manifest.get("correction"), manifest, store, registry, method)
                 release_id, artifacts, state = run(store, registry, method, manifest)
             finally:
                 store.close()
             folder = Path(args.output) / release_id
-            files = {"manifest.json": canonical(manifest), **{("report." + {"json": "json", "csv": "csv", "markdown": "md"}[key]) if key in ("json", "csv", "markdown") else key + ".json": value for key, value in artifacts.items()}}
-            hashes = {name: hashlib.sha256(data).hexdigest() for name, data in files.items()}
-            files["hashes.json"] = canonical(hashes)
+            if args.status and Path(args.status).resolve().is_relative_to(folder.resolve()):
+                status_safe = False
+                raise ValueError("status inside release")
+            files, hashes = _files(manifest, artifacts)
             if args.command in ("replay", "validate-release"):
-                if not folder.is_dir() or any(not (folder / name).is_file() or (folder / name).read_bytes() != data for name, data in files.items()):
+                if not _matches(folder, files):
                     raise ValueError("release mismatch")
+            elif args.command != "render":
+                stage = {"normalize": ["normalized.json"], "build-baseline": ["reference_CYB-01.json", "reference_FIN-01.json"], "score": ["score.json"]}[args.command]
+                stage_id = hashlib.sha256(canonical(manifest)).hexdigest()
+                _publish(Path(args.output) / "stages" / stage_id / args.command, {name: files[name] for name in stage})
             else:
-                folder.mkdir(parents=True, exist_ok=True)
-                for name, data in files.items():
-                    path = folder / name
-                    try:
-                        with path.open("xb") as stream:
-                            stream.write(data)
-                    except FileExistsError:
-                        if path.read_bytes() != data:
-                            raise ValueError("immutable artifact conflict")
+                _publish(folder, files)
             status = {"status": state, "release_id": release_id, "hashes": hashes}
             code = 0 if state == "complete" else 2
     except (ValueError, KeyError, TypeError, json.JSONDecodeError):
         status = {"status": "invalid", "reason": "invalid_input"}
-    except (OSError, PermissionError):
+    except (OSError, PermissionError, sqlite3.DatabaseError):
         status = {"status": "operational_failure", "reason": "storage_or_access"}
         code = 4
-    if args.status:
+    if args.status and status_safe:
         try:
             Path(args.status).write_bytes(canonical(status) + b"\n")
         except OSError:

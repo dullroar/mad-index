@@ -41,11 +41,18 @@ class CLITests(unittest.TestCase):
             for sid, data, validator, released in (("cisa_kev", kev, valid_catalog, release), ("ofr_fsi", fsi, valid_schema, None)):
                 rid = store.record(sources[sid], data, run_id="test", source_version="1", config_hash=cfg, retrieved_at=seen, source_release_at=released, schema="test", validator=validator, request=sources[sid]["endpoint"])
                 pins[sid] = {"retrieval_id": rid, "sha256": hashlib.sha256(data).hexdigest(), "snapshot_mode": "current"}
+            failed_id = store.record(sources["ofr_fsi"], None, run_id="failed", source_version="1", config_hash=cfg, retrieved_at=seen, source_release_at=None, schema="test", validator=valid_schema, request=sources["ofr_fsi"]["endpoint"], status="failed", failure="timeout")
             store.close()
-            manifest = {"version": 1, "config_sha256": cfg, "week_start": "2026-12-07", "cutoff": "2026-12-18T18:00:00Z", "vintage": "retrospective", "evaluated_at": "2026-12-20T00:00:00Z", "inputs": pins, "kev_coverage_start": "2023-01-02", "kev_coverage_end": "2026-12-18", "correction": None}
+            manifest = {"version": 1, "config_sha256": cfg, "week_start": "2026-12-07", "cutoff": "2026-12-18T18:00:00Z", "vintage": "retrospective", "evaluated_at": "2026-12-20T00:00:00Z", "inputs": pins, "reference_inputs": json.loads(json.dumps(pins)), "kev_coverage_start": "2023-01-02", "kev_coverage_end": "2026-12-18", "reference_coverage_start": "2023-01-02", "reference_coverage_end": "2026-12-18", "history_weeks": 13, "correction": None}
             path = root / "manifest.json"
             path.write_text(json.dumps(manifest))
-            base = [sys.executable, "-m", "mad_index", "score", "--manifest", str(path), "--blobs", str(root / "blobs"), "--history", str(root / "history.db"), "--output", str(root / "out"), "--status", str(root / "status.json")]
+            base = [sys.executable, "-m", "mad_index", "render", "--manifest", str(path), "--blobs", str(root / "blobs"), "--history", str(root / "history.db"), "--output", str(root / "out"), "--status", str(root / "status.json")]
+            for stage in ("normalize", "build-baseline", "score"):
+                command = base.copy()
+                command[3] = stage
+                completed = subprocess.run(command, capture_output=True, text=True)
+                self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
+            self.assertEqual(len(list((root / "out").glob("*/report.json"))), 0)
             first = subprocess.run(base, capture_output=True, text=True)
             self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
             replay = base.copy()
@@ -54,6 +61,36 @@ class CLITests(unittest.TestCase):
             second = subprocess.run(replay, capture_output=True, text=True)
             self.assertEqual(second.returncode, 0, second.stdout + second.stderr)
             self.assertEqual(json.loads(first.stdout)["hashes"], json.loads(second.stdout)["hashes"])
+            release_id = json.loads(first.stdout)["release_id"]
+            report = json.loads((root / "out" / release_id / "report.json").read_text())
+            self.assertEqual(len(report["trends"]["history"]), 13)
+            manifest["inputs"] = json.loads(json.dumps(pins))
+            manifest["inputs"]["ofr_fsi"] = None
+            path.write_text(json.dumps(manifest))
+            missing = subprocess.run(base, capture_output=True, text=True)
+            self.assertEqual(missing.returncode, 2, missing.stdout + missing.stderr)
+            new_id = json.loads(missing.stdout)["release_id"]
+            new_report = json.loads((root / "out" / new_id / "report.json").read_text())
+            self.assertEqual(report["domains"][1]["reference"]["hash"], new_report["domains"][1]["reference"]["hash"])
+            manifest["inputs"]["ofr_fsi"] = {"retrieval_id": failed_id, "sha256": None, "snapshot_mode": "current"}
+            path.write_text(json.dumps(manifest))
+            self.assertEqual(subprocess.run(base, capture_output=True).returncode, 2)
+            manifest["inputs"] = json.loads(json.dumps(pins))
+            manifest["correction"] = {"supersedes": "0" * 64, "reason": "test"}
+            path.write_text(json.dumps(manifest))
+            self.assertEqual(subprocess.run(base, capture_output=True).returncode, 3)
+            manifest["correction"] = {"supersedes": release_id, "reason": "test correction"}
+            path.write_text(json.dumps(manifest))
+            corrected = subprocess.run(base, capture_output=True, text=True)
+            self.assertEqual(corrected.returncode, 0, corrected.stdout + corrected.stderr)
+            self.assertNotEqual(json.loads(corrected.stdout)["release_id"], release_id)
+            manifest["correction"] = None
+            report_path = root / "out" / release_id / "report.md"
+            original_report = report_path.read_bytes()
+            report_path.write_bytes(b"tampered")
+            path.write_text(json.dumps(manifest))
+            self.assertEqual(subprocess.run(replay, capture_output=True).returncode, 3)
+            report_path.write_bytes(original_report)
             manifest["vintage"] = "as-of"
             path.write_text(json.dumps(manifest))
             incomplete = subprocess.run(base, capture_output=True, text=True)
@@ -71,6 +108,11 @@ class CLITests(unittest.TestCase):
             command = [sys.executable, "-m", "mad_index", "score", "--manifest", "missing", "--blobs", "missing", "--history", "missing", "--output", tmp, "--status", str(path)]
             self.assertEqual(subprocess.run(command, capture_output=True).returncode, 4)
             self.assertEqual(json.loads(path.read_text())["status"], "operational_failure")
+            (Path(tmp) / "bad.db").write_bytes(b"not sqlite")
+            (Path(tmp) / "blobs").mkdir()
+            (Path(tmp) / "manifest.json").write_text("{}")
+            command = [sys.executable, "-m", "mad_index", "score", "--manifest", str(Path(tmp) / "manifest.json"), "--blobs", str(Path(tmp) / "blobs"), "--history", str(Path(tmp) / "bad.db"), "--output", tmp, "--status", str(path)]
+            self.assertEqual(subprocess.run(command, capture_output=True).returncode, 4)
 
 
 if __name__ == "__main__":
