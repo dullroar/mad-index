@@ -4,18 +4,29 @@ How unusual was last week's stress across interconnected systems? How many
 systems showed stress at the same time? MAD proposes to compare weekly
 observations with a fixed historical reference and show the underlying evidence.
 
-**Status — prototype v0.1.** The offline M0 and M1 prototype is implemented.
-There are no published scores, forecasts or alerts.
+**Status ? local six-domain retrospective experiment.** The offline prototype,
+three-domain experiment and MAD-experimental-6 candidate are implemented.
 
-The first experiment, `MAD-experimental-2`, compares additions to the
-CISA Known Exploited Vulnerabilities catalog with the OFR Financial Stress
-Index. If either source lacks reliable data, the combined score stays
-unavailable. The proposed six-domain series has separate acceptance criteria.
+MAD-experimental-6 uses equal weights across CISA KEV (cyber), OFR FSI
+(finance), GFZ Kp (geomagnetic hazard), IODA five-country BGP visibility
+(network), STB four-carrier rail dwell (logistics), and UCDP GED weekly-contained
+records (geopolitical). Each source has an independently reviewed contract and
+a fixed 2023-2025 development reference. The headline requires all six eligible
+domain percentiles. Partial editions retain arithmetic bounds and observed
+concurrence evidence.
+
+The [six-domain acceptance record](plans/six-domain-expansion/records/s14.md)
+documents verified local complete, partial and historical-cutoff editions and
+offline replay. The [source inventory](docs/validation/source-research.md)
+retains the original IODA outage, GDACS, PortWatch and ACLED research.
+Prospective availability, validation and the public v1 release criteria remain
+open.
 
 ## Start here
 
 - [Specification](SPEC.md) defines the indicators, scoring rules and limits.
 - [Original implementation plan](PLAN.md) records the reasoning and roadmap through M6.
+- [Six-domain expansion plan](plans/six-domain-expansion/plan.md) records the accepted local candidate.
 - [Completion plan](plans/completion/plan.md) covers M2 through M6. Read the
   [Ralph Looper goal](plans/completion/goal.md) before starting a step.
 - [Archived prototype plan](plans/archive/prototype/plan.md) records M0 and M1.
