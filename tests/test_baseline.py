@@ -22,7 +22,7 @@ class BaselineTests(unittest.TestCase):
 
     def week(self, i, value, **kwargs):
         start = self.start + timedelta(days=7 * i)
-        fields = dict(metric="CYB-01", start=start, end=start + timedelta(days=7), cutoff=datetime(2026, 1, 1, tzinfo=timezone.utc), vintage="retrospective", unit="cve-count", value=value, quality="missing" if value is None else "valid", reason="missing_input" if value is None else None, expected_count=None, valid_count=0, retrieval_id=1, sha256="a" * 64, config_hash=self.cfg, source_version="v1", calendar_id=None, excluded=(), first_seen_at=None, source_release_at=None, snapshot_mode="current", missing_dates=(), coverage_start=None, coverage_end=None)
+        fields = dict(metric="CYB-01", start=start, end=start + timedelta(days=7), cutoff=datetime.combine(start + timedelta(days=11), datetime.min.time(), timezone.utc) + timedelta(hours=18), vintage="retrospective", unit="cve-count", value=value, quality="missing" if value is None else "valid", reason="missing_input" if value is None else None, expected_count=None, valid_count=0, retrieval_id=1, sha256="a" * 64, config_hash=self.cfg, source_version="v1", calendar_id=None, excluded=(), first_seen_at=datetime(2026, 1, 1, tzinfo=timezone.utc), source_release_at=datetime(2025, 12, 31, tzinfo=timezone.utc), snapshot_mode="current", missing_dates=(), coverage_start=None, coverage_end=None)
         fields.update(kwargs)
         return Weekly(**fields)
 
@@ -46,6 +46,11 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual(len(manifest["eligible"]), 153)
         self.assertEqual([x["weeks"] for x in manifest["missing_runs"]], [2, 1])
         self.assertEqual(manifest["source_hashes"], ["a" * 64])
+        self.assertEqual(manifest["missingness"]["longest_run_weeks"], 2)
+        self.assertEqual(manifest["missingness"]["stress_related"], "not established; later validation required")
+        self.assertEqual(manifest["excluded"][0]["retrieval_id"], 1)
+        self.assertEqual(manifest["excluded"][0]["source_sha256"], "a" * 64)
+        self.assertEqual((ref.metric, ref.config_hash, ref.method_version), ("CYB-01", self.cfg, self.method["version"]))
         self.assertEqual(ref.sha256, build_reference(list(reversed(weeks)), method=self.method, metric="CYB-01").sha256)
 
     def test_insufficient_constant_and_synthetic_marker(self):
@@ -64,7 +69,7 @@ class BaselineTests(unittest.TestCase):
     def test_rejects_roster_and_metadata_mismatches(self):
         weeks = [self.week(i, i % 2) for i in range(156)]
         cases = [weeks[:-1], weeks + [weeks[0]], [replace(weeks[0], start=self.start-timedelta(weeks=1))] + weeks[1:]]
-        for field, value in (("config_hash", "b" * 64), ("metric", "FIN-01"), ("vintage", "as-of"), ("calendar_id", "unexpected"), ("sha256", "bad")):
+        for field, value in (("config_hash", "b" * 64), ("metric", "FIN-01"), ("vintage", "as-of"), ("calendar_id", "unexpected"), ("sha256", "bad"), ("cutoff", datetime(2026, 1, 1, tzinfo=timezone.utc)), ("retrieval_id", None), ("first_seen_at", None)):
             cases.append([replace(weeks[0], **{field: value})] + weeks[1:])
         for case in cases:
             with self.subTest(case=case[0]), self.assertRaises(ValueError):
