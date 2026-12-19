@@ -14,3 +14,5 @@ Edit this index by hand. Add one line each time you add a file.
 | [development.md](./operations/development.md) | Prototype development and verification. |
 | [storage.md](./operations/storage.md) | Storage, rights and replay policy. |
 | [Source rights reviews](./validation/rights/) | Source access, rights and qualification findings. |
+| [Source qualification](./validation/source-qualification.md) | M0 source evidence, gaps and review decisions. |
+| [Event catalog](./validation/event-catalog.md) | Predeclared independent event and control weeks. |
