@@ -5,13 +5,21 @@ select_snapshot chooses one entire snapshot, never individual late rows.
 changes compares two snapshots and returns immutable revision/retraction events.
 """
 from dataclasses import dataclass
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timezone, timedelta
 from decimal import Decimal
 import re
 import hashlib
 import json
 
-from ..collect import kev, ofr, gfz_kp
+from ..collect import kev, ofr, gfz_kp, ioda_bgp, stb_rail, ucdp_ged
+from ..collect.weekly_evidence import WeeklyMeasurement
+from fractions import Fraction
+
+SCOPED = {
+    "ioda_bgp": (ioda_bgp, "IODA-BGP-visibility-v1", "country-hour-shortfall-share"),
+    "stb_rail": (stb_rail, "STB-EP724-system-dwell-v1", "rail-system-dwell-hours"),
+    "ucdp_ged": (ucdp_ged, "UCDP-GED-26.1", "ged-record-count"),
+}
 
 
 @dataclass(frozen=True)
@@ -19,7 +27,7 @@ class Observation:
     source_id: str
     source_key: str
     observed_date: date
-    value: Decimal | int | None
+    value: Decimal | Fraction | int | None
     unit: str
     retrieval_id: int
     sha256: str
@@ -52,12 +60,23 @@ class Snapshot:
 
 
 @dataclass(frozen=True)
+class WeeklySnapshot(Snapshot):
+    measurements: tuple[WeeklyMeasurement, ...]
+    latest_page_receipt: datetime | None
+
+
+@dataclass(frozen=True)
 class Selection:
     snapshot: Snapshot | None
     quality: str
     reason: str | None
     vintage: str
     cutoff: datetime | None
+
+
+def measurement_hash(m):
+    evidence = [m.start.isoformat(), str(m.value), m.expected_count, m.valid_count, m.reason, m.coverage_start.isoformat(), m.coverage_end.isoformat(), m.diagnostics, [d.isoformat() for d in m.missing_dates]]
+    return hashlib.sha256(json.dumps(evidence, separators=(",", ":")).encode()).hexdigest()
 
 
 def _utc(value):
@@ -91,7 +110,7 @@ def load_snapshot(store, source, retrieval_id, *, vintage, cutoff=None, snapshot
         raise ValueError("retrieval not found")
     record = matches[0]
     sid = source.get("source_id")
-    if sid not in ("cisa_kev", "ofr_fsi", "gfz_kp") or record.get("source_id") != sid or record.get("status") != "ok":
+    if sid not in ("cisa_kev", "ofr_fsi", "gfz_kp", *SCOPED) or record.get("source_id") != sid or record.get("status") != "ok":
         raise ValueError("invalid retrieval source or status")
     if not isinstance(record.get("config_hash"), str) or not re.fullmatch(r"[0-9a-f]{64}", record["config_hash"]) or not isinstance(record.get("source_version"), str) or not record["source_version"]:
         raise ValueError("invalid provenance")
@@ -102,6 +121,22 @@ def load_snapshot(store, source, retrieval_id, *, vintage, cutoff=None, snapshot
     if vintage == "as-of" and (first > limit or (release is not None and release > limit)):
         raise ValueError("snapshot unavailable at cutoff")
     data = store.read(source, record["sha256"])
+    if sid in SCOPED:
+        earliest = {"ioda_bgp": datetime(2025, 12, 29, tzinfo=timezone.utc), "stb_rail": datetime(2025, 12, 27, tzinfo=timezone.utc), "ucdp_ged": datetime(2026, 1, 1, tzinfo=timezone.utc)}[sid]
+        if vintage != "retrospective" or snapshot_mode != "archive" or record["source_version"] != SCOPED[sid][1] or release is not None or first < earliest:
+            raise ValueError("invalid scoped provenance")
+        measurements, latest = SCOPED[sid][0].parse_weekly(data)
+        if (sid == "ucdp_ged" and latest is not None) or (sid != "ucdp_ged" and latest is None) or (latest is not None and (latest.utcoffset() != timedelta(0) or not earliest <= latest <= first)):
+            raise ValueError("page receipt after store receipt")
+        if not isinstance(measurements, tuple) or len(measurements) != 156 or any(not isinstance(m, WeeklyMeasurement) or m.start != date(2023, 1, 2) + timedelta(weeks=i) for i, m in enumerate(measurements)):
+            raise ValueError("invalid weekly measurements")
+        common = dict(source_id=sid, retrieval_id=retrieval_id, sha256=record["sha256"], config_hash=record["config_hash"], source_version=record["source_version"], snapshot_mode=snapshot_mode, source_release_at=release, first_seen_at=first, quality=quality, reason=reason)
+        rows = []
+        for m in measurements:
+            # The fingerprint includes the entire typed weekly evidence.
+            item_common = dict(common, quality="missing" if m.value is None else quality, reason=m.reason if m.value is None else reason)
+            rows.append(Observation(source_key=m.start.isoformat(), observed_date=m.start, value=m.value, unit=SCOPED[sid][2], content_hash=measurement_hash(m), **item_common))
+        return WeeklySnapshot(vintage=vintage, observations=tuple(rows), measurements=measurements, latest_page_receipt=latest, **common)
     if sid == "cisa_kev":
         adapted = kev.observations(data, record, snapshot_mode=snapshot_mode, vintage=vintage, cutoff=limit)
         catalog = kev.parse_catalog(data)
@@ -134,13 +169,15 @@ def select_snapshot(snapshots, *, source_id, config_hash, vintage, cutoff=None):
     Supply only snapshots returned by load_snapshot. Missing is explicit. Snapshot
     vintage and configuration must match; an as-of cutoff never accepts late data.
     """
-    if source_id not in ("cisa_kev", "ofr_fsi", "gfz_kp") or vintage not in ("as-of", "retrospective") or not isinstance(config_hash, str) or not re.fullmatch(r"[0-9a-f]{64}", config_hash):
+    if source_id not in ("cisa_kev", "ofr_fsi", "gfz_kp", *SCOPED) or vintage not in ("as-of", "retrospective") or not isinstance(config_hash, str) or not re.fullmatch(r"[0-9a-f]{64}", config_hash):
         raise ValueError("invalid selection")
     limit = _utc(cutoff) if cutoff is not None else None
     if vintage == "as-of" and limit is None:
         raise ValueError("cutoff required")
     if source_id == "gfz_kp" and vintage == "as-of":
         return Selection(None, "missing", "gfz_as_of_unqualified", vintage, limit)
+    if source_id in SCOPED and vintage == "as-of":
+        return Selection(None, "missing", source_id + "_as_of_unqualified", vintage, limit)
     candidates = []
     for item in snapshots:
         if not isinstance(item, Snapshot):
