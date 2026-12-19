@@ -2,6 +2,7 @@
 import copy
 from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
+from fractions import Fraction
 from pathlib import Path
 import re
 import sys
@@ -50,7 +51,7 @@ def ofr_mean(rows, sessions):
             seen[d] = number
         if not sessions <= seen.keys():
             return None
-        return sum((seen[d] for d in sessions), Decimal(0)) / len(sessions)
+        return sum((Fraction(seen[d]) for d in sessions), Fraction(0)) / len(sessions)
     except (ValueError, TypeError, InvalidOperation):
         return None
 
@@ -93,12 +94,13 @@ class ContractTests(unittest.TestCase):
     def test_ofr_sessions_missing_holiday_and_exact_decimal(self):
         sessions = {date(2025, 1, 8), date(2025, 1, 10)}
         rows = [("2025-01-08", "0"), ("2025-01-09", "99"), ("2025-01-10", "0.1234567890123456789012345678")]
-        self.assertEqual(ofr_mean(rows, sessions), Decimal("0.0617283945061728394506172839"))
+        self.assertEqual(ofr_mean(rows, sessions), Fraction(Decimal("0.1234567890123456789012345678")) / 2)
         self.assertIsNone(ofr_mean(rows[:2], sessions))
         self.assertIsNone(ofr_mean([], sessions))
         self.assertIsNone(ofr_mean(rows + [("2025-01-10", "1")], sessions))
         self.assertIsNone(ofr_mean([("2025-01-08", "NaN")], {date(2025, 1, 8)}))
-        self.assertEqual(ofr_mean([("2025-01-08", "0")], {date(2025, 1, 8)}), Decimal(0))
+        self.assertEqual(ofr_mean([("2025-01-08", "0")], {date(2025, 1, 8)}), Fraction(0))
+        self.assertEqual(ofr_mean([("2025-01-06", "1"), ("2025-01-07", "0"), ("2025-01-08", "0")], {date(2025, 1, 6), date(2025, 1, 7), date(2025, 1, 8)}), Fraction(1, 3))
 
     def test_cutoff_and_later_revision_are_distinct(self):
         cutoff = datetime.fromisoformat("2026-12-18T18:00:00+00:00")
