@@ -4,10 +4,10 @@ How unusual was last week's stress across interconnected systems? How many
 systems showed stress at the same time? MAD proposes to compare weekly
 observations with a fixed historical reference and show the underlying evidence.
 
-**Status — proposal v0.1.** Implementation has not started. There are no
-published scores, forecasts or alerts.
+**Status — prototype v0.1.** The offline M0 and M1 prototype is implemented.
+There are no published scores, forecasts or alerts.
 
-The first experiment, `MAD-experimental-2`, would compare additions to the
+The first experiment, `MAD-experimental-2`, compares additions to the
 CISA Known Exploited Vulnerabilities catalog with the OFR Financial Stress
 Index. If either source lacks reliable data, the combined score stays
 unavailable. The proposed six-domain series has separate acceptance criteria.
@@ -27,6 +27,7 @@ scheduled runs and release of an index need separate review and permission.
 | Path | Purpose |
 | --- | --- |
 | [AGENTS.md](./AGENTS.md) | Rules for agents. `CLAUDE.md` points to it. |
+| [REVIEW.md](./REVIEW.md) | Rules for automated code review. |
 | [docs/](./docs/README.md) | Documents for humans. |
 | [memory/](./memory/AGENTS.md) | Facts for agents. One file for each fact. |
 | [plans/](./plans/AGENTS.md) | Work plans, run by agents. |
