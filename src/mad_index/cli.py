@@ -44,7 +44,9 @@ def _publish(folder, files):
         try:
             os.rename(temporary, folder)
         except OSError:
-            if not folder.exists() or not _matches(folder, files):
+            if not folder.exists():
+                raise
+            if not _matches(folder, files):
                 raise ValueError("immutable artifact conflict")
     finally:
         if temporary is not None and temporary.exists():

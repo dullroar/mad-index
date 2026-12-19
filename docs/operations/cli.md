@@ -1,5 +1,17 @@
 # Local prototype CLI
 
+From the repository root, make the source package available before running the examples. In Bash:
+
+```bash
+export PYTHONPATH=src
+```
+
+In PowerShell:
+
+```powershell
+$env:PYTHONPATH = 'src'
+```
+
 Use `python -m mad_index validate-config` to validate the default method and registry. The CLI performs no automatic network access. `collect --source cisa_kev` checks the registry and denies the current unapproved future retrieval. An authorized transport must be integrated separately.
 
 Create a JSON manifest outside the repository. Pin each authorized retained snapshot by source, Store retrieval ID, SHA-256 and snapshot mode. Copy the method hash from `validate-config`. Set a Monday week, its following Friday 18:00 UTC cutoff, explicit vintage and UTC evaluation time. KEV coverage is a separately attested inclusive start and exclusive end, not inferred from entries. For example, use these fields, replacing hashes and IDs with verified local records:

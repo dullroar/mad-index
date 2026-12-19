@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -7,11 +8,19 @@ import unittest
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+TEST_ENV = dict(os.environ, PYTHONPATH=str(ROOT / "src"))
+
 from mad_index.collect.kev import valid_catalog
 from mad_index.collect.ofr import HEADER, valid_schema
 from mad_index.config import load_method
 from mad_index.registry import load_registry
 from mad_index.store import Store
+
+
+def run_process(*args, **kwargs):
+    return subprocess.run(*args, env=TEST_ENV, **kwargs)
 
 
 class CLITests(unittest.TestCase):
@@ -50,86 +59,86 @@ class CLITests(unittest.TestCase):
             for stage in ("normalize", "build-baseline", "score"):
                 command = base.copy()
                 command[3] = stage
-                completed = subprocess.run(command, capture_output=True, text=True)
+                completed = run_process(command, capture_output=True, text=True)
                 self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
             self.assertEqual(len(list((root / "out").glob("*/report.json"))), 0)
-            first = subprocess.run(base, capture_output=True, text=True)
+            first = run_process(base, capture_output=True, text=True)
             self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
             replay = base.copy()
             replay[3] = "replay"
             replay.append("--offline")
-            second = subprocess.run(replay, capture_output=True, text=True)
+            second = run_process(replay, capture_output=True, text=True)
             self.assertEqual(second.returncode, 0, second.stdout + second.stderr)
             self.assertEqual(json.loads(first.stdout)["hashes"], json.loads(second.stdout)["hashes"])
-            self.assertEqual(subprocess.run(base, capture_output=True).returncode, 0)
+            self.assertEqual(run_process(base, capture_output=True).returncode, 0)
             release_id = json.loads(first.stdout)["release_id"]
             report = json.loads((root / "out" / release_id / "report.json").read_text())
             self.assertEqual(len(report["trends"]["history"]), 13)
             manifest["inputs"] = json.loads(json.dumps(pins))
             manifest["inputs"]["ofr_fsi"] = None
             path.write_text(json.dumps(manifest))
-            missing = subprocess.run(base, capture_output=True, text=True)
+            missing = run_process(base, capture_output=True, text=True)
             self.assertEqual(missing.returncode, 2, missing.stdout + missing.stderr)
             new_id = json.loads(missing.stdout)["release_id"]
             new_report = json.loads((root / "out" / new_id / "report.json").read_text())
             self.assertEqual(report["domains"][1]["reference"]["hash"], new_report["domains"][1]["reference"]["hash"])
             manifest["inputs"]["ofr_fsi"] = {"retrieval_id": failed_id, "sha256": None, "snapshot_mode": "current"}
             path.write_text(json.dumps(manifest))
-            self.assertEqual(subprocess.run(base, capture_output=True).returncode, 2)
-            failed = subprocess.run(base, capture_output=True, text=True)
+            self.assertEqual(run_process(base, capture_output=True).returncode, 2)
+            failed = run_process(base, capture_output=True, text=True)
             failed_report = json.loads((root / "out" / json.loads(failed.stdout)["release_id"] / "report.json").read_text())
             self.assertEqual(failed_report["domains"][1]["reason"], "retrieval_failed_timeout")
             manifest["inputs"] = json.loads(json.dumps(pins))
             manifest["correction"] = {"supersedes": "0" * 64, "reason": "test"}
             path.write_text(json.dumps(manifest))
-            self.assertEqual(subprocess.run(base, capture_output=True).returncode, 3)
+            self.assertEqual(run_process(base, capture_output=True).returncode, 3)
             manifest["correction"] = {"supersedes": release_id, "reason": "test correction"}
             path.write_text(json.dumps(manifest))
-            corrected = subprocess.run(base, capture_output=True, text=True)
+            corrected = run_process(base, capture_output=True, text=True)
             self.assertEqual(corrected.returncode, 0, corrected.stdout + corrected.stderr)
             self.assertNotEqual(json.loads(corrected.stdout)["release_id"], release_id)
             manifest["reference_coverage_start"] = "2023-01-09"
             path.write_text(json.dumps(manifest))
-            self.assertEqual(subprocess.run(base, capture_output=True).returncode, 3)
+            self.assertEqual(run_process(base, capture_output=True).returncode, 3)
             manifest["reference_coverage_start"] = "2023-01-02"
             manifest["correction"] = None
             report_path = root / "out" / release_id / "report.md"
             original_report = report_path.read_bytes()
             report_path.write_bytes(b"tampered")
             path.write_text(json.dumps(manifest))
-            self.assertEqual(subprocess.run(replay, capture_output=True).returncode, 3)
+            self.assertEqual(run_process(replay, capture_output=True).returncode, 3)
             report_path.write_bytes(original_report)
             protected = base.copy()
             protected[-1] = str(report_path)
             before = report_path.read_bytes()
-            self.assertEqual(subprocess.run(protected, capture_output=True).returncode, 3)
+            self.assertEqual(run_process(protected, capture_output=True).returncode, 3)
             self.assertEqual(report_path.read_bytes(), before)
             protected[-1] = str(path)
             before = path.read_bytes()
-            self.assertEqual(subprocess.run(protected, capture_output=True).returncode, 3)
+            self.assertEqual(run_process(protected, capture_output=True).returncode, 3)
             self.assertEqual(path.read_bytes(), before)
             manifest["vintage"] = "as-of"
             path.write_text(json.dumps(manifest))
-            incomplete = subprocess.run(base, capture_output=True, text=True)
+            incomplete = run_process(base, capture_output=True, text=True)
             self.assertEqual(incomplete.returncode, 2, incomplete.stdout + incomplete.stderr)
             self.assertEqual(json.loads((root / "status.json").read_text())["status"], "incomplete")
             manifest["inputs"]["cisa_kev"]["sha256"] = "0" * 64
             path.write_text(json.dumps(manifest))
-            self.assertEqual(subprocess.run(replay, capture_output=True).returncode, 3)
+            self.assertEqual(run_process(replay, capture_output=True).returncode, 3)
 
     def test_collection_denied_and_storage_failure(self):
-        denied = subprocess.run([sys.executable, "-m", "mad_index", "collect", "--source", "cisa_kev"], capture_output=True)
+        denied = run_process([sys.executable, "-m", "mad_index", "collect", "--source", "cisa_kev"], capture_output=True)
         self.assertEqual(denied.returncode, 3)
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "status.json"
             command = [sys.executable, "-m", "mad_index", "score", "--manifest", "missing", "--blobs", "missing", "--history", "missing", "--output", tmp, "--status", str(path)]
-            self.assertEqual(subprocess.run(command, capture_output=True).returncode, 4)
+            self.assertEqual(run_process(command, capture_output=True).returncode, 4)
             self.assertEqual(json.loads(path.read_text())["status"], "operational_failure")
             (Path(tmp) / "bad.db").write_bytes(b"not sqlite")
             (Path(tmp) / "blobs").mkdir()
             (Path(tmp) / "manifest.json").write_text("{}")
             command = [sys.executable, "-m", "mad_index", "score", "--manifest", str(Path(tmp) / "manifest.json"), "--blobs", str(Path(tmp) / "blobs"), "--history", str(Path(tmp) / "bad.db"), "--output", tmp, "--status", str(path)]
-            self.assertEqual(subprocess.run(command, capture_output=True).returncode, 4)
+            self.assertEqual(run_process(command, capture_output=True).returncode, 4)
 
 
 if __name__ == "__main__":
