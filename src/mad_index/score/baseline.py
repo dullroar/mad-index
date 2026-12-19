@@ -10,7 +10,7 @@ import hashlib
 import json
 import re
 
-from ..config import canonical_hash
+from ..config import canonical_hash, validate_roster
 from ..normalize.weekly import Weekly
 from ..normalize.weeks import bounds
 
@@ -28,6 +28,11 @@ class Reference:
     method_version: str
 
 
+def valid_kp(value):
+    """Kp weekly hours are exact whole three-hour slots."""
+    return type(value) is int and 0 <= value <= 168 and value % 3 == 0
+
+
 def build_reference(weeks, *, method, metric, synthetic_test=False, test_period=None):
     """Freeze every expected week, exclusions, evidence hashes and gap runs.
 
@@ -35,13 +40,13 @@ def build_reference(weeks, *, method, metric, synthetic_test=False, test_period=
     synthetic test may explicitly supply a shorter Monday-to-Monday interval.
     Missing weeks must be supplied as Weekly records with coded reasons.
     """
-    if type(synthetic_test) is not bool or not isinstance(method, dict) or metric not in ("CYB-01", "FIN-01"):
+    if type(synthetic_test) is not bool or metric not in validate_roster(method):
         raise ValueError("invalid reference request")
     try:
         ref = method["reference"]
         start = date.fromisoformat(ref["start"])
         end = date.fromisoformat(ref["end_exclusive"])
-        if ref["vintage"] != "retrospective" or ref["minimum_weeks"] != 104 or ref["requires_variation"] is not True or method["method_id"] != "MAD-experimental-2":
+        if ref["vintage"] != "retrospective" or ref["minimum_weeks"] != 104 or ref["requires_variation"] is not True:
             raise ValueError("unsupported reference")
         if test_period is not None:
             if not synthetic_test or not isinstance(test_period, tuple) or len(test_period) != 2:
@@ -69,7 +74,7 @@ def build_reference(weeks, *, method, metric, synthetic_test=False, test_period=
     eligible = []
     excluded = []
     hashes = set()
-    unit = "cve-count" if metric == "CYB-01" else "fsi-index"
+    unit = next(item["unit"] for item in method["metrics"] if item["id"] == metric)
     for w in ordered:
         _, expected_cutoff = bounds(w.start, datetime.combine(w.start + timedelta(days=7), time.min, timezone.utc))
         if w.metric != metric or w.end != w.start + timedelta(days=7) or w.cutoff != expected_cutoff or w.unit != unit or w.vintage != ref["vintage"] or w.config_hash != cfg or w.calendar_id != calendar:
@@ -93,6 +98,8 @@ def build_reference(weeks, *, method, metric, synthetic_test=False, test_period=
                 raise ValueError("invalid eligible week")
             if type(w.value) not in (int, Fraction) or (metric == "CYB-01" and (type(w.value) is not int or w.value < 0)):
                 raise ValueError("invalid exact value")
+            if metric == "HAZ-KP-01" and (not valid_kp(w.value) or type(w.expected_count) is not int or w.expected_count != 56 or type(w.valid_count) is not int or w.valid_count != 56 or w.missing_dates or w.excluded or (w.source_release_at is not None and w.source_release_at > w.first_seen_at)):
+                raise ValueError("invalid Kp week")
             value = Fraction(w.value)
             eligible.append({"week": w.start.isoformat(), "numerator": value.numerator, "denominator": value.denominator, "quality": w.quality, "reason": w.reason, **provenance})
     values = tuple(Fraction(x["numerator"], x["denominator"]) for x in eligible)
