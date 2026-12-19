@@ -12,7 +12,7 @@ from mad_index.registry import load_registry, permits_routine_fetch, permits_use
 class RegistryTests(unittest.TestCase):
     def setUp(self):
         self.registry = load_registry(ROOT / "sources/registry.yaml")
-        self.source = copy.deepcopy(self.registry["sources"][0])
+        self.source = copy.deepcopy(next(s for s in self.registry["sources"] if s["status"] == "candidate"))
 
     def test_named_sources_exist(self):
         ids = {s["source_id"] for s in self.registry["sources"]}
