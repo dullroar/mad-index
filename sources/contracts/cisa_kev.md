@@ -1,6 +1,6 @@
 # CISA KEV source contract: CYB-01
 
-Source ID: `cisa_kev`. Publisher: CISA. Version: prototype 1, 2026-12-19. Owner: prototype operator. Review before M0 acceptance and M1 implementation. Evidence: [bounded probes](../../plans/prototype/records/probes.md), [rights review](../../docs/validation/rights/kev.md), [CISA mirror](https://github.com/cisagov/kev-data). The canonical JSON is `https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json`. The official mirror preserves commit-addressed JSON from 2025-01-27. Access and rate limits require review before any further request.
+Source ID: `cisa_kev`. Publisher: CISA. Version: prototype 1, 2026-12-19. Owner: prototype operator. Review before M0 acceptance and M1 implementation. Evidence: [bounded probes](../../plans/archive/prototype/records/probes.md), [rights review](../../docs/validation/rights/kev.md), [CISA mirror](https://github.com/cisagov/kev-data). The canonical JSON is `https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json`. The official mirror preserves commit-addressed JSON from 2025-01-27. Access and rate limits require review before any further request.
 
 ## Meaning and scope
 

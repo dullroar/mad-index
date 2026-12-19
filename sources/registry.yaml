@@ -24,42 +24,42 @@
       "schema_units_timestamps_version": "JSON catalog; CVE counts and ISO dates; catalog version and release timestamp",
       "field_mapping": "cveID, dateAdded, dateReleased, count",
       "history": "Retrospective 2023-2025 reference; official mirror starts 2025-01-27",
-      "sample": "plans/prototype/records/probes.md; raw snapshots external; fixtures synthetic",
+      "sample": "plans/archive/prototype/records/probes.md; raw snapshots external; fixtures synthetic",
       "permissions": {
         "aggregate_publication": {
           "decision": "unresolved",
-          "evidence": "plans/prototype/records/probes.md: source-derived public use not authorized"
+          "evidence": "plans/archive/prototype/records/probes.md: source-derived public use not authorized"
         },
         "examples": {
           "decision": "unresolved",
-          "evidence": "plans/prototype/records/probes.md: source-derived public use not authorized"
+          "evidence": "plans/archive/prototype/records/probes.md: source-derived public use not authorized"
         },
         "redistribution": {
           "decision": "unresolved",
-          "evidence": "plans/prototype/records/probes.md: source-derived public use not authorized"
+          "evidence": "plans/archive/prototype/records/probes.md: source-derived public use not authorized"
         },
         "replay": {
           "decision": "allowed",
-          "evidence": "plans/prototype/records/probes.md: local experiment only"
+          "evidence": "plans/archive/prototype/records/probes.md: local experiment only"
         },
         "retention": {
           "decision": "allowed",
-          "evidence": "plans/prototype/records/probes.md: local experiment only"
+          "evidence": "plans/archive/prototype/records/probes.md: local experiment only"
         },
         "retrieval": {
           "decision": "denied",
-          "evidence": "plans/prototype/records/probes.md: bounded requests completed; no routine collection"
+          "evidence": "plans/archive/prototype/records/probes.md: bounded requests completed; no routine collection"
         },
         "transformation": {
           "decision": "allowed",
-          "evidence": "plans/prototype/records/probes.md: local experiment only"
+          "evidence": "plans/archive/prototype/records/probes.md: local experiment only"
         }
       },
       "transition": {
         "from": "candidate",
         "reviewer": "delegated operator",
         "date": "2026-12-19",
-        "evidence": "plans/prototype/records/probes.md: local qualification and replay only"
+        "evidence": "plans/archive/prototype/records/probes.md: local qualification and replay only"
       }
     },
     {
@@ -85,42 +85,42 @@
       "schema_units_timestamps_version": "CSV ten columns; signed index and ISO observation date",
       "field_mapping": "Date, OFR FSI",
       "history": "Latest revised 2000-2026 file; retrospective reference",
-      "sample": "plans/prototype/records/probes.md; raw snapshots external; fixtures synthetic",
+      "sample": "plans/archive/prototype/records/probes.md; raw snapshots external; fixtures synthetic",
       "permissions": {
         "aggregate_publication": {
           "decision": "unresolved",
-          "evidence": "plans/prototype/records/probes.md: source-derived public use not authorized"
+          "evidence": "plans/archive/prototype/records/probes.md: source-derived public use not authorized"
         },
         "examples": {
           "decision": "unresolved",
-          "evidence": "plans/prototype/records/probes.md: source-derived public use not authorized"
+          "evidence": "plans/archive/prototype/records/probes.md: source-derived public use not authorized"
         },
         "redistribution": {
           "decision": "unresolved",
-          "evidence": "plans/prototype/records/probes.md: source-derived public use not authorized"
+          "evidence": "plans/archive/prototype/records/probes.md: source-derived public use not authorized"
         },
         "replay": {
           "decision": "allowed",
-          "evidence": "plans/prototype/records/probes.md: local experiment only"
+          "evidence": "plans/archive/prototype/records/probes.md: local experiment only"
         },
         "retention": {
           "decision": "allowed",
-          "evidence": "plans/prototype/records/probes.md: local experiment only"
+          "evidence": "plans/archive/prototype/records/probes.md: local experiment only"
         },
         "retrieval": {
           "decision": "denied",
-          "evidence": "plans/prototype/records/probes.md: bounded requests completed; no routine collection"
+          "evidence": "plans/archive/prototype/records/probes.md: bounded requests completed; no routine collection"
         },
         "transformation": {
           "decision": "allowed",
-          "evidence": "plans/prototype/records/probes.md: local experiment only"
+          "evidence": "plans/archive/prototype/records/probes.md: local experiment only"
         }
       },
       "transition": {
         "from": "candidate",
         "reviewer": "delegated operator",
         "date": "2026-12-19",
-        "evidence": "plans/prototype/records/probes.md: local qualification and replay only"
+        "evidence": "plans/archive/prototype/records/probes.md: local qualification and replay only"
       }
     },
     {

@@ -7,7 +7,7 @@ OFR FSI: eligible
 replay: local retrospective replay of the three retained probe snapshots, subject to M0 review and M1 implementation
 recommendation: proceed
 
-Eligibility and the recommendation are limited to local retrospective prototype development from the recorded inputs. They do not approve routine collection, publication, redistribution or a historical as-of claim. Formal M0 review must independently check the evidence and record acceptance. No score is calculated here. See the [probe record](../../plans/prototype/records/probes.md), [registry](../../sources/registry.yaml), [KEV contract](../../sources/contracts/cisa_kev.md), [OFR contract](../../sources/contracts/ofr_fsi.md), and [event catalog](event-catalog.md).
+Eligibility and the recommendation are limited to local retrospective prototype development from the recorded inputs. They do not approve routine collection, publication, redistribution or a historical as-of claim. Formal M0 review must independently check the evidence and record acceptance. No score is calculated here. See the [probe record](../../plans/archive/prototype/records/probes.md), [registry](../../sources/registry.yaml), [KEV contract](../../sources/contracts/cisa_kev.md), [OFR contract](../../sources/contracts/ofr_fsi.md), and [event catalog](event-catalog.md).
 
 ## Two-domain evidence and gaps
 

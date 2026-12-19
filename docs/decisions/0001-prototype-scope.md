@@ -9,7 +9,7 @@ cutoff: Friday 18:00 UTC
 
 ## Scope
 
-Use one candidate indicator each for cyber threat pressure (`CYB-01`, CISA KEV) and financial stress (`FIN-01`, OFR global FSI). Qualification, rights and usable history remain open. This decision does not approve collection, publication or release. The two-domain result is experimental. It is a separate series from the proposed six-domain v1 basket and is not its production headline. See [repository boundary](../../plans/prototype/records/repository.md), [SPEC sections 2, 4 and 5](../../SPEC.md) and [PLAN section 3](../../PLAN.md).
+Use one candidate indicator each for cyber threat pressure (`CYB-01`, CISA KEV) and financial stress (`FIN-01`, OFR global FSI). Qualification, rights and usable history remain open. This decision does not approve collection, publication or release. The two-domain result is experimental. It is a separate series from the proposed six-domain v1 basket and is not its production headline. See [repository boundary](../../plans/archive/prototype/records/repository.md), [SPEC sections 2, 4 and 5](../../SPEC.md) and [PLAN section 3](../../PLAN.md).
 
 ## Clock and vintages
 
