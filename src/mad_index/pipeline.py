@@ -6,7 +6,7 @@ from datetime import date, datetime, timedelta, timezone
 
 from .config import canonical_hash, validate_roster
 from .registry import validate_registry, permits_use
-from .normalize.records import load_snapshot, select_snapshot, Selection
+from .normalize.records import load_snapshot, select_snapshot, Selection, SCOPED
 from .normalize.weekly import aggregate
 from .normalize.weeks import bounds
 from .score.baseline import build_reference
@@ -41,7 +41,8 @@ def canonical_date(value):
 def validate_manifest(manifest, method):
     validate_roster(method)
     fields = {"version", "config_sha256", "week_start", "cutoff", "vintage", "evaluated_at", "inputs", "reference_inputs", "kev_coverage_start", "kev_coverage_end", "reference_coverage_start", "reference_coverage_end", "history_weeks", "correction"}
-    if not isinstance(manifest, dict) or set(manifest) != fields or type(manifest["version"]) is not int or manifest["version"] != (1 if method["method_id"] == "MAD-experimental-2" else 2):
+    versions = {"MAD-experimental-2": 1, "MAD-experimental-3": 2, "MAD-experimental-6": 3}
+    if not isinstance(manifest, dict) or set(manifest) != fields or type(manifest["version"]) is not int or manifest["version"] != versions[method["method_id"]]:
         raise ValueError("invalid manifest fields")
     if manifest["config_sha256"] != canonical_hash(method) or manifest["vintage"] not in ("as-of", "retrospective"):
         raise ValueError("method or vintage mismatch")
@@ -57,7 +58,7 @@ def validate_manifest(manifest, method):
       inputs = manifest[field]
       if not isinstance(inputs, dict) or set(inputs) != {m["source_id"] for m in method["metrics"]}:
           raise ValueError("invalid input roster")
-      for pin in inputs.values():
+      for sid, pin in inputs.items():
         if pin is None:
             continue
         if (not isinstance(pin, dict) or set(pin) != {"retrieval_id", "sha256", "snapshot_mode"}
@@ -65,6 +66,8 @@ def validate_manifest(manifest, method):
                 or (pin["sha256"] is not None and (not isinstance(pin["sha256"], str) or not re.fullmatch(r"[0-9a-f]{64}", pin["sha256"])))
                 or pin["snapshot_mode"] not in ("current", "archive")):
             raise ValueError("invalid input pin")
+        if sid in SCOPED and pin["snapshot_mode"] != "archive":
+            raise ValueError("scoped inputs require archive mode")
     if type(manifest["history_weeks"]) is not int or not 1 <= manifest["history_weeks"] <= 13:
         raise ValueError("invalid history length")
     if canonical_date(manifest["reference_coverage_start"]) >= canonical_date(manifest["reference_coverage_end"]):
@@ -87,6 +90,7 @@ def run(store, registry, method, manifest):
         raise ValueError("invalid registry pairing or permissions")
     cfg = manifest["config_sha256"]
     records = {r["retrieval_id"]: r for r in store.records()}
+    cache = {}
     def load(sid, pin):
         if pin is None:
             return None
@@ -101,9 +105,13 @@ def run(store, registry, method, manifest):
             return None
         if pin["sha256"] is None:
             raise ValueError("successful receipt needs hash")
+        key = (sid, pin["retrieval_id"], pin["sha256"], pin["snapshot_mode"])
+        if key in cache:
+            return cache[key]
         item = load_snapshot(store, sources[sid], pin["retrieval_id"], vintage="retrospective", snapshot_mode=pin["snapshot_mode"])
         if item.first_seen_at > evaluation:
             raise ValueError("evaluation predates retrieval")
+        cache[key] = item
         return item
     snapshots = {sid: load(sid, pin) for sid, pin in manifest["inputs"].items()}
     ref_snapshots = {sid: load(sid, pin) for sid, pin in manifest["reference_inputs"].items()}
@@ -124,8 +132,8 @@ def run(store, registry, method, manifest):
       weekly = []
       for metric, sid in ((m["id"], m["source_id"]) for m in method["metrics"]):
         original = snapshots[sid]
-        if sid == "gfz_kp" and manifest["vintage"] == "as-of":
-            selected = Selection(None, "missing", "gfz_as_of_unqualified", "as-of", week_cutoff)
+        if (sid == "gfz_kp" or sid in SCOPED) and manifest["vintage"] == "as-of":
+            selected = Selection(None, "missing", "gfz_as_of_unqualified" if sid == "gfz_kp" else sid + "_as_of_unqualified", "as-of", week_cutoff)
         elif original is None or (manifest["vintage"] == "as-of" and original.first_seen_at > week_cutoff):
             pin = manifest["inputs"][sid]
             failed_reason = records[pin["retrieval_id"]].get("failure") if pin else None
