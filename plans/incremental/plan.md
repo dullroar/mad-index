@@ -14,9 +14,23 @@ Follow [decision 0002](../../docs/decisions/0002-incremental-expansion.md), [SPE
 | [i02](steps/i02.md) | GFZ Kp rights and measurement review | None | Worker |
 | [i03](steps/i03.md) | Bounded sample and development-history qualification; select one candidate | i01, i02 | Operator |
 
-## Implementation extension
+## Implementation steps
 
-After i03, add focused steps for release identity verification (see [m2-08a](../completion/steps/m2-08a.md)), registry and method, source adapter, typed records and weekly computation, distribution and scoring, versioned manifest and offline CLI, rendering with explicit scope, and local development replay and review. Order conflicts in shared files. Do not change original goldens or weaken their independent identity checks. The registry and method and shared pipeline, scorer and render changes require full checks before merge. Preserve original method pairs and manifest handling. Use standard library, existing store and fixtures. The operator records a final independent review before validation and shadow work.
+Decision [0003](../../docs/decisions/0003-third-domain.md) approves GFZ Kp for the local retrospective three-domain experiment. Reuse the existing standard-library package and Store.
+
+| Step | Result | Depends on | Executor |
+| --- | --- | --- | --- |
+| [i04](steps/i04.md) | Preserve independent original golden release identity checks | i03 | Worker |
+| [i05](steps/i05.md) | Register precisely the reviewed three-source roster | i03 | Worker |
+| [i06](steps/i06.md) | Pin separate strict method and schema | i04, i05 | Worker |
+| [i07](steps/i07.md) | Parse definitive GFZ Kp slots | i04, i05 | Worker |
+| [i08](steps/i08.md) | Normalize and aggregate 56-slot weekly observations | i06, i07 | Worker |
+| [i09](steps/i09.md) | Build references and score three-domain complete and partial baskets | i06, i07 | Worker |
+| [i10](steps/i10.md) | Render separate series and qualified contextual scope | i08, i09 | Worker |
+| [i11](steps/i11.md) | Version manifests and connect offline CLI stages | i10 | Worker |
+| [i12](steps/i12.md) | Verify real development replay, completeness and original series | i11 | Operator |
+
+Do not change original golden files or weaken independent identity checks. The registry, method and shared pipeline, scorer and render changes require full checks before merge. Preserve original method pairs and manifest handling. The operator obtains independent review before validation and shadow work.
 
 ## Test schedule
 
