@@ -11,3 +11,4 @@ Edit this index by hand. Add one line each time you add a file.
 | [routing.md](./routing.md) | Which executor does which kind of work. |
 | [shortcuts.md](./shortcuts.md) | How to record and report deliberate shortcuts. |
 | [0001-prototype-scope.md](./decisions/0001-prototype-scope.md) | Scope and method for the two-domain experiment. |
+| [development.md](./operations/development.md) | Prototype development and verification. |
