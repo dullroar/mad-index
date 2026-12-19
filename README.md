@@ -1,12 +1,26 @@
-# repo-template
+# Mutually Assured Disruption Index (MAD)
 
-The template for new repositories. It gives every repository the same layout for humans and for coding agents.
+How unusual was last week's stress across interconnected systems? How many
+systems showed stress at the same time? MAD proposes to compare weekly
+observations with a fixed historical reference and show the underlying evidence.
 
-## Use it
+**Status — proposal v0.1.** Implementation has not started. There are no
+published scores, forecasts or alerts.
 
-1. On GitHub, select **Use this template**. Or run `gh repo create <name> --template dullroar/repo-template`.
-2. Follow the "Template-only rules" section of [AGENTS.md](./AGENTS.md).
-3. Delete the example files and the template-only section.
+The first experiment, `MAD-experimental-2`, would compare additions to the
+CISA Known Exploited Vulnerabilities catalog with the OFR Financial Stress
+Index. If either source lacks reliable data, the combined score stays
+unavailable. The proposed six-domain series has separate acceptance criteria.
+
+## Start here
+
+- [Specification](SPEC.md) defines the indicators, scoring rules and limits.
+- [Original implementation plan](PLAN.md) records the reasoning and roadmap through M6.
+- [Ralph Looper plan](plans/prototype/plan.md) breaks M0 and M1 into steps with
+  dependencies, tests and operator decisions. Read the [goal](plans/prototype/goal.md) first.
+
+Public access covers this repository. Data collection, redistribution,
+scheduled runs and release of an index need separate review and permission.
 
 ## Layout
 
@@ -17,23 +31,25 @@ The template for new repositories. It gives every repository the same layout for
 | [memory/](./memory/AGENTS.md) | Facts for agents. One file for each fact. |
 | [plans/](./plans/AGENTS.md) | Work plans, run by agents. |
 | [scripts/](./scripts/AGENTS.md) | Scripts for agents and CI. |
-| `Dockerfile` | Ubuntu environment for the project. Delete it for Windows-only projects. |
+| [Dockerfile](Dockerfile) | Ubuntu shell environment. |
 
 ## Checks
 
 ```bash
-python3 scripts/build_indexes.py   # rebuild the generated indexes
-python3 scripts/check_context.py   # run all checks
+python3 scripts/build_indexes.py --check
+python3 scripts/plan_preflight.py plans/prototype
+python3 scripts/check_context.py
 ```
 
-## Run the plans
-
-Use [ralph-looper](https://github.com/dullroar/ralph-looper). See [docs/ralph-looper.md](./docs/ralph-looper.md).
+These checks validate the repository and the plan. They do not run any steps.
+See [Ralph Looper](docs/ralph-looper.md) for the execution process.
 
 ## License
 
-MIT. See [LICENSE](./LICENSE).
+The [MIT license](LICENSE) covers the project. Third-party data remains
+subject to each provider's terms.
 
 ## Acknowledgement
 
-Some ideas here were taken from [Ponytail](https://github.com/DietrichGebert/ponytail) with great gratitude.
+The repository uses [repo-template](https://github.com/dullroar/repo-template),
+which credits [Ponytail](https://github.com/DietrichGebert/ponytail).
