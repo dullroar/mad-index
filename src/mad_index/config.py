@@ -47,16 +47,19 @@ def _check(value, schema):
 _SCHEMAS = {
     "MAD-experimental-2": ("method.schema.json", "a78d88c073addc39d9ef1cd534bc443b3f49beb211724955c24d1fabd7699b49"),
     "MAD-experimental-3": ("experimental-3.schema.json", "015d2edfce97153cc1e90a8ede57d2fb9ca55422d6d69bd8c43a508bc9dc6e28"),
+    "MAD-experimental-6": ("experimental-6.schema.json", "632177e903fd6a87562159995790ffd087106a02d75db77f9ffcad24476f3d28"),
 }
 _REGISTRY_IDS = {
     "MAD-experimental-2": {"cisa_kev", "ofr_fsi", "ioda", "gdacs", "imf_portwatch", "acled"},
     "MAD-experimental-3": {"cisa_kev", "ofr_fsi", "gfz_kp"},
+    "MAD-experimental-6": {"cisa_kev", "ofr_fsi", "gfz_kp", "ioda_bgp", "stb_rail", "ucdp_ged"},
 }
 
 
 _METHOD_HASHES = {
     "MAD-experimental-2": "c050fc976d77a4bef6d5936c1bf393ea904194129deefd7af91ded81d30cbf31",
     "MAD-experimental-3": "59128bb60654f646d05045d5d14af185e7e928d669bb5a26a7f6ac00f8e29bec",
+    "MAD-experimental-6": "4c55aba758be7176a67340da5e0cd9e371992cea7b99301018574457c63e541a",
 }
 
 

@@ -1,0 +1,371 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "gaps": "Historical as-of availability and routine access remain unresolved; no publication approved",
+      "terms": "docs/validation/rights/kev.md",
+      "source_id": "cisa_kev",
+      "cadence_lag": "Event-driven; mirror generally follows within minutes",
+      "status": "approved",
+      "endpoint": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+      "documentation": "sources/contracts/cisa_kev.md",
+      "storage_retention": "External immutable storage; local qualification and replay; review at M0 and M1",
+      "publisher": "CISA",
+      "maintainer": "prototype operator",
+      "origin": "CISA curated known exploitation",
+      "scope": "CISA curated global-relevance CVE catalog",
+      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+      "missingness_revisions": "Invalid or missing catalog is NA; retain originals and revisions",
+      "denominator": "Distinct CVEs; complete catalog required",
+      "limits_auth": "Bounded probe completed; future routine retrieval not authorized",
+      "attribution": "CISA KEV catalog",
+      "review_date": "2026-12-19",
+      "bias_dependencies_breaks": "CISA selection, detection and reporting bias; history gaps",
+      "schema_units_timestamps_version": "JSON catalog; CVE counts and ISO dates; catalog version and release timestamp",
+      "field_mapping": "cveID, dateAdded, dateReleased, count",
+      "history": "Retrospective 2023-2025 reference; official mirror starts 2025-01-27",
+      "sample": "plans/archive/prototype/records/probes.md; raw snapshots external; fixtures synthetic",
+      "permissions": {
+        "aggregate_publication": {
+          "decision": "unresolved",
+          "evidence": "plans/archive/prototype/records/probes.md: source-derived public use not authorized; docs/decisions/0003-third-domain.md"
+        },
+        "examples": {
+          "decision": "unresolved",
+          "evidence": "plans/archive/prototype/records/probes.md: source-derived public use not authorized; docs/decisions/0003-third-domain.md"
+        },
+        "redistribution": {
+          "decision": "unresolved",
+          "evidence": "plans/archive/prototype/records/probes.md: source-derived public use not authorized; docs/decisions/0003-third-domain.md"
+        },
+        "replay": {
+          "decision": "allowed",
+          "evidence": "plans/archive/prototype/records/probes.md: local experiment only; docs/decisions/0003-third-domain.md"
+        },
+        "retention": {
+          "decision": "allowed",
+          "evidence": "plans/archive/prototype/records/probes.md: local experiment only; docs/decisions/0003-third-domain.md"
+        },
+        "retrieval": {
+          "decision": "denied",
+          "evidence": "plans/archive/prototype/records/probes.md: bounded requests completed; no routine collection; docs/decisions/0003-third-domain.md"
+        },
+        "transformation": {
+          "decision": "allowed",
+          "evidence": "plans/archive/prototype/records/probes.md: local experiment only; docs/decisions/0003-third-domain.md"
+        }
+      },
+      "transition": {
+        "from": "candidate",
+        "reviewer": "delegated operator",
+        "date": "2026-12-19",
+        "evidence": "plans/archive/prototype/records/probes.md: local qualification and replay only; docs/decisions/0003-third-domain.md: extended local retrospective scope"
+      }
+    },
+    {
+      "gaps": "Historical as-of availability and routine access remain unresolved; no publication approved",
+      "terms": "docs/validation/rights/ofr.md",
+      "source_id": "ofr_fsi",
+      "cadence_lag": "US trading days; two business day lag",
+      "status": "approved",
+      "endpoint": "https://www.financialresearch.gov/financial-stress-index/data/fsi.csv",
+      "documentation": "sources/contracts/ofr_fsi.md",
+      "storage_retention": "External immutable storage; local qualification and replay; review at M0 and M1",
+      "publisher": "Office of Financial Research",
+      "maintainer": "prototype operator",
+      "origin": "OFR computed market index",
+      "scope": "Global financial market stress index",
+      "url": "https://www.financialresearch.gov/financial-stress-index/",
+      "missingness_revisions": "Expected NYSE sessions required; retain originals and revisions",
+      "denominator": "All expected NYSE sessions in week",
+      "limits_auth": "Bounded probe completed; future routine retrieval not authorized",
+      "attribution": "Office of Financial Research, Financial Stress Index",
+      "review_date": "2026-12-19",
+      "bias_dependencies_breaks": "Market-input dependence, 2023 revisions and 2026 corrections; calendar discrepancy",
+      "schema_units_timestamps_version": "CSV ten columns; signed index and ISO observation date",
+      "field_mapping": "Date, OFR FSI",
+      "history": "Latest revised 2000-2026 file; retrospective reference",
+      "sample": "plans/archive/prototype/records/probes.md; raw snapshots external; fixtures synthetic",
+      "permissions": {
+        "aggregate_publication": {
+          "decision": "unresolved",
+          "evidence": "plans/archive/prototype/records/probes.md: source-derived public use not authorized; docs/decisions/0003-third-domain.md"
+        },
+        "examples": {
+          "decision": "unresolved",
+          "evidence": "plans/archive/prototype/records/probes.md: source-derived public use not authorized; docs/decisions/0003-third-domain.md"
+        },
+        "redistribution": {
+          "decision": "unresolved",
+          "evidence": "plans/archive/prototype/records/probes.md: source-derived public use not authorized; docs/decisions/0003-third-domain.md"
+        },
+        "replay": {
+          "decision": "allowed",
+          "evidence": "plans/archive/prototype/records/probes.md: local experiment only; docs/decisions/0003-third-domain.md"
+        },
+        "retention": {
+          "decision": "allowed",
+          "evidence": "plans/archive/prototype/records/probes.md: local experiment only; docs/decisions/0003-third-domain.md"
+        },
+        "retrieval": {
+          "decision": "denied",
+          "evidence": "plans/archive/prototype/records/probes.md: bounded requests completed; no routine collection; docs/decisions/0003-third-domain.md"
+        },
+        "transformation": {
+          "decision": "allowed",
+          "evidence": "plans/archive/prototype/records/probes.md: local experiment only; docs/decisions/0003-third-domain.md"
+        }
+      },
+      "transition": {
+        "from": "candidate",
+        "reviewer": "delegated operator",
+        "date": "2026-12-19",
+        "evidence": "plans/archive/prototype/records/probes.md: local qualification and replay only; docs/decisions/0003-third-domain.md: extended local retrospective scope"
+      }
+    },
+    {
+      "gaps": "Nowcast, prospective cutoff and public release not approved",
+      "terms": "docs/validation/rights/gfz-kp.md",
+      "source_id": "gfz_kp",
+      "cadence_lag": "Three-hour slots; definitive publication typically next month",
+      "status": "approved",
+      "endpoint": "https://kp.gfz.de/app/json/?index=Kp&status=def",
+      "documentation": "sources/contracts/gfz_kp.md",
+      "storage_retention": "Licensed snapshots and receipts external; local retrospective replay",
+      "publisher": "GFZ Helmholtz Centre for Geosciences",
+      "maintainer": "experimental operator",
+      "origin": "GFZ definitive Kp from observatory K values",
+      "scope": "Global planetary geomagnetic hazard, not measured disruption",
+      "url": "https://doi.org/10.5880/Kp.0001",
+      "missingness_revisions": "56 unique valid definitive slots required; missing is NA; retain original vintages",
+      "denominator": "56 valid definitive three-hour slots per week",
+      "limits_auth": "Bounded qualification complete; routine retrieval denied",
+      "attribution": "GFZ, DOI 10.5880/Kp.0001 and Matzka et al. 2021",
+      "review_date": "2026-12-19",
+      "bias_dependencies_breaks": "Global index from observatory network; local impacts and as-of availability not established",
+      "schema_units_timestamps_version": "JSON meta, datetime, Kp and status arrays; UTC three-hour starts; dimensionless Kp",
+      "field_mapping": "meta license and source; datetime, Kp, status",
+      "history": "Retrospective reference 2023-01-02 inclusive to 2025-12-29 exclusive",
+      "sample": "plans/incremental/records/i03.md: qualified development history; synthetic fixtures only",
+      "permissions": {
+        "aggregate_publication": {
+          "decision": "denied",
+          "evidence": "docs/decisions/0003-third-domain.md: local retrospective experiment"
+        },
+        "examples": {
+          "decision": "denied",
+          "evidence": "docs/decisions/0003-third-domain.md: local retrospective experiment"
+        },
+        "redistribution": {
+          "decision": "denied",
+          "evidence": "docs/decisions/0003-third-domain.md: local retrospective experiment"
+        },
+        "replay": {
+          "decision": "allowed",
+          "evidence": "docs/decisions/0003-third-domain.md: local retrospective experiment"
+        },
+        "retention": {
+          "decision": "allowed",
+          "evidence": "docs/decisions/0003-third-domain.md: local retrospective experiment"
+        },
+        "retrieval": {
+          "decision": "denied",
+          "evidence": "docs/decisions/0003-third-domain.md: local retrospective experiment"
+        },
+        "transformation": {
+          "decision": "allowed",
+          "evidence": "docs/decisions/0003-third-domain.md: local retrospective experiment"
+        }
+      },
+      "transition": {
+        "from": "candidate",
+        "reviewer": "delegated operator",
+        "date": "2026-12-19",
+        "evidence": "docs/decisions/0003-third-domain.md: local retrospective experiment"
+      }
+    },
+    {
+      "source_id": "ioda_bgp",
+      "publisher": "Georgia Tech Internet Intelligence Lab (IODA)",
+      "url": "https://ioda.inetintel.cc.gatech.edu/",
+      "documentation": "sources/contracts/ioda_bgp.md",
+      "endpoint": "https://api.ioda.inetintel.cc.gatech.edu/v2/signals/raw/country/CA,DE,JP,KE,BR",
+      "scope": "BGP visibility of five fixed countries",
+      "origin": "IODA BGP prefix visibility from Route Views and RIPE RIS full-feed peers",
+      "schema_units_timestamps_version": "Local verified page bundle; UTC 300-second raw counts; exact weekly share",
+      "cadence_lag": "Five-minute signal; as-of timing unqualified",
+      "history": "2022-12-05 warmup, 2023-01-02 through 2025-12-29 exclusive",
+      "missingness_revisions": "Missing current or nonpositive/inadequate prior median is ineligible; preserve revisions",
+      "bias_dependencies_breaks": "Peer/collector and geography effects, routing changes, prior median adaptation, few distinct values",
+      "limits_auth": "Bounded qualification completed; routine retrieval denied",
+      "terms": "docs/validation/rights/ioda.md",
+      "attribution": "IODA, Georgia Tech, Route Views and RIPE RIS; weekly visibility shortfall transformation",
+      "storage_retention": "Original bytes and receipts external; local replay; 30-day rights review",
+      "review_date": "2026-12-19",
+      "maintainer": "experimental operator",
+      "status": "approved",
+      "field_mapping": "entityCode, entityType, datasource, from, until, step, nativeStep, values",
+      "denominator": "840 expected country-hours; coverage >=756 total and >=135 each",
+      "sample": "plans/six-domain-expansion/records/s04.md; raw snapshots external; synthetic fixtures only",
+      "gaps": "Historical event archive mismatch; as-of and public use unresolved",
+      "permissions": {
+        "retention": {
+          "decision": "allowed",
+          "evidence": "plans/six-domain-expansion/records/s04.md; docs/decisions/0005-expanded-basket.md: local retrospective qualification and replay"
+        },
+        "transformation": {
+          "decision": "allowed",
+          "evidence": "plans/six-domain-expansion/records/s04.md; docs/decisions/0005-expanded-basket.md: local retrospective qualification and replay"
+        },
+        "replay": {
+          "decision": "allowed",
+          "evidence": "plans/six-domain-expansion/records/s04.md; docs/decisions/0005-expanded-basket.md: local retrospective qualification and replay"
+        },
+        "retrieval": {
+          "decision": "denied",
+          "evidence": "plans/six-domain-expansion/records/s04.md; docs/decisions/0005-expanded-basket.md: local retrospective qualification and replay"
+        },
+        "aggregate_publication": {
+          "decision": "denied",
+          "evidence": "plans/six-domain-expansion/records/s04.md; docs/decisions/0005-expanded-basket.md: local retrospective qualification and replay"
+        },
+        "examples": {
+          "decision": "denied",
+          "evidence": "plans/six-domain-expansion/records/s04.md; docs/decisions/0005-expanded-basket.md: local retrospective qualification and replay"
+        },
+        "redistribution": {
+          "decision": "denied",
+          "evidence": "plans/six-domain-expansion/records/s04.md; docs/decisions/0005-expanded-basket.md: local retrospective qualification and replay"
+        }
+      },
+      "transition": {
+        "from": "candidate",
+        "reviewer": "experimental operator",
+        "date": "2026-12-19",
+        "evidence": "plans/six-domain-expansion/records/s04.md; docs/decisions/0005-expanded-basket.md: local retrospective qualification and replay"
+      }
+    },
+    {
+      "source_id": "stb_rail",
+      "publisher": "US Surface Transportation Board",
+      "url": "https://opendata.stb.gov/explore/dataset/ep724-public-data/",
+      "documentation": "sources/contracts/stb_rail.md",
+      "endpoint": "https://opendata.stb.gov/api/explore/v2.1/catalog/datasets/ep724-public-data/records",
+      "scope": "Four fixed North American rail systems",
+      "origin": "Carrier reports under EP 724",
+      "schema_units_timestamps_version": "Local verified page bundle; dates, decimal hours, exact mean; element 2",
+      "cadence_lag": "Weekly Saturday-Friday report period; release lag and revisions unqualified",
+      "history": "2023-01-06 through 2025-12-26 Friday ends",
+      "missingness_revisions": "Missing carrier makes week NA; retain revisions",
+      "bias_dependencies_breaks": "US-focused rail system averages, equal rather than traffic weights, carrier methodology",
+      "limits_auth": "Bounded qualification completed; routine retrieval denied",
+      "terms": "docs/validation/rights/stb-rail.md",
+      "attribution": "US Surface Transportation Board EP 724 public data; four-carrier mean",
+      "storage_retention": "Original bytes and receipts external; local replay; 30-day rights review",
+      "review_date": "2026-12-19",
+      "maintainer": "experimental operator",
+      "status": "approved",
+      "field_mapping": "railroad_mark, measure_name_analytics, sub_measure, sub_measure_analytics, fact_value, fact_value_analytics, report_period_start_date_analytics, report_period_end_date_analytics, data_element_num, measure_confidentiality, measure_scale, measure_units",
+      "denominator": "Four unique eligible system dwell values",
+      "sample": "plans/six-domain-expansion/records/s05.md; raw snapshots external; synthetic fixtures only",
+      "gaps": "No world maritime coverage or as-of qualification",
+      "permissions": {
+        "retention": {
+          "decision": "allowed",
+          "evidence": "plans/six-domain-expansion/records/s05.md; docs/decisions/0005-expanded-basket.md: local retrospective qualification and replay"
+        },
+        "transformation": {
+          "decision": "allowed",
+          "evidence": "plans/six-domain-expansion/records/s05.md; docs/decisions/0005-expanded-basket.md: local retrospective qualification and replay"
+        },
+        "replay": {
+          "decision": "allowed",
+          "evidence": "plans/six-domain-expansion/records/s05.md; docs/decisions/0005-expanded-basket.md: local retrospective qualification and replay"
+        },
+        "retrieval": {
+          "decision": "denied",
+          "evidence": "plans/six-domain-expansion/records/s05.md; docs/decisions/0005-expanded-basket.md: local retrospective qualification and replay"
+        },
+        "aggregate_publication": {
+          "decision": "denied",
+          "evidence": "plans/six-domain-expansion/records/s05.md; docs/decisions/0005-expanded-basket.md: local retrospective qualification and replay"
+        },
+        "examples": {
+          "decision": "denied",
+          "evidence": "plans/six-domain-expansion/records/s05.md; docs/decisions/0005-expanded-basket.md: local retrospective qualification and replay"
+        },
+        "redistribution": {
+          "decision": "denied",
+          "evidence": "plans/six-domain-expansion/records/s05.md; docs/decisions/0005-expanded-basket.md: local retrospective qualification and replay"
+        }
+      },
+      "transition": {
+        "from": "candidate",
+        "reviewer": "experimental operator",
+        "date": "2026-12-19",
+        "evidence": "plans/six-domain-expansion/records/s05.md; docs/decisions/0005-expanded-basket.md: local retrospective qualification and replay"
+      }
+    },
+    {
+      "source_id": "ucdp_ged",
+      "publisher": "Uppsala Conflict Data Program",
+      "url": "https://ucdp.uu.se/downloads/index.html",
+      "documentation": "sources/contracts/ucdp_ged.md",
+      "endpoint": "https://ucdp.uu.se/downloads/ged/ged261-csv.zip",
+      "scope": "Worldwide published lethal organized violence records",
+      "origin": "UCDP event coding with source-local possible date range",
+      "schema_units_timestamps_version": "GED v26.1 official CSV ZIP; inclusive source dates; integer contained records",
+      "cadence_lag": "Annual versioned release; monthly candidates and as-of timing unqualified",
+      "history": "Version 26.1, 1989-2025; retrospective 2023-2025 reference",
+      "missingness_revisions": "Cross-week rows excluded once per intersected week; incomplete quality is NA",
+      "bias_dependencies_breaks": "Documentation bias, date uncertainty, reporting lag, aggregate incidents",
+      "limits_auth": "Bounded qualification completed; routine retrieval denied",
+      "terms": "docs/validation/rights/ucdp-ged.md",
+      "attribution": "UCDP Georeferenced Event Dataset v26.1 CC BY 4.0; weekly containment transformation",
+      "storage_retention": "Original bytes and receipts external; local replay; 30-day rights review",
+      "review_date": "2026-12-19",
+      "maintainer": "experimental operator",
+      "status": "approved",
+      "field_mapping": "id, year, type_of_violence, date_prec, date_start, date_end",
+      "denominator": "Contained plus unique cross-week interval overlap records; >=80 percent contained when positive",
+      "sample": "plans/six-domain-expansion/records/s06.md; raw snapshots external; synthetic fixtures only",
+      "gaps": "Annual release, no historical weekly cutoff evidence",
+      "permissions": {
+        "retention": {
+          "decision": "allowed",
+          "evidence": "plans/six-domain-expansion/records/s06.md; docs/decisions/0005-expanded-basket.md: local retrospective qualification and replay"
+        },
+        "transformation": {
+          "decision": "allowed",
+          "evidence": "plans/six-domain-expansion/records/s06.md; docs/decisions/0005-expanded-basket.md: local retrospective qualification and replay"
+        },
+        "replay": {
+          "decision": "allowed",
+          "evidence": "plans/six-domain-expansion/records/s06.md; docs/decisions/0005-expanded-basket.md: local retrospective qualification and replay"
+        },
+        "retrieval": {
+          "decision": "denied",
+          "evidence": "plans/six-domain-expansion/records/s06.md; docs/decisions/0005-expanded-basket.md: local retrospective qualification and replay"
+        },
+        "aggregate_publication": {
+          "decision": "denied",
+          "evidence": "plans/six-domain-expansion/records/s06.md; docs/decisions/0005-expanded-basket.md: local retrospective qualification and replay"
+        },
+        "examples": {
+          "decision": "denied",
+          "evidence": "plans/six-domain-expansion/records/s06.md; docs/decisions/0005-expanded-basket.md: local retrospective qualification and replay"
+        },
+        "redistribution": {
+          "decision": "denied",
+          "evidence": "plans/six-domain-expansion/records/s06.md; docs/decisions/0005-expanded-basket.md: local retrospective qualification and replay"
+        }
+      },
+      "transition": {
+        "from": "candidate",
+        "reviewer": "experimental operator",
+        "date": "2026-12-19",
+        "evidence": "plans/six-domain-expansion/records/s06.md; docs/decisions/0005-expanded-basket.md: local retrospective qualification and replay"
+      }
+    }
+  ]
+}
