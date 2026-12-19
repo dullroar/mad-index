@@ -61,6 +61,7 @@ class CLITests(unittest.TestCase):
             second = subprocess.run(replay, capture_output=True, text=True)
             self.assertEqual(second.returncode, 0, second.stdout + second.stderr)
             self.assertEqual(json.loads(first.stdout)["hashes"], json.loads(second.stdout)["hashes"])
+            self.assertEqual(subprocess.run(base, capture_output=True).returncode, 0)
             release_id = json.loads(first.stdout)["release_id"]
             report = json.loads((root / "out" / release_id / "report.json").read_text())
             self.assertEqual(len(report["trends"]["history"]), 13)
@@ -75,6 +76,9 @@ class CLITests(unittest.TestCase):
             manifest["inputs"]["ofr_fsi"] = {"retrieval_id": failed_id, "sha256": None, "snapshot_mode": "current"}
             path.write_text(json.dumps(manifest))
             self.assertEqual(subprocess.run(base, capture_output=True).returncode, 2)
+            failed = subprocess.run(base, capture_output=True, text=True)
+            failed_report = json.loads((root / "out" / json.loads(failed.stdout)["release_id"] / "report.json").read_text())
+            self.assertEqual(failed_report["domains"][1]["reason"], "retrieval_failed_timeout")
             manifest["inputs"] = json.loads(json.dumps(pins))
             manifest["correction"] = {"supersedes": "0" * 64, "reason": "test"}
             path.write_text(json.dumps(manifest))
@@ -84,6 +88,10 @@ class CLITests(unittest.TestCase):
             corrected = subprocess.run(base, capture_output=True, text=True)
             self.assertEqual(corrected.returncode, 0, corrected.stdout + corrected.stderr)
             self.assertNotEqual(json.loads(corrected.stdout)["release_id"], release_id)
+            manifest["reference_coverage_start"] = "2023-01-09"
+            path.write_text(json.dumps(manifest))
+            self.assertEqual(subprocess.run(base, capture_output=True).returncode, 3)
+            manifest["reference_coverage_start"] = "2023-01-02"
             manifest["correction"] = None
             report_path = root / "out" / release_id / "report.md"
             original_report = report_path.read_bytes()
@@ -91,6 +99,15 @@ class CLITests(unittest.TestCase):
             path.write_text(json.dumps(manifest))
             self.assertEqual(subprocess.run(replay, capture_output=True).returncode, 3)
             report_path.write_bytes(original_report)
+            protected = base.copy()
+            protected[-1] = str(report_path)
+            before = report_path.read_bytes()
+            self.assertEqual(subprocess.run(protected, capture_output=True).returncode, 3)
+            self.assertEqual(report_path.read_bytes(), before)
+            protected[-1] = str(path)
+            before = path.read_bytes()
+            self.assertEqual(subprocess.run(protected, capture_output=True).returncode, 3)
+            self.assertEqual(path.read_bytes(), before)
             manifest["vintage"] = "as-of"
             path.write_text(json.dumps(manifest))
             incomplete = subprocess.run(base, capture_output=True, text=True)

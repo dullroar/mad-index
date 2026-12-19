@@ -28,18 +28,27 @@ def instant(value):
     return result.astimezone(timezone.utc)
 
 
+def canonical_date(value):
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        raise ValueError("canonical date required")
+    result = date.fromisoformat(value)
+    if result.isoformat() != value:
+        raise ValueError("canonical date required")
+    return result
+
+
 def validate_manifest(manifest, method):
     fields = {"version", "config_sha256", "week_start", "cutoff", "vintage", "evaluated_at", "inputs", "reference_inputs", "kev_coverage_start", "kev_coverage_end", "reference_coverage_start", "reference_coverage_end", "history_weeks", "correction"}
     if not isinstance(manifest, dict) or set(manifest) != fields or type(manifest["version"]) is not int or manifest["version"] != 1:
         raise ValueError("invalid manifest fields")
     if manifest["config_sha256"] != canonical_hash(method) or manifest["vintage"] not in ("as-of", "retrospective"):
         raise ValueError("method or vintage mismatch")
-    start = date.fromisoformat(manifest["week_start"])
+    start = canonical_date(manifest["week_start"])
     evaluation = instant(manifest["evaluated_at"])
     _, cutoff = bounds(start, evaluation)
     if instant(manifest["cutoff"]) != cutoff:
         raise ValueError("cutoff mismatch")
-    coverage_start, coverage_end = date.fromisoformat(manifest["kev_coverage_start"]), date.fromisoformat(manifest["kev_coverage_end"])
+    coverage_start, coverage_end = canonical_date(manifest["kev_coverage_start"]), canonical_date(manifest["kev_coverage_end"])
     if coverage_start >= coverage_end:
         raise ValueError("invalid coverage")
     for field in ("inputs", "reference_inputs"):
@@ -56,7 +65,7 @@ def validate_manifest(manifest, method):
             raise ValueError("invalid input pin")
     if type(manifest["history_weeks"]) is not int or not 1 <= manifest["history_weeks"] <= 13:
         raise ValueError("invalid history length")
-    if date.fromisoformat(manifest["reference_coverage_start"]) >= date.fromisoformat(manifest["reference_coverage_end"]):
+    if canonical_date(manifest["reference_coverage_start"]) >= canonical_date(manifest["reference_coverage_end"]):
         raise ValueError("invalid reference coverage")
     correction = manifest["correction"]
     if correction is not None and (not isinstance(correction, dict) or set(correction) != {"supersedes", "reason"} or not all(isinstance(v, str) and v.strip() for v in correction.values())):
@@ -76,6 +85,8 @@ def run(store, registry, method, manifest):
         record = records.get(pin["retrieval_id"])
         if not record or record.get("sha256") != pin["sha256"] or record.get("source_id") != sid or record.get("config_hash") != cfg:
             raise ValueError("input pin mismatch")
+        if instant(record.get("first_seen_at")) > evaluation:
+            raise ValueError("evaluation predates receipt")
         if record.get("status") != "ok":
             if pin["sha256"] is not None:
                 raise ValueError("failed receipt has hash")
@@ -106,7 +117,11 @@ def run(store, registry, method, manifest):
       for metric, sid in (("CYB-01", "cisa_kev"), ("FIN-01", "ofr_fsi")):
         original = snapshots[sid]
         if original is None or (manifest["vintage"] == "as-of" and original.first_seen_at > week_cutoff):
-            selected = Selection(None, "missing", "input_unavailable" if original is None else "not_available_at_cutoff", manifest["vintage"], week_cutoff if manifest["vintage"] == "as-of" else None)
+            pin = manifest["inputs"][sid]
+            failed_reason = records[pin["retrieval_id"]].get("failure") if pin else None
+            allowed_reasons = {"timeout", "transport", "http", "truncated", "schema", "corrupt", "storage", "invalid_release_time"}
+            reason = ("input_not_supplied" if pin is None else "retrieval_failed_" + (failed_reason if failed_reason in allowed_reasons else "unknown")) if original is None else "not_available_at_cutoff"
+            selected = Selection(None, "missing", reason, manifest["vintage"], week_cutoff if manifest["vintage"] == "as-of" else None)
         else:
             item = replace(original, vintage=manifest["vintage"])
             selected = select_snapshot([item], source_id=sid, config_hash=cfg, vintage=manifest["vintage"], cutoff=week_cutoff if manifest["vintage"] == "as-of" else None)

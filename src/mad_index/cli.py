@@ -32,9 +32,6 @@ def _matches(folder, files):
 
 def _publish(folder, files):
     folder.parent.mkdir(parents=True, exist_ok=True)
-    lock = folder.parent / ("." + folder.name + ".lock")
-    descriptor = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-    os.close(descriptor)
     temporary = None
     try:
         if folder.exists():
@@ -46,13 +43,12 @@ def _publish(folder, files):
             (temporary / name).write_bytes(data)
         try:
             os.rename(temporary, folder)
-        except FileExistsError:
-            if not _matches(folder, files):
+        except OSError:
+            if not folder.exists() or not _matches(folder, files):
                 raise ValueError("immutable artifact conflict")
     finally:
         if temporary is not None and temporary.exists():
             shutil.rmtree(temporary)
-        lock.unlink()
 
 
 def _files(manifest, artifacts):
@@ -81,7 +77,7 @@ def _verify_prior(root, correction, manifest, store, registry, method):
     if hashlib.sha256(canonical(identity)).hexdigest() != prior_id:
         raise ValueError("invalid prior identity")
     old = identity["manifest"]
-    if any(old[key] != manifest[key] for key in ("config_sha256", "week_start", "vintage")):
+    if any(old[key] != manifest[key] for key in ("config_sha256", "week_start", "vintage", "reference_inputs", "reference_coverage_start", "reference_coverage_end")):
         raise ValueError("incompatible prior release")
     actual_id, artifacts, _ = run(store, registry, method, old)
     expected, _ = _files(old, artifacts)
@@ -107,6 +103,20 @@ def main(argv=None):
     code = 3
     status_safe = True
     try:
+        if args.status:
+            target = Path(args.status).resolve()
+            protected = [args.method, args.schema, args.registry, args.manifest, args.history]
+            if any(value and target == Path(value).resolve() for value in protected):
+                status_safe = False
+                raise ValueError("status overlaps input")
+            if args.blobs and target.is_relative_to(Path(args.blobs).resolve()):
+                status_safe = False
+                raise ValueError("status inside blobs")
+            if args.output:
+                root = Path(args.output).resolve()
+                if target.is_relative_to(root) and len(target.relative_to(root).parts) >= 2:
+                    status_safe = False
+                    raise ValueError("status inside output artifact")
         method, cfg = load_method(args.method, args.registry, args.schema)
         registry = load_registry(args.registry)
         if args.command == "validate-config":
