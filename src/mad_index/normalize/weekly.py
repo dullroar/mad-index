@@ -1,6 +1,6 @@
 """Aggregate one selected normalized snapshot without inferring coverage."""
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from fractions import Fraction
 import re
@@ -46,7 +46,7 @@ def aggregate(selection, metric, start, *, evaluated_at, config_hash, calendar=N
     by the requested week. Values and missingness never mix across snapshots.
     """
     end, cutoff = bounds(start, evaluated_at)
-    if not isinstance(selection, Selection) or metric not in ("CYB-01", "FIN-01"):
+    if not isinstance(selection, Selection) or metric not in ("CYB-01", "FIN-01", "HAZ-KP-01"):
         raise ValueError("invalid selection or metric")
     if not isinstance(config_hash, str) or not re.fullmatch(r"[0-9a-f]{64}", config_hash):
         raise ValueError("invalid config hash")
@@ -54,8 +54,8 @@ def aggregate(selection, metric, start, *, evaluated_at, config_hash, calendar=N
         raise ValueError("invalid vintage")
     if selection.vintage == "as-of" and selection.cutoff != cutoff:
         raise ValueError("selection cutoff mismatch")
-    source = "cisa_kev" if metric == "CYB-01" else "ofr_fsi"
-    unit = "cve-count" if metric == "CYB-01" else "fsi-index"
+    source = {"CYB-01": "cisa_kev", "FIN-01": "ofr_fsi", "HAZ-KP-01": "gfz_kp"}[metric]
+    unit = {"CYB-01": "cve-count", "FIN-01": "fsi-index", "HAZ-KP-01": "kp-ge-7-hours"}[metric]
     snap = selection.snapshot
     def result(value=None, quality="missing", reason=None, expected=None, valid=0, excluded=(), missing_dates=()):
         return Weekly(metric, start, end, cutoff, selection.vintage, unit, value, quality, reason,
@@ -68,6 +68,8 @@ def aggregate(selection, metric, start, *, evaluated_at, config_hash, calendar=N
                       coverage_end if metric == "CYB-01" else None)
     if selection.vintage == "as-of" and evaluated_at < cutoff:
         return result(reason="cutoff_not_reached")
+    if metric == "HAZ-KP-01" and selection.vintage == "as-of":
+        return result(reason="gfz_as_of_unqualified", expected=56)
     if snap is None:
         return result(reason=selection.reason or "no_eligible_snapshot")
     if not isinstance(snap, Snapshot) or snap.source_id != source or snap.config_hash != config_hash or snap.vintage != selection.vintage:
@@ -84,12 +86,31 @@ def aggregate(selection, metric, start, *, evaluated_at, config_hash, calendar=N
         if (row.source_id != source or row.retrieval_id != snap.retrieval_id or row.sha256 != snap.sha256
                 or row.config_hash != snap.config_hash or row.source_version != snap.source_version
                 or row.snapshot_mode != snap.snapshot_mode or row.first_seen_at != snap.first_seen_at
-                or row.source_release_at != snap.source_release_at or row.unit != unit
+                or row.source_release_at != snap.source_release_at or row.unit != ("kp-index" if metric == "HAZ-KP-01" else unit)
                 or row.quality != snap.quality or row.change != "observed" or row.source_key in keys
                 or type(row.observed_date) is not date or row.observed_date > snap.first_seen_at.date()
                 or (snap.source_release_at is not None and row.observed_date > snap.source_release_at.date())):
             raise ValueError("mixed or duplicate normalized records")
         keys.add(row.source_key)
+    if metric == "HAZ-KP-01":
+        values = {}
+        for row in rows:
+            try:
+                instant = datetime.strptime(row.source_key, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+            except (ValueError, TypeError) as exc:
+                raise ValueError("invalid Kp interval") from exc
+            if (instant.strftime("%Y-%m-%dT%H:%M:%SZ") != row.source_key or instant.hour % 3
+                    or instant.date() != row.observed_date or (row.value is not None and
+                    (not isinstance(row.value, Decimal) or not row.value.is_finite() or row.value < 0 or row.value > 9
+                     or row.value % 1 not in (Decimal(0), Decimal('.333'), Decimal('.667'))))):
+                raise ValueError("invalid Kp observation")
+            values[instant] = row.value
+        first = datetime.combine(start, datetime.min.time(), tzinfo=timezone.utc)
+        expected_slots = [first + timedelta(hours=3 * i) for i in range(56)]
+        missing = [instant for instant in expected_slots if values.get(instant) is None]
+        if missing:
+            return result(reason="missing_kp_slots", expected=56, valid=56-len(missing), missing_dates=tuple(sorted({x.date() for x in missing})))
+        return result(3 * sum(values[x] >= 7 for x in expected_slots), selection.quality, selection.reason, 56, 56)
     if metric == "CYB-01":
         if not rows:
             return result(reason="empty_catalog")

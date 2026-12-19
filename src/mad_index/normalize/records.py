@@ -11,7 +11,7 @@ import re
 import hashlib
 import json
 
-from ..collect import kev, ofr
+from ..collect import kev, ofr, gfz_kp
 
 
 @dataclass(frozen=True)
@@ -91,7 +91,7 @@ def load_snapshot(store, source, retrieval_id, *, vintage, cutoff=None, snapshot
         raise ValueError("retrieval not found")
     record = matches[0]
     sid = source.get("source_id")
-    if sid not in ("cisa_kev", "ofr_fsi") or record.get("source_id") != sid or record.get("status") != "ok":
+    if sid not in ("cisa_kev", "ofr_fsi", "gfz_kp") or record.get("source_id") != sid or record.get("status") != "ok":
         raise ValueError("invalid retrieval source or status")
     if not isinstance(record.get("config_hash"), str) or not re.fullmatch(r"[0-9a-f]{64}", record["config_hash"]) or not isinstance(record.get("source_version"), str) or not record["source_version"]:
         raise ValueError("invalid provenance")
@@ -107,11 +107,19 @@ def load_snapshot(store, source, retrieval_id, *, vintage, cutoff=None, snapshot
         catalog = kev.parse_catalog(data)
         fingerprints = {entry["cveID"]: hashlib.sha256(json.dumps(entry, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")).hexdigest() for entry in catalog.entries}
         rows = [(item.cve_id, item.date_added, 1, "cve-count", fingerprints[item.cve_id]) for item in adapted]
-    else:
+    elif sid == "ofr_fsi":
         if snapshot_mode not in ("current", "archive"):
             raise ValueError("invalid snapshot mode")
         adapted = ofr.linked_snapshot(data, record)
         rows = [(day.isoformat(), day, value, "fsi-index", None) for day, value in adapted["observations"].items()]
+    else:
+        if snapshot_mode not in ("current", "archive"):
+            raise ValueError("invalid snapshot mode")
+        slots = gfz_kp.parse_slots(data)
+        rows = []
+        for instant, slot in slots.items():
+            fingerprint = hashlib.sha256(json.dumps([slot.status, str(slot.value) if slot.value is not None else None], separators=(",", ":")).encode()).hexdigest()
+            rows.append((instant.strftime("%Y-%m-%dT%H:%M:%SZ"), instant.date(), slot.value if slot.eligible else None, "kp-index", fingerprint))
     common = dict(source_id=sid, retrieval_id=retrieval_id, sha256=record["sha256"], config_hash=record["config_hash"], source_version=record["source_version"], snapshot_mode=snapshot_mode, source_release_at=release, first_seen_at=first, quality=quality, reason=reason)
     items = tuple(Observation(source_key=key, observed_date=day, value=value, unit=unit, content_hash=fingerprint, **common) for key, day, value, unit, fingerprint in rows)
     return Snapshot(vintage=vintage, observations=items, **common)
@@ -126,11 +134,13 @@ def select_snapshot(snapshots, *, source_id, config_hash, vintage, cutoff=None):
     Supply only snapshots returned by load_snapshot. Missing is explicit. Snapshot
     vintage and configuration must match; an as-of cutoff never accepts late data.
     """
-    if source_id not in ("cisa_kev", "ofr_fsi") or vintage not in ("as-of", "retrospective") or not isinstance(config_hash, str) or not re.fullmatch(r"[0-9a-f]{64}", config_hash):
+    if source_id not in ("cisa_kev", "ofr_fsi", "gfz_kp") or vintage not in ("as-of", "retrospective") or not isinstance(config_hash, str) or not re.fullmatch(r"[0-9a-f]{64}", config_hash):
         raise ValueError("invalid selection")
     limit = _utc(cutoff) if cutoff is not None else None
     if vintage == "as-of" and limit is None:
         raise ValueError("cutoff required")
+    if source_id == "gfz_kp" and vintage == "as-of":
+        return Selection(None, "missing", "gfz_as_of_unqualified", vintage, limit)
     candidates = []
     for item in snapshots:
         if not isinstance(item, Snapshot):
