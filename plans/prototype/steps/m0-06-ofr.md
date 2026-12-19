@@ -8,7 +8,7 @@ lane: none
 gate: "grep -Eq '^metric: FIN-01$' docs/validation/rights/ofr.md && grep -Eq '^reviewed-on: [0-9]{4}-[0-9]{2}-[0-9]{2}$' docs/validation/rights/ofr.md && grep -Eq '^probe: (permitted|blocked|unresolved)$' docs/validation/rights/ofr.md && grep -Eq '^evidence: .+$' docs/validation/rights/ofr.md"
 claimed_by: ""
 claimed_at: ""
-evidence: "2026-12-19: focused gate above passed in Git Bash; publisher review in docs/validation/rights/ofr.md. Probe blocked pending locator, rights and operator authorization."
+evidence: "2026-12-19: focused gate above passed in Git Bash; publisher review in docs/validation/rights/ofr.md. Probe blocked pending operator authorization; local-use assessment is conditional on file and rights checks."
 ---
 
 # Review OFR FSI access and history
