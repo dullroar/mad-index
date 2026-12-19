@@ -15,7 +15,7 @@ class RegistryTests(unittest.TestCase):
         self.source = copy.deepcopy(self.registry["sources"][0])
 
     def test_named_sources_exist(self):
-        ids = {s["id"] for s in self.registry["sources"]}
+        ids = {s["source_id"] for s in self.registry["sources"]}
         self.assertTrue({"cisa_kev", "ofr_fsi", "ioda", "gdacs", "imf_portwatch", "acled"} <= ids)
 
     def test_missing_duplicate_and_unknown_state_rejected(self):
@@ -35,6 +35,7 @@ class RegistryTests(unittest.TestCase):
 
     def test_reviewed_transition_and_permission(self):
         self.source["status"] = "approved"
+        self.source["review_date"] = "2026-01-01"
         self.assertFalse(permits_routine_fetch(self.source))
         self.source["transition"] = {"from": "candidate", "reviewer": "reviewer", "date": "2026-01-01", "evidence": "decision record"}
         self.assertFalse(permits_routine_fetch(self.source))
@@ -51,3 +52,35 @@ class RegistryTests(unittest.TestCase):
         self.source["permissions"]["retrieval"] = {"decision": "allowed", "evidence": "unresolved"}
         with self.assertRaises(ValueError):
             validate_registry({"version": 1, "sources": [self.source]})
+
+    def test_malformed_and_placeholder_evidence_fail_closed(self):
+        for bad in ([], {}, None, 1):
+            source = copy.deepcopy(self.source)
+            source["permissions"]["retrieval"]["decision"] = bad
+            with self.assertRaises(ValueError):
+                validate_registry({"version": 1, "sources": [source]})
+        for bad in (" UnReSoLvEd ", " NONE "):
+            source = copy.deepcopy(self.source)
+            source["permissions"]["retrieval"] = {"decision": "allowed", "evidence": bad}
+            with self.assertRaises(ValueError):
+                validate_registry({"version": 1, "sources": [source]})
+            source = copy.deepcopy(self.source)
+            source["status"] = "approved"
+            source["review_date"] = "2026-01-01"
+            source["transition"] = {"from": "candidate", "reviewer": bad, "date": "2026-01-01", "evidence": "record"}
+            with self.assertRaises(ValueError):
+                validate_registry({"version": 1, "sources": [source]})
+
+    def test_approval_requires_review_date(self):
+        self.source["status"] = "approved"
+        self.source["transition"] = {"from": "candidate", "reviewer": "reviewer", "date": "2026-01-01", "evidence": "record"}
+        with self.assertRaises(ValueError):
+            validate_registry({"version": 1, "sources": [self.source]})
+
+    def test_schema_names_match_contract(self):
+        import json
+        from mad_index.registry import FIELDS, USES
+        schema = json.loads((ROOT / "sources/registry.schema.json").read_text(encoding="utf-8"))
+        item = schema["properties"]["sources"]["items"]
+        self.assertEqual(set(item["required"]), FIELDS)
+        self.assertEqual(set(item["properties"]["permissions"]["required"]), USES)

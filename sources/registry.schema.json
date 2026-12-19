@@ -26,7 +26,6 @@
           "field_mapping",
           "gaps",
           "history",
-          "id",
           "limits_auth",
           "maintainer",
           "missingness_revisions",
@@ -37,6 +36,7 @@
           "sample",
           "schema_units_timestamps_version",
           "scope",
+          "source_id",
           "status",
           "storage_retention",
           "terms",
@@ -44,115 +44,71 @@
           "url"
         ],
         "properties": {
-          "review_date": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "\\S"
-          },
-          "schema_units_timestamps_version": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "\\S"
-          },
-          "sample": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "\\S"
-          },
-          "attribution": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "\\S"
-          },
-          "limits_auth": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "\\S"
-          },
-          "bias_dependencies_breaks": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "\\S"
-          },
           "gaps": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "\\S"
-          },
-          "documentation": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "\\S"
-          },
-          "denominator": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "\\S"
-          },
-          "history": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "\\S"
-          },
-          "cadence_lag": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "\\S"
-          },
-          "endpoint": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "\\S"
-          },
-          "field_mapping": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "\\S"
-          },
-          "scope": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "\\S"
-          },
-          "id": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "\\S"
-          },
-          "origin": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "\\S"
-          },
-          "storage_retention": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "\\S"
-          },
-          "url": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "\\S"
-          },
-          "maintainer": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "\\S"
-          },
-          "missingness_revisions": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "\\S"
-          },
-          "publisher": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "\\S"
+            "$ref": "#/$defs/nonemptyText"
           },
           "terms": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "\\S"
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "source_id": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "cadence_lag": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "endpoint": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "documentation": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "storage_retention": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "publisher": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "maintainer": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "origin": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "scope": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "url": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "missingness_revisions": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "denominator": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "limits_auth": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "attribution": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "review_date": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "bias_dependencies_breaks": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "schema_units_timestamps_version": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "field_mapping": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "history": {
+            "$ref": "#/$defs/nonemptyText"
+          },
+          "sample": {
+            "$ref": "#/$defs/nonemptyText"
           },
           "status": {
             "enum": [
@@ -175,320 +131,26 @@
               "transformation"
             ],
             "properties": {
-              "retrieval": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "decision",
-                  "evidence"
-                ],
-                "properties": {
-                  "decision": {
-                    "enum": [
-                      "allowed",
-                      "denied",
-                      "unresolved"
-                    ]
-                  },
-                  "evidence": {
-                    "type": "string",
-                    "minLength": 1,
-                    "pattern": "\\S"
-                  }
-                },
-                "allOf": [
-                  {
-                    "if": {
-                      "properties": {
-                        "decision": {
-                          "const": "allowed"
-                        }
-                      }
-                    },
-                    "then": {
-                      "properties": {
-                        "evidence": {
-                          "not": {
-                            "enum": [
-                              "unresolved",
-                              "none"
-                            ]
-                          }
-                        }
-                      }
-                    }
-                  }
-                ]
-              },
-              "replay": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "decision",
-                  "evidence"
-                ],
-                "properties": {
-                  "decision": {
-                    "enum": [
-                      "allowed",
-                      "denied",
-                      "unresolved"
-                    ]
-                  },
-                  "evidence": {
-                    "type": "string",
-                    "minLength": 1,
-                    "pattern": "\\S"
-                  }
-                },
-                "allOf": [
-                  {
-                    "if": {
-                      "properties": {
-                        "decision": {
-                          "const": "allowed"
-                        }
-                      }
-                    },
-                    "then": {
-                      "properties": {
-                        "evidence": {
-                          "not": {
-                            "enum": [
-                              "unresolved",
-                              "none"
-                            ]
-                          }
-                        }
-                      }
-                    }
-                  }
-                ]
-              },
               "aggregate_publication": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "decision",
-                  "evidence"
-                ],
-                "properties": {
-                  "decision": {
-                    "enum": [
-                      "allowed",
-                      "denied",
-                      "unresolved"
-                    ]
-                  },
-                  "evidence": {
-                    "type": "string",
-                    "minLength": 1,
-                    "pattern": "\\S"
-                  }
-                },
-                "allOf": [
-                  {
-                    "if": {
-                      "properties": {
-                        "decision": {
-                          "const": "allowed"
-                        }
-                      }
-                    },
-                    "then": {
-                      "properties": {
-                        "evidence": {
-                          "not": {
-                            "enum": [
-                              "unresolved",
-                              "none"
-                            ]
-                          }
-                        }
-                      }
-                    }
-                  }
-                ]
-              },
-              "retention": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "decision",
-                  "evidence"
-                ],
-                "properties": {
-                  "decision": {
-                    "enum": [
-                      "allowed",
-                      "denied",
-                      "unresolved"
-                    ]
-                  },
-                  "evidence": {
-                    "type": "string",
-                    "minLength": 1,
-                    "pattern": "\\S"
-                  }
-                },
-                "allOf": [
-                  {
-                    "if": {
-                      "properties": {
-                        "decision": {
-                          "const": "allowed"
-                        }
-                      }
-                    },
-                    "then": {
-                      "properties": {
-                        "evidence": {
-                          "not": {
-                            "enum": [
-                              "unresolved",
-                              "none"
-                            ]
-                          }
-                        }
-                      }
-                    }
-                  }
-                ]
-              },
-              "redistribution": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "decision",
-                  "evidence"
-                ],
-                "properties": {
-                  "decision": {
-                    "enum": [
-                      "allowed",
-                      "denied",
-                      "unresolved"
-                    ]
-                  },
-                  "evidence": {
-                    "type": "string",
-                    "minLength": 1,
-                    "pattern": "\\S"
-                  }
-                },
-                "allOf": [
-                  {
-                    "if": {
-                      "properties": {
-                        "decision": {
-                          "const": "allowed"
-                        }
-                      }
-                    },
-                    "then": {
-                      "properties": {
-                        "evidence": {
-                          "not": {
-                            "enum": [
-                              "unresolved",
-                              "none"
-                            ]
-                          }
-                        }
-                      }
-                    }
-                  }
-                ]
+                "$ref": "#/$defs/permission"
               },
               "examples": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "decision",
-                  "evidence"
-                ],
-                "properties": {
-                  "decision": {
-                    "enum": [
-                      "allowed",
-                      "denied",
-                      "unresolved"
-                    ]
-                  },
-                  "evidence": {
-                    "type": "string",
-                    "minLength": 1,
-                    "pattern": "\\S"
-                  }
-                },
-                "allOf": [
-                  {
-                    "if": {
-                      "properties": {
-                        "decision": {
-                          "const": "allowed"
-                        }
-                      }
-                    },
-                    "then": {
-                      "properties": {
-                        "evidence": {
-                          "not": {
-                            "enum": [
-                              "unresolved",
-                              "none"
-                            ]
-                          }
-                        }
-                      }
-                    }
-                  }
-                ]
+                "$ref": "#/$defs/permission"
               },
               "transformation": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "decision",
-                  "evidence"
-                ],
-                "properties": {
-                  "decision": {
-                    "enum": [
-                      "allowed",
-                      "denied",
-                      "unresolved"
-                    ]
-                  },
-                  "evidence": {
-                    "type": "string",
-                    "minLength": 1,
-                    "pattern": "\\S"
-                  }
-                },
-                "allOf": [
-                  {
-                    "if": {
-                      "properties": {
-                        "decision": {
-                          "const": "allowed"
-                        }
-                      }
-                    },
-                    "then": {
-                      "properties": {
-                        "evidence": {
-                          "not": {
-                            "enum": [
-                              "unresolved",
-                              "none"
-                            ]
-                          }
-                        }
-                      }
-                    }
-                  }
-                ]
+                "$ref": "#/$defs/permission"
+              },
+              "retention": {
+                "$ref": "#/$defs/permission"
+              },
+              "redistribution": {
+                "$ref": "#/$defs/permission"
+              },
+              "retrieval": {
+                "$ref": "#/$defs/permission"
+              },
+              "replay": {
+                "$ref": "#/$defs/permission"
               }
             }
           },
@@ -503,24 +165,16 @@
             ],
             "properties": {
               "from": {
-                "type": "string",
-                "minLength": 1,
-                "pattern": "\\S"
+                "$ref": "#/$defs/nonemptyText"
               },
               "reviewer": {
-                "type": "string",
-                "minLength": 1,
-                "pattern": "\\S"
+                "$ref": "#/$defs/nonemptyText"
               },
               "date": {
-                "type": "string",
-                "minLength": 1,
-                "pattern": "\\S"
+                "$ref": "#/$defs/nonemptyText"
               },
               "evidence": {
-                "type": "string",
-                "minLength": 1,
-                "pattern": "\\S"
+                "$ref": "#/$defs/nonemptyText"
               }
             }
           }
@@ -546,24 +200,21 @@
                     },
                     "reviewer": {
                       "not": {
-                        "enum": [
-                          "unresolved",
-                          "none"
-                        ]
+                        "pattern": "^\\s*(?:[uU][nN][rR][eE][sS][oO][lL][vV][eE][dD]|[nN][oO][nN][eE])\\s*$"
                       }
                     },
                     "evidence": {
                       "not": {
-                        "enum": [
-                          "unresolved",
-                          "none"
-                        ]
+                        "pattern": "^\\s*(?:[uU][nN][rR][eE][sS][oO][lL][vV][eE][dD]|[nN][oO][nN][eE])\\s*$"
                       }
                     },
                     "date": {
                       "format": "date"
                     }
                   }
+                },
+                "review_date": {
+                  "format": "date"
                 }
               }
             }
@@ -587,18 +238,12 @@
                     },
                     "reviewer": {
                       "not": {
-                        "enum": [
-                          "unresolved",
-                          "none"
-                        ]
+                        "pattern": "^\\s*(?:[uU][nN][rR][eE][sS][oO][lL][vV][eE][dD]|[nN][oO][nN][eE])\\s*$"
                       }
                     },
                     "evidence": {
                       "not": {
-                        "enum": [
-                          "unresolved",
-                          "none"
-                        ]
+                        "pattern": "^\\s*(?:[uU][nN][rR][eE][sS][oO][lL][vV][eE][dD]|[nN][oO][nN][eE])\\s*$"
                       }
                     },
                     "date": {
@@ -630,18 +275,12 @@
                     },
                     "reviewer": {
                       "not": {
-                        "enum": [
-                          "unresolved",
-                          "none"
-                        ]
+                        "pattern": "^\\s*(?:[uU][nN][rR][eE][sS][oO][lL][vV][eE][dD]|[nN][oO][nN][eE])\\s*$"
                       }
                     },
                     "evidence": {
                       "not": {
-                        "enum": [
-                          "unresolved",
-                          "none"
-                        ]
+                        "pattern": "^\\s*(?:[uU][nN][rR][eE][sS][oO][lL][vV][eE][dD]|[nN][oO][nN][eE])\\s*$"
                       }
                     },
                     "date": {
@@ -656,5 +295,54 @@
       }
     }
   },
-  "$comment": "Unique source IDs are additionally enforced by the loader. Date format must be asserted by validators."
+  "$comment": "Unique source IDs and ISO calendar dates are additionally enforced by the loader. Date format must be asserted by validators.",
+  "$defs": {
+    "nonemptyText": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "permission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "evidence"
+      ],
+      "properties": {
+        "decision": {
+          "enum": [
+            "allowed",
+            "denied",
+            "unresolved"
+          ]
+        },
+        "evidence": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "decision": {
+                "const": "allowed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "evidence": {
+                "not": {
+                  "pattern": "^\\s*(?:[uU][nN][rR][eE][sS][oO][lL][vV][eE][dD]|[nN][oO][nN][eE])\\s*$"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
 }
