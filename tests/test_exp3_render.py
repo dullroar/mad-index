@@ -4,12 +4,12 @@ import json
 import unittest
 
 from mad_index.render.report import render
-from test_exp3_scoring import ExperimentalThreeScoring
+import test_exp3_scoring
 
 
 class ExperimentalThreeRender(unittest.TestCase):
     def setUp(self):
-        self.fixture = ExperimentalThreeScoring()
+        self.fixture = test_exp3_scoring.ExperimentalThreeScoring()
         self.fixture.setUp()
 
     def test_complete_and_partial(self):
@@ -18,6 +18,7 @@ class ExperimentalThreeRender(unittest.TestCase):
             with self.subTest(values=values):
                 output = render(f.edition(6, values), f.refs, release_id="=test", manifest_ref="<script>|test")
                 doc = json.loads(output["json"])
+                self.assertEqual(doc["schema_version"], 2)
                 self.assertEqual(doc["series"], "MAD-experimental-3")
                 self.assertEqual(doc["coverage"], {"eligible": coverage, "target": 3})
                 kp = doc["domains"][2]
