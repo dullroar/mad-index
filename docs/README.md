@@ -13,3 +13,4 @@ Edit this index by hand. Add one line each time you add a file.
 | [0001-prototype-scope.md](./decisions/0001-prototype-scope.md) | Scope and method for the two-domain experiment. |
 | [development.md](./operations/development.md) | Prototype development and verification. |
 | [storage.md](./operations/storage.md) | Storage, rights and replay policy. |
+| [Source rights reviews](./validation/rights/) | Source access, rights and qualification findings. |
