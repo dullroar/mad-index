@@ -1,6 +1,6 @@
 ---
 id: m0-06-kev
-status: pending
+status: done
 depends_on: [m0-05]
 touches:
   - docs/validation/rights/kev.md
@@ -8,7 +8,7 @@ lane: none
 gate: "grep -Eq '^metric: CYB-01$' docs/validation/rights/kev.md && grep -Eq '^reviewed-on: [0-9]{4}-[0-9]{2}-[0-9]{2}$' docs/validation/rights/kev.md && grep -Eq '^probe: (permitted|blocked|unresolved)$' docs/validation/rights/kev.md && grep -Eq '^evidence: .+$' docs/validation/rights/kev.md"
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "2026-12-19: focused gate above passed in Git Bash; publisher review and archive metadata in docs/validation/rights/kev.md. Probe blocked pending operator authorization."
 ---
 
 # Review CISA KEV access and history
