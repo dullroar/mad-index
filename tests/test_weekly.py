@@ -39,7 +39,7 @@ class WeeklyTests(unittest.TestCase):
             bounds(date(2025, 1, 20), self.evaluated)
 
     def test_kev_boundaries_zero_and_missing(self):
-        snap = selection("cisa_kev", [("a", date(2025, 1, 6), 1), ("b", date(2025, 1, 13), 1)])
+        snap = selection("cisa_kev", [("CVE-2025-1000", date(2025, 1, 6), 1), ("CVE-2025-1001", date(2025, 1, 13), 1)])
         args = dict(evaluated_at=self.evaluated, config_hash=CONFIG, coverage_start=date(2025, 1, 1), coverage_end=date(2025, 1, 19))
         value = aggregate(snap, "CYB-01", date(2025, 1, 6), **args)
         self.assertEqual(value.value, 1)
@@ -60,15 +60,33 @@ class WeeklyTests(unittest.TestCase):
         incomplete = selection("ofr_fsi", rows[:-1])
         result = aggregate(incomplete, "FIN-01", date(2025, 1, 6), **args)
         self.assertEqual((result.value, result.reason, result.valid_count), (None, "missing_sessions", 3))
+        self.assertEqual(result.missing_dates, (date(2025, 1, 10),))
 
     def test_duplicate_and_mixed_provenance_rejected(self):
-        snap = selection("cisa_kev", [("a", date(2025, 1, 6), 1)])
+        snap = selection("cisa_kev", [("CVE-2025-1000", date(2025, 1, 6), 1)])
         row = snap.snapshot.observations[0]
         args = dict(evaluated_at=self.evaluated, config_hash=CONFIG, coverage_start=date(2025, 1, 1), coverage_end=date(2025, 1, 19))
         for extra in (row, replace(row, source_version="2")):
             bad = replace(snap, snapshot=replace(snap.snapshot, observations=(row, extra)))
             with self.assertRaises(ValueError):
                 aggregate(bad, "CYB-01", date(2025, 1, 6), **args)
+
+    def test_asof_cutoff_and_provenance(self):
+        cutoff = datetime(2025, 1, 17, 18, tzinfo=UTC)
+        source = selection("cisa_kev", [("CVE-2025-1000", date(2025, 1, 6), 1)])
+        snapshot = replace(source.snapshot, vintage="as-of", first_seen_at=datetime(2025, 1, 16, tzinfo=UTC),
+                           source_release_at=datetime(2025, 1, 15, tzinfo=UTC))
+        row = replace(snapshot.observations[0], first_seen_at=snapshot.first_seen_at, source_release_at=snapshot.source_release_at)
+        selected = Selection(replace(snapshot, observations=(row,)), "valid", None, "as-of", cutoff)
+        args = dict(config_hash=CONFIG, coverage_start=date(2025, 1, 1), coverage_end=date(2025, 1, 15))
+        early = aggregate(selected, "CYB-01", date(2025, 1, 6), evaluated_at=datetime(2025, 1, 17, 17, tzinfo=UTC), **args)
+        self.assertEqual(early.reason, "cutoff_not_reached")
+        result = aggregate(selected, "CYB-01", date(2025, 1, 6), evaluated_at=cutoff, **args)
+        self.assertEqual(result.value, 1)
+        self.assertEqual(result.first_seen_at, snapshot.first_seen_at)
+        self.assertEqual(result.coverage_end, date(2025, 1, 15))
+        with self.assertRaises(ValueError):
+            aggregate(Selection(None, "missing", "missing", "retrospective", None), "CYB-01", date(2025, 1, 6), evaluated_at=self.evaluated, config_hash="bad")
 
 
 if __name__ == "__main__":
