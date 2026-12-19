@@ -79,11 +79,11 @@ def report(composite, references, *, release_id, manifest_ref, correction=None, 
             if ref.sha256 != d.reference_hash or hashlib.sha256(ref.manifest_bytes).hexdigest() != ref.sha256:
                 raise ValueError("reference hash mismatch")
             m = json.loads(ref.manifest_bytes)
-            ref_info = {"hash": ref.sha256, "start": m["start"], "end_exclusive": m["end_exclusive"], "vintage": m["vintage"], "count": d.baseline_count, "median": _exact(d.baseline_median), "min": _exact(d.baseline_min), "max": _exact(d.baseline_max), "synthetic_test": ref.synthetic_test}
+            ref_info = {"hash": ref.sha256, "start": m["start"], "end_exclusive": m["end_exclusive"], "vintage": m["vintage"], "count": d.baseline_count, "median": _exact(d.baseline_median), "min": _exact(d.baseline_min), "max": _exact(d.baseline_max), "synthetic_test": ref.synthetic_test, "excluded_weeks": len(m["excluded"]), "missingness": m.get("missingness", {})}
         elif d.reference_hash is not None:
             raise ValueError("reference missing")
-        domains.append({"metric": d.metric, "source": "CISA Known Exploited Vulnerabilities catalog" if d.metric == "CYB-01" else "Office of Financial Research Financial Stress Index", "raw": _exact(w.value), "unit": w.unit, "percentile": _exact(d.percentile), "percentile_display": _round(d.percentile), "reason": d.reason, "quality": w.quality, "expected_count": w.expected_count, "valid_count": w.valid_count, "missing_dates": _encode(w.missing_dates), "excluded": _encode(w.excluded), "reference": ref_info, "provenance": {"retrieval_id": w.retrieval_id, "sha256": w.sha256, "source_version": w.source_version, "first_seen_at": _encode(w.first_seen_at), "source_release_at": _encode(w.source_release_at), "snapshot_mode": w.snapshot_mode, "calendar_id": w.calendar_id, "coverage_start": _encode(w.coverage_start), "coverage_end": _encode(w.coverage_end)}})
-    return {"schema_version": 1, "series": composite.method_id, "method_version": composite.method_version, "config_sha256": composite.config_hash, "release_id": release_id, "manifest_ref": manifest_ref, "correction": correction, "synthetic_test": composite.synthetic_test, "week_start": composite.start.isoformat(), "week_end_exclusive": composite.domains[0].weekly.end.isoformat(), "cutoff": _encode(composite.cutoff), "edition_vintage": composite.vintage, "score": _exact(composite.value), "score_display": _round(composite.value), "bounds": {"lower": _exact(composite.lower), "upper": _exact(composite.upper)}, "coverage": {"eligible": composite.coverage, "target": composite.target}, "maximum_observed": {"metrics": list(composite.max_domain), "percentile": _exact(composite.max_percentile)}, "breadth": composite.breadth, "concurrence": composite.concurrence, "domains": domains, "trends": _encode(trends), "rights": "Local experimental use only; publication and redistribution are not approved.", "limitations": ["Experimental two-domain series; not the six-domain v1 index.", "A percentile is not a probability, forecast, or measure of harm.", "Inputs have coverage and revision limits; no causal AI attribution is established.", "Bounds are arithmetic limits, not confidence intervals."]}
+        domains.append({"metric": d.metric, "source": "CISA Known Exploited Vulnerabilities catalog" if d.metric == "CYB-01" else "Office of Financial Research Financial Stress Index", "source_url": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json" if d.metric == "CYB-01" else "https://www.financialresearch.gov/financial-stress-index/data/fsi.csv", "raw": _exact(w.value), "unit": w.unit, "percentile": _exact(d.percentile), "percentile_display": _round(d.percentile), "reason": d.reason, "quality": w.quality, "expected_count": w.expected_count, "valid_count": w.valid_count, "missing_dates": _encode(w.missing_dates), "excluded": _encode(w.excluded), "reference": ref_info, "provenance": {"retrieval_id": w.retrieval_id, "sha256": w.sha256, "source_version": w.source_version, "first_seen_at": _encode(w.first_seen_at), "source_release_at": _encode(w.source_release_at), "snapshot_mode": w.snapshot_mode, "calendar_id": w.calendar_id, "coverage_start": _encode(w.coverage_start), "coverage_end": _encode(w.coverage_end)}})
+    return {"schema_version": 1, "series": composite.method_id, "method_version": composite.method_version, "config_sha256": composite.config_hash, "release_id": release_id, "manifest_ref": manifest_ref, "correction": correction, "synthetic_test": composite.synthetic_test, "week_start": composite.start.isoformat(), "week_end_exclusive": composite.domains[0].weekly.end.isoformat(), "cutoff": _encode(composite.cutoff), "edition_vintage": composite.vintage, "score": _exact(composite.value), "score_display": _round(composite.value), "bounds": {"lower": _exact(composite.lower), "upper": _exact(composite.upper)}, "coverage": {"eligible": composite.coverage, "target": composite.target}, "maximum_observed": {"metrics": list(composite.max_domain), "percentile": _exact(composite.max_percentile)}, "breadth": composite.breadth, "concurrence": composite.concurrence, "domains": domains, "trends": _encode(trends), "mixed_vintage_warning": "As-of edition uses a retrospective reference; historical as-of interpretation is limited." if composite.vintage == "as-of" and any(d["reference"] and d["reference"]["vintage"] == "retrospective" for d in domains) else None, "rights": "Local experimental use only; publication and redistribution are not approved.", "limitations": ["Experimental two-domain series; not the six-domain v1 index.", "A percentile is not a probability, forecast, or measure of harm.", "Inputs have coverage and revision limits; no causal AI attribution is established.", "Bounds are arithmetic limits, not confidence intervals."]}
 
 
 def json_bytes(document):
@@ -123,13 +123,50 @@ def _md(value):
     return text.replace("\r", " ").replace("\n", " ")
 
 
-def markdown_bytes(document):
-    """Render the same fields as a readable, escaped hierarchical list."""
-    lines = ["# MAD-experimental-2", "", "Experimental report. Values marked NA are unavailable.", ""]
-    for key, value in _flat(document):
-        lines.append("- **" + _md(key) + ":** " + _md(value))
-    return ("\n".join(lines) + "\n").encode("utf-8")
+def _ratio(value):
+    if value is None:
+        return "NA"
+    n, d = value["numerator"], value["denominator"]
+    return str(n) if d == 1 else f"{n}/{d}"
 
+
+def markdown_bytes(document):
+    """Render a concise human report with escaped untrusted text."""
+    esc = _md
+    coverage = document["coverage"]
+    bounds = document["bounds"]
+    maximum = document["maximum_observed"]
+    lines = ["# MAD-experimental-2", "", "**Synthetic test:** " + ("yes" if document["synthetic_test"] else "no") + " · **Rights:** " + esc(document["rights"]), "",
+             "**Release:** " + esc(document["release_id"]) + " · **Manifest:** " + esc(document["manifest_ref"]),
+             "**Week:** " + esc(document["week_start"]) + " to " + esc(document["week_end_exclusive"]) + " exclusive · **Cutoff:** " + esc(document["cutoff"]),
+             "**Edition vintage:** " + esc(document["edition_vintage"]) + " · **Method version:** " + esc(document["method_version"]) + " · **Config SHA-256:** " + esc(document["config_sha256"]), "",
+             "## Headline", "", "**Score:** " + (str(document["score_display"]) if document["score_display"] is not None else "NA") + " (exact " + esc(_ratio(document["score"])) + ") · **Coverage:** " + str(coverage["eligible"]) + "/" + str(coverage["target"]),
+             "**Arithmetic bounds:** " + esc(_ratio(bounds["lower"])) + " to " + esc(_ratio(bounds["upper"])) + " · **Maximum observed:** " + esc(", ".join(maximum["metrics"]) or "NA") + " " + esc(_ratio(maximum["percentile"])) + " · **Breadth:** " + str(document["breadth"]) + " · **Concurrence:** " + esc(document["concurrence"]), ""]
+    if document["mixed_vintage_warning"]:
+        lines.extend(["**Vintage limit:** " + esc(document["mixed_vintage_warning"]), ""])
+    if document["correction"]:
+        lines.extend(["**Correction:** supersedes " + esc(document["correction"]["supersedes"]) + "; " + esc(document["correction"]["reason"]), ""])
+    lines.extend(["## Domains", "", "| Metric | Raw (exact) | Percentile | Reference n / median / range | Quality and reason |", "| --- | --- | --- | --- | --- |"])
+    for d in document["domains"]:
+        ref = d["reference"]
+        reference = "NA" if ref is None else str(ref["count"]) + " / " + _ratio(ref["median"]) + " / " + _ratio(ref["min"]) + "–" + _ratio(ref["max"])
+        lines.append("| " + esc(d["metric"]) + " | " + esc(_ratio(d["raw"]) + " " + d["unit"]) + " | " + esc(d["percentile_display"] if d["percentile_display"] is not None else "NA") + " | " + esc(reference) + " | " + esc(d["quality"] + (": " + d["reason"] if d["reason"] else "")) + " |")
+    lines.extend(["", "## Sources and provenance", ""])
+    for d in document["domains"]:
+        p, ref = d["provenance"], d["reference"]
+        lines.extend(["### " + esc(d["metric"]), "", "- Source: " + esc(d["source"]) + " — " + esc(d["source_url"]),
+                      "- Retrieval ID: " + esc(p["retrieval_id"] if p["retrieval_id"] is not None else "NA") + "; SHA-256: " + esc(p["sha256"] or "NA") + "; source version: " + esc(p["source_version"] or "NA") + "; snapshot mode: " + esc(p["snapshot_mode"] or "NA"),
+                      "- First seen: " + esc(p["first_seen_at"] or "NA") + "; source release: " + esc(p["source_release_at"] or "NA") + "; calendar: " + esc(p["calendar_id"] or "NA"),
+                      "- Coverage evidence: " + esc(p["coverage_start"] or "NA") + " to " + esc(p["coverage_end"] or "NA") + "; expected: " + esc(d["expected_count"] if d["expected_count"] is not None else "NA") + "; valid: " + esc(d["valid_count"]),
+                      "- Missing dates: " + esc(", ".join(d["missing_dates"]) or "none") + "; excluded dates and values: " + esc(json.dumps(d["excluded"], ensure_ascii=False, separators=(",", ":")))])
+        if ref:
+            lines.append("- Reference: " + esc(ref["start"]) + " to " + esc(ref["end_exclusive"]) + " exclusive; vintage: " + esc(ref["vintage"]) + "; SHA-256: " + esc(ref["hash"]) + "; excluded weeks: " + str(ref["excluded_weeks"]) + "; missingness: " + esc(json.dumps(ref["missingness"], sort_keys=True, ensure_ascii=False)))
+        else:
+            lines.append("- Reference: NA")
+        lines.append("")
+    lines.extend(["## Trends", "", esc(json.dumps(document["trends"], sort_keys=True, ensure_ascii=False)) if document["trends"] is not None else "NA — no comparable history supplied.", "", "## Limitations", ""])
+    lines.extend("- " + esc(item) for item in document["limitations"])
+    return ("\n".join(lines) + "\n").encode("utf-8")
 
 def render(composite, references, **metadata):
     document = report(composite, references, **metadata)

@@ -33,6 +33,7 @@ domains[0].raw.numerator,3
 domains[0].reason,NA
 domains[0].reference.count,5
 domains[0].reference.end_exclusive,2023-02-06
+domains[0].reference.excluded_weeks,0
 domains[0].reference.hash,704cca96ac680ea3c30ccf1f7baecf8adb9d15978c6918f6d6cc322b78e9bb23
 domains[0].reference.max.denominator,1
 domains[0].reference.max.numerator,4
@@ -40,10 +41,14 @@ domains[0].reference.median.denominator,1
 domains[0].reference.median.numerator,2
 domains[0].reference.min.denominator,1
 domains[0].reference.min.numerator,0
+domains[0].reference.missingness.excluded_weeks,0
+domains[0].reference.missingness.longest_run_weeks,0
+domains[0].reference.missingness.stress_related,not established; later validation required
 domains[0].reference.start,2023-01-02
 domains[0].reference.synthetic_test,True
 domains[0].reference.vintage,retrospective
 domains[0].source,CISA Known Exploited Vulnerabilities catalog
+domains[0].source_url,https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
 domains[0].unit,cve-count
 domains[0].valid_count,0
 domains[1].excluded,[]
@@ -68,6 +73,7 @@ domains[1].raw.numerator,4
 domains[1].reason,NA
 domains[1].reference.count,5
 domains[1].reference.end_exclusive,2023-02-06
+domains[1].reference.excluded_weeks,0
 domains[1].reference.hash,8c471b492170c72ec7ab1c45e37709c033d7402148eb8023125d0435e948533e
 domains[1].reference.max.denominator,1
 domains[1].reference.max.numerator,4
@@ -75,10 +81,14 @@ domains[1].reference.median.denominator,1
 domains[1].reference.median.numerator,2
 domains[1].reference.min.denominator,1
 domains[1].reference.min.numerator,0
+domains[1].reference.missingness.excluded_weeks,0
+domains[1].reference.missingness.longest_run_weeks,0
+domains[1].reference.missingness.stress_related,not established; later validation required
 domains[1].reference.start,2023-01-02
 domains[1].reference.synthetic_test,True
 domains[1].reference.vintage,retrospective
 domains[1].source,Office of Financial Research Financial Stress Index
+domains[1].source_url,https://www.financialresearch.gov/financial-stress-index/data/fsi.csv
 domains[1].unit,fsi-index
 domains[1].valid_count,0
 edition_vintage,retrospective
@@ -91,6 +101,7 @@ maximum_observed.metrics[0],FIN-01
 maximum_observed.percentile.denominator,1
 maximum_observed.percentile.numerator,90
 method_version,1.0.0
+mixed_vintage_warning,NA
 release_id,synthetic-revision
 rights,Local experimental use only; publication and redistribution are not approved.
 schema_version,1

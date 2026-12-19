@@ -9,11 +9,11 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from mad_index.render.report import render, report, _round
-from test_composite import CompositeTests
+import test_composite
 
 
 def cases():
-    fixture = CompositeTests()
+    fixture = test_composite.CompositeTests()
     fixture.setUp()
     complete = fixture.edition(6, 4, 4)
     partial = fixture.edition(6, 4, None)
@@ -46,9 +46,12 @@ class RenderTests(unittest.TestCase):
         self.assertEqual(revised["correction"]["supersedes"], "synthetic-edition")
         self.assertIn("not a probability", full["limitations"][1])
         self.assertEqual(full["concurrence"], "N/A")
+        self.assertIn("financialresearch.gov", full["domains"][1]["source_url"])
+        self.assertIn("excluded_weeks", full["domains"][0]["reference"])
+        self.assertIn(b"## Domains", outputs["complete"]["markdown"])
 
     def test_safe_text_and_rounding_independent_of_breadth(self):
-        f = CompositeTests(); f.setUp()
+        f = test_composite.CompositeTests(); f.setUp()
         edition = f.edition(6, 4, None)
         domain = replace(edition.domains[0], percentile=Fraction(179, 2))
         edition = replace(edition, domains=(domain, edition.domains[1]), breadth=0)
@@ -64,6 +67,12 @@ class RenderTests(unittest.TestCase):
         self.assertIn(b"\\|", md)
 
     def test_reference_mismatch_fails(self):
-        f = CompositeTests(); f.setUp()
+        f = test_composite.CompositeTests(); f.setUp()
         with self.assertRaises(ValueError):
             render(f.edition(6, 4, 4), {"CYB-01": f.refs["FIN-01"], "FIN-01": f.refs["FIN-01"]}, release_id="x", manifest_ref="y")
+
+    def test_asof_with_retrospective_reference_warns(self):
+        f = test_composite.CompositeTests(); f.setUp()
+        edition = replace(f.edition(6, 4, 4), vintage="as-of")
+        doc = report(edition, f.refs, release_id="synthetic", manifest_ref="manifest")
+        self.assertIn("retrospective reference", doc["mixed_vintage_warning"])
