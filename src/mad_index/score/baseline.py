@@ -89,6 +89,8 @@ def build_reference(weeks, *, method, metric, synthetic_test=False, test_period=
         if not isinstance(w.missing_dates, tuple) or any(type(d) is not date or not w.start <= d < w.end for d in w.missing_dates):
             raise ValueError("invalid missing dates")
         provenance = {"retrieval_id": w.retrieval_id, "source_sha256": w.sha256, "source_version": w.source_version, "first_seen_at": w.first_seen_at.astimezone(timezone.utc).isoformat() if w.first_seen_at else None, "source_release_at": w.source_release_at.astimezone(timezone.utc).isoformat() if w.source_release_at else None, "snapshot_mode": w.snapshot_mode, "cutoff": expected_cutoff.isoformat()}
+        if metric == "HAZ-KP-01":
+            provenance.update(expected_count=w.expected_count, valid_count=w.valid_count)
         if w.value is None:
             if w.quality != "missing" or not isinstance(w.reason, str) or not w.reason.strip():
                 raise ValueError("missing week requires reason")
@@ -98,7 +100,7 @@ def build_reference(weeks, *, method, metric, synthetic_test=False, test_period=
                 raise ValueError("invalid eligible week")
             if type(w.value) not in (int, Fraction) or (metric == "CYB-01" and (type(w.value) is not int or w.value < 0)):
                 raise ValueError("invalid exact value")
-            if metric == "HAZ-KP-01" and (not valid_kp(w.value) or type(w.expected_count) is not int or w.expected_count != 56 or type(w.valid_count) is not int or w.valid_count != 56 or w.missing_dates or w.excluded or (w.source_release_at is not None and w.source_release_at > w.first_seen_at)):
+            if metric == "HAZ-KP-01" and (not valid_kp(w.value) or type(w.expected_count) is not int or w.expected_count != 56 or type(w.valid_count) is not int or w.valid_count != 56 or w.missing_dates or w.excluded or w.first_seen_at < datetime.combine(w.end, time.min, timezone.utc) or (w.source_release_at is not None and w.source_release_at > w.first_seen_at)):
                 raise ValueError("invalid Kp week")
             value = Fraction(w.value)
             eligible.append({"week": w.start.isoformat(), "numerator": value.numerator, "denominator": value.denominator, "quality": w.quality, "reason": w.reason, **provenance})

@@ -9,7 +9,7 @@ from statistics import median
 from ..config import canonical_hash, validate_roster
 from ..normalize.weekly import Weekly
 from ..normalize.weeks import bounds
-from datetime import datetime, time, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from .baseline import Reference, midrank, valid_kp
 
 
@@ -47,6 +47,39 @@ class Composite:
     synthetic_test: bool
 
 
+def _kp_reference(manifest):
+    start = date.fromisoformat(manifest["start"])
+    end = date.fromisoformat(manifest["end_exclusive"])
+    if start.isoformat() != manifest["start"] or end.isoformat() != manifest["end_exclusive"] or start.weekday() != 0 or end.weekday() != 0 or start >= end:
+        raise ValueError("invalid reference interval")
+    expected = set()
+    day = start
+    while day < end:
+        expected.add(day.isoformat())
+        day += timedelta(days=7)
+    rows = manifest["eligible"] + manifest["excluded"]
+    weeks = [row["week"] for row in rows]
+    if len(weeks) != len(expected) or set(weeks) != expected:
+        raise ValueError("invalid reference week roster")
+    hashes = manifest["source_hashes"]
+    for row in manifest["eligible"]:
+        if (type(row["expected_count"]) is not int or row["expected_count"] != 56
+                or type(row["valid_count"]) is not int or row["valid_count"] != 56
+                or type(row["retrieval_id"]) is not int or row["retrieval_id"] <= 0
+                or not isinstance(row["source_sha256"], str)
+                or not re.fullmatch(r"[0-9a-f]{64}", row["source_sha256"])
+                or row["source_sha256"] not in hashes):
+            raise ValueError("invalid Kp reference provenance")
+        seen = datetime.fromisoformat(row["first_seen_at"])
+        if seen.utcoffset() is None or seen < datetime.combine(date.fromisoformat(row["week"]) + timedelta(days=7), time.min, timezone.utc):
+            raise ValueError("invalid Kp receipt time")
+        release = row["source_release_at"]
+        if release is not None:
+            release = datetime.fromisoformat(release)
+            if release.utcoffset() is None or release > seen:
+                raise ValueError("invalid Kp release time")
+
+
 def _reference(ref, metric, cfg, version, unit, calendar, method_id):
     if not isinstance(ref, Reference):
         raise ValueError("reference required")
@@ -55,6 +88,8 @@ def _reference(ref, metric, cfg, version, unit, calendar, method_id):
     try:
         manifest = json.loads(ref.manifest_bytes)
         values = tuple(Fraction(x["numerator"], x["denominator"]) for x in manifest["eligible"])
+        if metric == "HAZ-KP-01":
+            _kp_reference(manifest)
         if metric == "HAZ-KP-01" and any(type(x["denominator"]) is not int or x["denominator"] != 1 or not valid_kp(x["numerator"]) for x in manifest["eligible"]):
             raise ValueError("invalid Kp reference values")
         if (ref.metric != metric or ref.config_hash != cfg or ref.method_version != version
@@ -69,7 +104,7 @@ def _reference(ref, metric, cfg, version, unit, calendar, method_id):
 
 
 def score(method, weeks, references, *, synthetic_test=False):
-    """Score exactly the reviewed two-domain method using matched references."""
+    """Score a reviewed method using matched references."""
     roster = validate_roster(method)
     cfg = canonical_hash(method)
     if type(synthetic_test) is not bool:
@@ -115,7 +150,7 @@ def score(method, weeks, references, *, synthetic_test=False):
               or (w.source_release_at is not None and (not isinstance(w.source_release_at, datetime) or w.source_release_at.utcoffset() is None or w.source_release_at > w.first_seen_at))
               or (w.vintage == "as-of" and w.first_seen_at > w.cutoff)):
             raise ValueError("invalid input provenance or value")
-        elif w.metric == "HAZ-KP-01" and (w.vintage != "retrospective" or not valid_kp(w.value) or type(w.expected_count) is not int or w.expected_count != 56 or type(w.valid_count) is not int or w.valid_count != 56 or w.missing_dates or w.excluded):
+        elif w.metric == "HAZ-KP-01" and (w.vintage != "retrospective" or not valid_kp(w.value) or type(w.expected_count) is not int or w.expected_count != 56 or type(w.valid_count) is not int or w.valid_count != 56 or w.missing_dates or w.excluded or w.first_seen_at < datetime.combine(w.end, time.min, timezone.utc)):
             raise ValueError("invalid Kp week")
         elif ref is None or not ref.eligible:
             p, reason = None, "missing_reference" if ref is None else ref.reason or "ineligible_reference"
@@ -135,7 +170,7 @@ def score(method, weeks, references, *, synthetic_test=False):
 
 
 def arithmetic_summary(scores, target):
-    """Generic equal-weight arithmetic, for synthetic roster tests only."""
+    """Calculate equal-weight bounds and concurrence for a roster."""
     if type(target) is not int or target <= 0 or len(scores) > target or any(type(x) not in (int, Fraction) or not 0 <= x <= 100 for x in scores):
         raise ValueError("invalid scores")
     values = [Fraction(x) for x in scores]

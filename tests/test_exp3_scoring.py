@@ -64,6 +64,33 @@ class ExperimentalThreeScoring(unittest.TestCase):
         missing[2] = replace(missing[2], value=None, quality='missing', reason='not_available_at_cutoff')
         self.assertIsNone(score(self.method, missing, self.refs, synthetic_test=True).value)
 
+    def test_kp_reference_provenance_and_roster(self):
+        ref = self.refs['HAZ-KP-01']
+        base = [self.week(m, 6, 3) for m in self.roster]
+        original = json.loads(ref.manifest_bytes)
+        self.assertEqual((original['eligible'][0]['expected_count'], original['eligible'][0]['valid_count']), (56, 56))
+        changes = [lambda d: d['eligible'][0].update(expected_count=55),
+                   lambda d: d['eligible'][0].update(valid_count=55),
+                   lambda d: d['eligible'][0].update(retrieval_id=0),
+                   lambda d: d['eligible'][0].update(source_sha256='c' * 64),
+                   lambda d: d['eligible'][0].update(first_seen_at='2023-01-03T00:00:00+00:00'),
+                   lambda d: d['eligible'][0].update(first_seen_at='2026-01-01T00:00:00'),
+                   lambda d: d['eligible'][0].update(source_release_at='2027-01-01T00:00:00+00:00'),
+                   lambda d: d['eligible'][0].update(source_release_at='2025-01-01T00:00:00'),
+                   lambda d: d['eligible'][0].update(week=d['eligible'][1]['week']),
+                   lambda d: d['eligible'][0].update(week='2023-01-03')]
+        for change in changes:
+            data = json.loads(ref.manifest_bytes); change(data)
+            raw = json.dumps(data, sort_keys=True, separators=(',', ':')).encode()
+            forged = replace(ref, manifest_bytes=raw, sha256=hashlib.sha256(raw).hexdigest())
+            with self.subTest(data=data['eligible'][0]), self.assertRaises(ValueError):
+                score(self.method, base, dict(self.refs, **{'HAZ-KP-01': forged}), synthetic_test=True)
+        future = replace(base[2], first_seen_at=datetime.combine(base[2].start, datetime.min.time(), timezone.utc))
+        with self.assertRaises(ValueError):
+            score(self.method, base[:2] + [future], self.refs, synthetic_test=True)
+        with self.assertRaises(ValueError):
+            build_reference([future], method=self.method, metric='HAZ-KP-01', synthetic_test=True, test_period=(future.start, future.end))
+
     def test_reference_mismatch_and_trends(self):
         base = [self.week(m, 6, 3) for m in self.roster]
         ref = self.refs['HAZ-KP-01']
