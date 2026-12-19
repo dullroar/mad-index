@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 from mad_index.collect.gfz_kp import valid_schema
-from mad_index.normalize.records import changes, load_snapshot, select_snapshot
+from mad_index.normalize.records import Selection, changes, load_snapshot, select_snapshot
 from mad_index.normalize.weekly import aggregate
 from mad_index.registry import load_registry
 from mad_index.store import Store
@@ -73,3 +73,12 @@ class KpNormalizeTests(unittest.TestCase):
         row = replace(new.observations[0], observed_date=date(2025, 1, 7))
         with self.assertRaises(ValueError):
             self.calc(replace(new, observations=(row,) + new.observations[1:]))
+
+    def test_missing_snapshot_and_same_day_future_interval(self):
+        missing = Selection(None, "missing", "no_eligible_snapshot", "retrospective", None)
+        result = aggregate(missing, "HAZ-KP-01", START.date(), evaluated_at=SEEN, config_hash=HASH)
+        self.assertEqual((result.expected_count, result.valid_count), (56, 0))
+        self.assertEqual(result.missing_dates, tuple(START.date() + timedelta(days=i) for i in range(7)))
+        snap = self.snapshot([0] * 56, seen=datetime(2025, 1, 12, 22, tzinfo=UTC))
+        with self.assertRaises(ValueError):
+            self.calc(snap)

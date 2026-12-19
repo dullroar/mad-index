@@ -58,6 +58,10 @@ def aggregate(selection, metric, start, *, evaluated_at, config_hash, calendar=N
     unit = {"CYB-01": "cve-count", "FIN-01": "fsi-index", "HAZ-KP-01": "kp-ge-7-hours"}[metric]
     snap = selection.snapshot
     def result(value=None, quality="missing", reason=None, expected=None, valid=0, excluded=(), missing_dates=()):
+        if metric == "HAZ-KP-01" and expected is None:
+            expected = 56
+        if metric == "HAZ-KP-01" and value is None and valid == 0 and not missing_dates:
+            missing_dates = tuple(start + timedelta(days=i) for i in range(7))
         return Weekly(metric, start, end, cutoff, selection.vintage, unit, value, quality, reason,
                       expected, valid, snap.retrieval_id if snap else None, snap.sha256 if snap else None,
                       config_hash, snap.source_version if snap else None,
@@ -100,6 +104,7 @@ def aggregate(selection, metric, start, *, evaluated_at, config_hash, calendar=N
             except (ValueError, TypeError) as exc:
                 raise ValueError("invalid Kp interval") from exc
             if (instant.strftime("%Y-%m-%dT%H:%M:%SZ") != row.source_key or instant.hour % 3
+                    or instant + timedelta(hours=3) > snap.first_seen_at
                     or instant.date() != row.observed_date or (row.value is not None and
                     (not isinstance(row.value, Decimal) or not row.value.is_finite() or row.value < 0 or row.value > 9
                      or row.value % 1 not in (Decimal(0), Decimal('.333'), Decimal('.667'))))):
