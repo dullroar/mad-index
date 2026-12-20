@@ -1,0 +1,33 @@
+{
+  "study": "provisional-domain-exploration-2026-12",
+  "base_commit": "bc3042ce55a776b1d76247b99371d9202849b29f",
+  "reference_start": "2023-01-02",
+  "reference_end_exclusive": "2025-12-29",
+  "comparison_start": "2026-01-05",
+  "comparison_end_exclusive": "2026-12-14",
+  "reference_minimum_eligible_nonconstant": 104,
+  "rank": "exact empirical midrank 100*(less+equal/2)/n",
+  "weight": "one sixth per domain; only complete basket has a point estimate",
+  "comparison_only": "2026 holdout already opened; fresh prospective evaluation required",
+  "inputs": [
+    {"name": "gfz-2023.wdc", "url": "https://datapub.gfz.de/download/10.5880.Kp.0001/Kp_nowcast/Kp_now2023.wdc", "limit": 200000},
+    {"name": "gfz-2024.wdc", "url": "https://datapub.gfz.de/download/10.5880.Kp.0001/Kp_nowcast/Kp_now2024.wdc", "limit": 200000},
+    {"name": "gfz-2025.wdc", "url": "https://datapub.gfz.de/download/10.5880.Kp.0001/Kp_nowcast/Kp_now2025.wdc", "limit": 200000},
+    {"name": "gfz-2026.wdc", "url": "https://datapub.gfz.de/download/10.5880.Kp.0001/Kp_nowcast/Kp_now2026.wdc", "limit": 200000},
+    {"name": "gfz-live-previous.wdc", "url": "https://kp.gfz.de/fileadmin/files_for_gfz_cms/pqlyymm.wdc", "limit": 100000},
+    {"name": "gfz-live-current.wdc", "url": "https://kp.gfz.de/fileadmin/files_for_gfz_cms/qlyymm.wdc", "limit": 100000},
+    {"name": "ucdp-23.01.23.12.csv", "url": "https://ucdp.uu.se/downloads/candidateged/GEDEvent_v23_01_23_12.csv", "limit": 25000000},
+    {"name": "ucdp-24.01.24.12.csv", "url": "https://ucdp.uu.se/downloads/candidateged/GEDEvent_v24_01_24_12.csv", "limit": 26000000},
+    {"name": "ucdp-25.01.25.12.csv", "url": "https://ucdp.uu.se/downloads/candidateged/GEDEvent_v25_01_25_12.csv", "limit": 25000000},
+    {"name": "ucdp-26.01.26.09.csv", "url": "https://ucdp.uu.se/downloads/candidateged/GEDEvent_v26_01_26_09.csv", "limit": 18000000},
+    {"name": "ucdp-26.0.10.csv", "url": "https://ucdp.uu.se/downloads/candidateged/GEDEvent_v26_0_10.csv", "limit": 4000000},
+    {"name": "gpr-daily.xls", "url": "https://www.matteoiacoviello.com/gpr_files/data_gpr_daily_recent.xls", "limit": 6000000}
+  ],
+  "acquisition": {"requests": 12, "per_request_seconds": 30, "total_seconds": 600, "total_bytes": 105000000, "cost_usd": 0, "redirects": 0},
+  "hazard": {"metric": "HAZ-KP-NOW-01", "statistic": "hours at Kp >= 7; require all 56 three-hour UTC slots", "reference": "GFZ archived nowcast", "comparison": "archived nowcast and live-only dates where available; retain origin and reject conflicting overlap", "source": "https://kp.gfz.de/en/data", "license": "CC BY 4.0"},
+  "violence": {"metric": "GEO-UCDP-CAND-WEEK-01", "statistic": "count contained inclusive event intervals, all three organized violence types and all Candidate statuses; require at least 80 percent temporal placement among observed intersecting distinct IDs", "reference": "full-year Candidate snapshots", "comparison": "Jan-Sep cumulative and October monthly, nominal period only; adjacent/future endpoints and revisions limit interpretation", "source": "https://ucdp.uu.se/downloads/", "license": "CC BY 4.0"},
+  "risk": {"metric": "GEO-GPR-01", "statistic": "exact arithmetic mean of seven finite nonnegative daily Recent GPR observations, Monday-Sunday; need all seven unique source dates", "reference": "separate empirical reference from author workbook", "comparison": "current revised workbook, no historical receipt claim", "source": "https://www.matteoiacoviello.com/gpr.htm", "license": "CC BY 4.0"},
+  "retained_prior_holdout_sha256": "f1c7f1acd45cda3764e6c1421d85f6ca32fb82651e326f40884476d1a8ce05a8",
+  "retained_reference_release_id": "745823f5551fe71996e5326402ba8906a7a3144190aaba2a3d6e7c0805969dad",
+  "cutoff": "Following Friday at 18:00 UTC; actual receipt and complete source dates are prospective necessities"
+}

@@ -35,3 +35,17 @@ Each stage recomputes from pinned inputs. Normalize writes normalized records, b
 If a process stops during a write, retry the same command. A completed destination is accepted only if all expected bytes match. Orphan `.staging-*` directories do not block a retry; an operator can remove them after confirming that no writer is active. A conflicting destination is an error and is not overwritten. Status paths must not overlap inputs, blob storage or artifact directories.
 
 Exit codes: 0 complete; 2 incomplete; 3 invalid input or mismatched release; 4 storage or access failure. `--status` writes a local status artifact outside the release. A retrospective reference is not an as-of history. An as-of edition excludes a snapshot first seen after each week's cutoff. `history_weeks` chooses one through 13 weeks. Do not publish local outputs without a separate rights and release decision.
+
+## Three-domain local experiment
+
+Use the approved method, schema and registry together. The defaults still select the original two-domain method. The following paths select the separate three-domain contract:
+
+```bash
+python -m mad_index validate-config --method methodology/experimental-3.yaml --schema methodology/experimental-3.schema.json --registry sources/experimental-3.yaml
+python -m mad_index render --method methodology/experimental-3.yaml --schema methodology/experimental-3.schema.json --registry sources/experimental-3.yaml --manifest MANIFEST --blobs BLOB_DIR --history HISTORY_DB --output RELEASE_DIR --status STATUS_JSON
+python -m mad_index replay --offline --method methodology/experimental-3.yaml --schema methodology/experimental-3.schema.json --registry sources/experimental-3.yaml --manifest MANIFEST --blobs BLOB_DIR --history HISTORY_DB --output RELEASE_DIR --status STATUS_JSON
+```
+
+Use these three options with `normalize`, `build-baseline`, `score` and `validate-release` too. Version 2 has the same fields as the version 1 example, but `version` is 2 and both `inputs` and `reference_inputs` contain exactly `cisa_kev`, `ofr_fsi` and `gfz_kp`. Each pin has the same `retrieval_id`, `sha256` and `snapshot_mode` fields; edition and reference pins are independent. A null pin is missing. A failed receipt has a null hash. Pin the three-domain method hash and the original authorized receipt times. Version 1 remains exclusive to the original method.
+
+The Kp reference must establish complete definitive three-hour slots. A complete week has 56 valid slots. Kp at least 7 contributes three hours per slot. The result is geomagnetic hazard context, not observed disruption. GFZ as-of values remain unqualified and are reported missing even if a receipt predates the cutoff. Identity and report schema version 2 distinguish this edition from the original. Corrections require the same manifest version, method, week, vintage and reference pins. No command collects data or authorizes publication.

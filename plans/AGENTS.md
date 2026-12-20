@@ -19,7 +19,13 @@ Read the list. Open only the plans whose "Read me when" line matches your task.
 
 <!-- BEGIN GENERATED INDEX -->
 
+* [completion/plan.md](./completion/plan.md)
+  Read me when: you need to qualify the six MAD domains, validate the method, run private shadow editions or release and maintain the index.
 * [for-each-plan/plan.md](./for-each-plan/plan.md)
   Read me when: you want to see the format of a plan. (Template only. Copy this folder to start a plan.)
+* [provisional-domains/plan.md](./provisional-domains/plan.md)
+  Read me when: qualifying faster Hazard and Geopolitical measures and their companion private shadow captures.
+* [validation-shadow/plan.md](./validation-shadow/plan.md)
+  Read me when: validating the accepted six-domain candidate and operating its private prospective shadow captures.
 
 <!-- END GENERATED INDEX -->

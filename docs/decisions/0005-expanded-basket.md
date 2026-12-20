@@ -1,0 +1,23 @@
+# Decision 0005: Freeze the local experimental six-domain basket
+
+Status: accepted for local development and replay
+Date: 2026-12-19
+
+Approve a new series, MAD-experimental-6 version 1.0.0, with the contracts below. All directional measures increase with the proposed pressure or hazard. Each domain has weight 1/6. Use the existing ISO week, Friday 18:00 UTC following-week cutoff convention, NYSE calendar for FIN, exact-rational equal-weight empirical midranks, fixed 2023-01-02 to 2025-12-29 exclusive reference, at least 104 eligible nonconstant weeks per metric, and all-required score completeness. Partial editions show arithmetic bounds; breadth counts percentiles at least 90 and concurrence requires at least three such observed domains. An incomplete edition with observed concurrence discloses partial evidence.
+
+| Metric | Domain | Source | Raw unit and exact calculation |
+| --- | --- | --- | --- |
+| CYB-01 | Cyber | CISA KEV (cisa_kev) | cve-count; existing contract |
+| FIN-01 | Finance | OFR FSI (ofr_fsi) | fsi-index; existing exact decimal mean |
+| HAZ-KP-01 | Hazard | GFZ definitive Kp (gfz_kp) | kp-ge-7-hours; existing 56 three-hour slot contract |
+| NET-BGP-VIS-01 | Network | IODA raw BGP (ioda_bgp) | country-hour-shortfall-share; pooled count divided by eligible country-hours |
+| LOG-STB-01 | Logistics | STB EP 724 (stb_rail) | rail-system-dwell-hours; equal exact mean of four carrier system average hours |
+| GEO-UCDP-WEEK-01 | Geopolitical | UCDP GED v26.1 (ucdp_ged) | ged-record-count; distinct weekly-contained event IDs |
+
+## Source rules
+
+- NET: Five-country panel CA, DE, JP, KE, BR. Native 300-second signal from counts of prefixes visible to more than half of Route Views and RIPE RIS full-feed peers. Each UTC hour requires 12 nonnegative integer counts. Use their exact median, and the exact prior median of at least 152 valid hours in the immediately preceding 168 completed calendar hours. Baseline must be positive. A shortfall is current median at most 9/10 of baseline. Pool eligible country-hours across all five countries; this weights by coverage. At least 756 of 840 country-hours overall and 135 of 168 in each country. Retain per-country valid and shortfall counts. Four-week warmup starts 2022-12-05. No inferred outage, service loss or worldwide coverage. Only five distinct reference fractions, 154 eligible weeks. Record ties and investigate sustained-change and coverage sensitivity before further approval.
+- LOG: Four fixed reporting carriers BNSF, CSXT, NS and UP. EP 724 element 2, average_terminal_dwell_time, System, Public, scale 1, hours, valid nonnegative decimal values. Require one unique row per carrier. Official Saturday-through-Friday inclusive period, assigned to ISO Monday week containing the Friday. Report actual Saturday-to-Saturday exclusive observation interval. Equal system mean, with no volume weighting. Narrow US-focused reporting rail systems. All 156 weeks eligible, 150 distinct means.
+- GEO: UCDP GED v26.1 CC BY 4.0, full 1989-2025 release, one validated ZIP CSV, 417,968 observed distinct positive IDs. Count published lethal organized-violence records (types 1, 2, 3) whose entire inclusive possible date range lies within one Monday-to-Monday exclusive calendar week. Source-local date is a mapping convention. Cross-week record is excluded once in each intersected week and never allocated. Require contained count divided by contained plus cross-week overlapping count >=4/5 when denominator positive. An intact complete release with denominator zero yields zero. Permit the five documented precision classes if contained. Some rows aggregate incidents. 143 eligible weeks, 112 distinct counts. Annual release and varying source dates limit timeliness.
+
+The three new sources are retrospective only. Use source IDs above, the existing original registry plus a separately pinned six-domain registry, strict new schema and manifest/report version 3. The new source-page evidence is a verified local container with original page bytes, labels, queries, receipt times and digests. It is a local reconstruction of verified responses, not a single provider response. Keep raw inputs and derived outputs outside Git. Retention, transformation and replay are allowed within the reviewed local experiment. Routine retrieval, publication, examples and redistribution are denied for the new inputs pending separate approval. The original core IODA event, GDACS, IMF PortWatch and ACLED research remains active. See the [inventory](../validation/source-research.md). The full v1 acceptance requirements, as-of qualification, independent validation, and actual prospective shadow editions remain open.
