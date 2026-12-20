@@ -1,5 +1,11 @@
 # Mutually Assured Disruption Index (MAD)
 
+**[Sample dashboard](sample-dashboard.html)** · Download the HTML file and
+open it in a browser. Select a highlighted rank to read a short note for
+that week and domain. Try March 16 for three separate explanations.
+The sample shows 49 weeks of Cyber, Hazard and GEO data. It gives bounds
+for the full index because three other ranks are withheld.
+
 How unusual was last week's stress across interconnected systems? How many
 systems showed stress at the same time? MAD proposes to compare weekly
 observations with a fixed historical reference and show the underlying evidence.
