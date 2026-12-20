@@ -8,7 +8,7 @@ method-version: 1.0.0
 metric-id: HAZ-KP-01
 source-id: gfz_kp
 
-The [qualification evidence](../../plans/incremental/records/i03.md) supports GFZ's official, IAGA-endorsed planetary Kp index. The [source review](../validation/rights/gfz-kp.md) describes its scope and rights. Use one contextual geomagnetic hazard domain, in addition to CYB-01 and FIN-01. The full human-readable label is geomagnetic hazard (Kp G3-or-higher interval hours). This is a narrower natural-hazard stress measure relevant to PNT and infrastructure exposure. It does not estimate realized disruption or represent all natural hazards. The original six-domain target and GDACS work remain separate.
+The [qualification evidence](../../plans/archive/incremental/records/i03.md) supports GFZ's official, IAGA-endorsed planetary Kp index. The [source review](../validation/rights/gfz-kp.md) describes its scope and rights. Use one contextual geomagnetic hazard domain, in addition to CYB-01 and FIN-01. The full human-readable label is geomagnetic hazard (Kp G3-or-higher interval hours). This is a narrower natural-hazard stress measure relevant to PNT and infrastructure exposure. It does not estimate realized disruption or represent all natural hazards. The original six-domain target and GDACS work remain separate.
 
 ## Frozen contract
 

@@ -15,18 +15,27 @@ a fixed 2023-2025 development reference. The headline requires all six eligible
 domain percentiles. Partial editions retain arithmetic bounds and observed
 concurrence evidence.
 
-The [six-domain acceptance record](plans/six-domain-expansion/records/s14.md)
+The [six-domain acceptance record](plans/archive/six-domain-expansion/records/s14.md)
 documents verified local complete, partial and historical-cutoff editions and
 offline replay. The [source inventory](docs/validation/source-research.md)
 retains the original IODA outage, GDACS, PortWatch and ACLED research.
 Prospective availability, validation and the public v1 release criteria remain
 open.
 
+A separate [provisional-domain comparison](plans/provisional-domains/records/p02.md)
+uses GFZ nowcasts and the daily Caldara–Iacoviello Geopolitical Risk Index.
+It produced complete six-domain scores for 44 of 49 retrospectively evaluated
+2026 weeks. UCDP Candidate supplies a monthly violence-event cross-check.
+The [dated GPR audit](plans/provisional-domains/records/p05.md) records revisions
+and independently evidenced source availability. The
+[companion shadow plan](plans/provisional-domains/plan.md) covers the eight
+prospective cutoff windows needed for further qualification.
+
 ## Start here
 
 - [Specification](SPEC.md) defines the indicators, scoring rules and limits.
 - [Original implementation plan](PLAN.md) records the reasoning and roadmap through M6.
-- [Six-domain expansion plan](plans/six-domain-expansion/plan.md) records the accepted local candidate.
+- [Six-domain expansion plan](plans/archive/six-domain-expansion/plan.md) records the accepted local candidate.
 - [Completion plan](plans/completion/plan.md) covers M2 through M6. Read the
   [Ralph Looper goal](plans/completion/goal.md) before starting a step.
 - [Archived prototype plan](plans/archive/prototype/plan.md) records M0 and M1.

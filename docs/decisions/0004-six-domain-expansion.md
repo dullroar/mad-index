@@ -3,7 +3,7 @@
 Status: accepted by the owner for local qualification and implementation
 Date: 2026-12-19
 
-The owner directed continued expansion through the six-domain target, following the [accepted three-domain experiment](../../plans/incremental/records/i12.md). Preserve CYB-01, FIN-01 and HAZ-KP-01. Qualify NET, LOG and GEO in distinct, independently evidenced domains. Keep the original target measures and source research in the [inventory](../validation/source-research.md). A narrower experimental proxy has a distinct metric ID, scope and explanation, even when it occupies the same domain. Do not change a metric or weight in a retained series.
+The owner directed continued expansion through the six-domain target, following the [accepted three-domain experiment](../../plans/archive/incremental/records/i12.md). Preserve CYB-01, FIN-01 and HAZ-KP-01. Qualify NET, LOG and GEO in distinct, independently evidenced domains. Keep the original target measures and source research in the [inventory](../validation/source-research.md). A narrower experimental proxy has a distinct metric ID, scope and explanation, even when it occupies the same domain. Do not change a metric or weight in a retained series.
 
 ## Investigation
 

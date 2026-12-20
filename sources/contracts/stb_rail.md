@@ -1,6 +1,6 @@
 # STB system terminal dwell contract
 
-This local retrospective adapter uses the fixed four-carrier system measure approved in the [qualification record](../../plans/six-domain-expansion/records/s05.md). It does not measure world maritime logistics or support an as-of claim. Public and routine uses require separate review. Credit the Surface Transportation Board.
+This local retrospective adapter uses the fixed four-carrier system measure approved in the [qualification record](../../plans/archive/six-domain-expansion/records/s05.md). It does not measure world maritime logistics or support an as-of claim. Public and routine uses require separate review. Credit the Surface Transportation Board.
 
 The input is a version 1 `stb_rail` page bundle as defined by `weekly_evidence.read_pages`. It contains the seven original reference responses labeled `reference-0` through `reference-600`, their exact request URLs and parameters, UTC receipts, SHA-256 hashes and base64 bytes. The adapter validates the qualified endpoint, fields, filter, ordering, page offsets and limits. It requires a stable total and the correct page length, including empty pages after the total. It rejects changed scope, duplicate or unordered rows and incomplete pagination. A smaller total can represent missing rows; it does not turn them into zero.
 

@@ -1,6 +1,6 @@
 # GFZ Kp source contract: HAZ-KP-01
 
-Source ID: `gfz_kp`. This contract implements [decision 0003](../../docs/decisions/0003-third-domain.md) for local retrospective development. The [qualification record](../../plans/incremental/records/i03.md) and [rights review](../../docs/validation/rights/gfz-kp.md) document the evidence and limits. The endpoint is `https://kp.gfz.de/app/json/`, with `index=Kp` and `status=def`. Routine retrieval is not authorized.
+Source ID: `gfz_kp`. This contract implements [decision 0003](../../docs/decisions/0003-third-domain.md) for local retrospective development. The [qualification record](../../plans/archive/incremental/records/i03.md) and [rights review](../../docs/validation/rights/gfz-kp.md) document the evidence and limits. The endpoint is `https://kp.gfz.de/app/json/`, with `index=Kp` and `status=def`. Routine retrieval is not authorized.
 
 ## Fields and timing
 

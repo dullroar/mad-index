@@ -23,4 +23,4 @@ Updated 2026-12-19. Priority is a trusted provider, documented observation, stab
 
 Keep source-specific use decisions and provisional findings in the rights reviews. Record any new data acquisition bounds, receipt hashes and operator decisions. Do not access 2026 holdout outcomes during qualification. Do not classify a source as retired because a single bounded probe failed.
 
-The [six-domain acceptance record](../../plans/six-domain-expansion/records/s14.md) documents local retrospective implementation and replay. The original full target sources remain active; historical and prospective cutoff evidence, validation and applicable source rights are outstanding.
+The [six-domain acceptance record](../../plans/archive/six-domain-expansion/records/s14.md) documents local retrospective implementation and replay. The original full target sources remain active; historical and prospective cutoff evidence, validation and applicable source rights are outstanding.

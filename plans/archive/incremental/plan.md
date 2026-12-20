@@ -4,7 +4,9 @@ gist: "Read me when: you are qualifying an incremental experimental MAD domain a
 
 # Incremental MAD experimental expansion
 
-Follow [decision 0002](../../docs/decisions/0002-incremental-expansion.md), [SPEC](../../SPEC.md) and [the goal](goal.md). The six-domain [completion plan](../completion/plan.md) remains pending at m2-07. This plan first reviews two distinct candidate measurements, then the operator chooses one using bounded qualification evidence. Extend the plan with exact implementation worksheets after the selected source and contract are known. Verify preflight after amending the graph; do not start code before contract acceptance.
+Archived after completion on 2026-12-19. Step front matter and the fixed source registry retain the original execution paths. For an evidence path beginning `plans/incremental/`, use the corresponding file under `plans/archive/incremental/`.
+
+Follow [decision 0002](../../../docs/decisions/0002-incremental-expansion.md), [SPEC](../../../SPEC.md) and [the goal](goal.md). The six-domain [completion plan](../../completion/plan.md) remains pending at m2-07. This plan first reviews two distinct candidate measurements, then the operator chooses one using bounded qualification evidence. Extend the plan with exact implementation worksheets after the selected source and contract are known. Verify preflight after amending the graph; do not start code before contract acceptance.
 
 ## Qualification steps
 
@@ -16,7 +18,7 @@ Follow [decision 0002](../../docs/decisions/0002-incremental-expansion.md), [SPE
 
 ## Implementation steps
 
-Decision [0003](../../docs/decisions/0003-third-domain.md) approves GFZ Kp for the local retrospective three-domain experiment. Reuse the existing standard-library package and Store.
+Decision [0003](../../../docs/decisions/0003-third-domain.md) approves GFZ Kp for the local retrospective three-domain experiment. Reuse the existing standard-library package and Store.
 
 | Step | Result | Depends on | Executor |
 | --- | --- | --- | --- |
