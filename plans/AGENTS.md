@@ -27,5 +27,7 @@ Read the list. Open only the plans whose "Read me when" line matches your task.
   Read me when: you are qualifying an incremental experimental MAD domain and preserving the six-source research program.
 * [six-domain-expansion/plan.md](./six-domain-expansion/plan.md)
   Read me when: you are qualifying the remaining MAD domains or implementing the local expanded experimental basket.
+* [validation-shadow/plan.md](./validation-shadow/plan.md)
+  Read me when: validating the accepted six-domain candidate and operating its private prospective shadow captures.
 
 <!-- END GENERATED INDEX -->

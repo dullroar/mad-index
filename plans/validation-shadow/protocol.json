@@ -1,0 +1,140 @@
+{
+  "cases": [
+    {
+      "controls": [
+        "2026-08-24",
+        "2026-10-19"
+      ],
+      "description": "Nano Banc closure September 25; second-largest reported deposits among seven FDIC-listed 2026 closures.",
+      "expectation": "higher_than_both_controls",
+      "id": "FIN-1",
+      "metric": "FIN-01",
+      "source": "https://banks.data.fdic.gov/bankfind-suite/failures",
+      "week": "2026-09-21"
+    },
+    {
+      "controls": [
+        "2026-10-26",
+        "2026-11-02"
+      ],
+      "description": "United Fidelity Bank closure November 27; largest reported deposits among seven FDIC-listed 2026 closures.",
+      "expectation": "higher_than_both_controls",
+      "id": "FIN-2",
+      "metric": "FIN-01",
+      "source": "https://banks.data.fdic.gov/bankfind-suite/failures",
+      "week": "2026-11-23"
+    },
+    {
+      "controls": [
+        "2026-02-02",
+        "2026-03-30"
+      ],
+      "description": "Lebanon escalation March 2, documented humanitarian impact; annual GED release unavailable for 2026.",
+      "expectation": "context",
+      "id": "GEO-1",
+      "metric": "GEO-UCDP-WEEK-01",
+      "source": "https://www.unocha.org/publications/report/lebanon/lebanon-flash-update-1-escalation-hostilities-lebanon-5-march-2026",
+      "week": "2026-03-02"
+    },
+    {
+      "controls": [
+        "2026-02-16",
+        "2026-01-26"
+      ],
+      "description": "NOAA reported G4 conditions January 20; overlapping geomagnetic phenomenon rather than independently measured service loss.",
+      "expectation": "face_validity",
+      "id": "HAZ-1",
+      "metric": "HAZ-KP-01",
+      "source": "https://swpc-drupal.woc.noaa.gov/news/update-g4-severe-geomagnetic-storm-alert-issued",
+      "week": "2026-01-19"
+    },
+    {
+      "controls": [
+        "2026-04-13",
+        "2026-01-05"
+      ],
+      "description": "Union Pacific derailment March 18; no established system-wide terminal-dwell outcome.",
+      "expectation": "context",
+      "id": "LOG-1",
+      "metric": "LOG-STB-01",
+      "source": "https://www.ntsb.gov/investigations/pages/rrd26fr009.aspx",
+      "week": "2026-03-16"
+    },
+    {
+      "controls": [
+        "2026-05-11",
+        "2026-07-06"
+      ],
+      "description": "Norfolk Southern derailment June 11; no established system-wide dwell outcome.",
+      "expectation": "context",
+      "id": "LOG-2",
+      "metric": "LOG-STB-01",
+      "source": "https://www.ntsb.gov/investigations/Pages/RRD26FR016.aspx",
+      "week": "2026-06-08"
+    },
+    {
+      "controls": [
+        "2026-05-18",
+        "2026-07-13"
+      ],
+      "description": "TELUS June 18 fibre disruption in northern Alberta; local incident need not affect national prefix visibility.",
+      "expectation": "context",
+      "id": "NET-1",
+      "metric": "NET-BGP-VIS-01",
+      "source": "https://crtc.gc.ca/otf/eng/2025/8000/C12-202506205.htm",
+      "week": "2026-06-15"
+    },
+    {
+      "controls": [
+        "2026-06-29",
+        "2026-08-17"
+      ],
+      "description": "August 2 theft and northern British Columbia connectivity interruption; local incident need not affect country BGP signal.",
+      "expectation": "context",
+      "id": "NET-2",
+      "metric": "NET-BGP-VIS-01",
+      "source": "https://crtc.gc.ca/otf/eng/2025/8000/C12-202506205.htm",
+      "week": "2026-07-27"
+    }
+  ],
+  "correlation_flag": "4/5",
+  "correlation_minimum_pairs": 52,
+  "cyber_case_disposition": "No independently dated specific exploitation outcome qualified in score-blind search; no replacement after opening holdout.",
+  "endpoint_saturation_fraction": "1/5",
+  "holdout_end_exclusive": "2026-12-14",
+  "holdout_start": "2026-01-05",
+  "method_id": "MAD-experimental-6",
+  "method_sha256": "4c55aba758be7176a67340da5e0cd9e371992cea7b99301018574457c63e541a",
+  "method_version": "1.0.0",
+  "minimum_complete_baskets": 40,
+  "minimum_reference_weeks": 104,
+  "prospective": {
+    "capture_start_time_utc": "17:30",
+    "cutoff_time_utc": "18:00",
+    "end_exclusive": "2027-02-15",
+    "first_cutoff": "2027-01-01T18:00:00Z",
+    "last_cutoff": "2027-02-19T18:00:00Z",
+    "scheduled_editions": 8,
+    "start": "2026-12-21"
+  },
+  "rail_unknown_weeks": {
+    "2026-10-26": "CSXT EP724/EP787 report notice excludes data Oct 27-29 across affected systems; system-average dwell element completeness unverified."
+  },
+  "recent_end_exclusive": "2026-12-14",
+  "recent_start": "2026-10-19",
+  "recent_week_count": 8,
+  "reference_end_exclusive": "2025-12-29",
+  "reference_release_id": "745823f5551fe71996e5326402ba8906a7a3144190aaba2a3d6e7c0805969dad",
+  "reference_sha256": {
+    "CYB-01": "c423343243fe5cfffeccf35d3307405f949ba714279a21bc97232af92749d28b",
+    "FIN-01": "ad06839240198ea08671201ca32aa6c16717d320c3435fd28968fcd5ad62be4c",
+    "GEO-UCDP-WEEK-01": "e258bffd8d712b795a8ba7cc04075ea410cef11b7a8d01e385d86619afb093d7",
+    "HAZ-KP-01": "ba5ac3946bd025b28a81b9ee940137508b7d2afbf7d184a6cb4a80e226c6f5ba",
+    "LOG-STB-01": "14672dc4f4d920ced4a4c2b811cf797ae4123d960abb3cec7c9af6ffd281c0ec",
+    "NET-BGP-VIS-01": "a4146b73f5358e68aadb8b5c003cc41152373af9248bc1a8d9ff5219998f7257"
+  },
+  "reference_start": "2023-01-02",
+  "seed": 20261219,
+  "version": 1,
+  "week_count": 49
+}
