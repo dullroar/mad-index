@@ -6,10 +6,9 @@ gist: "Read me when: you need to qualify MAD sources or build and review the two
 
 Archived after completion on 2026-12-19. The step front matter preserves the original execution paths and focused gates. Relative documentation links were updated for the archive. The exploration and review records document the repeated local editions under the relocated registry identity.
 
-[Specification v0.1](../../../SPEC.md) governs measurement. The
-[original plan v0.1](../../../PLAN.md) preserves the detailed contracts, CLI
-examples, test cases, effort estimates and longer roadmap. Both are dated
-2026-12-17. This folder is the execution plan. See the [goal](goal.md).
+The prototype started with v0.1 on 2026-12-17. The archived
+[proposal](../roadmap/SPEC.md) and [roadmap](../roadmap/PLAN.md) are
+the later v0.3 revisions. See the [goal](goal.md) for the original scope.
 
 The owner authorized a public repository for the proposal and plan after
 the documents were written. That resolves the repository-creation question

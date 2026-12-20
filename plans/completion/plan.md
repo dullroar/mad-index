@@ -4,13 +4,19 @@ gist: "Read me when: you need to qualify the six MAD domains, validate the metho
 
 # MAD Index from source expansion to release and handoff
 
-Read the [goal and loop prompt](goal.md). [SPEC.md](../../SPEC.md) governs the
-measure. [PLAN.md](../../PLAN.md) §§5–10 defines the remaining milestones.
+**Waiting for the operator at [m2-07](steps/m2-07.md).** The
+[basket review](records/m2-07.md) withheld approval. This plan targets
+the original six sources. The later experiments and the T6/1 dashboard
+do not satisfy this gate. Before resuming, review the source gaps and
+check the original assumptions below against the [implementation](../../SPEC.md).
+
+Read the [goal and loop prompt](goal.md). The [v0.3 proposal](../archive/roadmap/SPEC.md)
+and [roadmap sections 5–10](../archive/roadmap/PLAN.md) define this plan's target.
 The [archived prototype](../archive/prototype/plan.md) covers M0 and M1.
 The step files below hold the live status. All paths in step contracts start
 at the repository root.
 
-## Approach
+## Approach at the M1 checkpoint
 
 Start with the [M1 replay](../archive/prototype/records/m1-review.md),
 [qualification assessment](../../docs/validation/source-qualification.md)

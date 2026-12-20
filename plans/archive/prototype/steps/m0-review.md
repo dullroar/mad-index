@@ -14,7 +14,7 @@ evidence: "2026-12-19: delegated operator accepted local retrospective method, r
 
 # Accept the M0 evidence before implementation
 
-Read [the plan](../plan.md), [PLAN §3](../../../../PLAN.md) and the applicable [specification](../../../../SPEC.md) requirements.
+Read [the plan](../plan.md), [PLAN §3](../../roadmap/PLAN.md) and the applicable [specification](../../roadmap/SPEC.md) requirements.
 
 Use the results from [m0-10](m0-10.md).
 

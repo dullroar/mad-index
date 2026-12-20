@@ -4,7 +4,7 @@ gist: "Read me when: validating the accepted six-domain candidate and operating 
 
 # Validation and shadow plan
 
-Follow [SPEC ?9](../../SPEC.md), [decision 0006](../../docs/decisions/0006-validation-shadow.md), the [protocol](protocol.json), and the accepted [six-domain decision](../../docs/decisions/0005-expanded-basket.md). Freeze protocol and evaluator before 2026 metric values are examined. Separate latest-revised, qualified historical as-of and prospective evidence. All runtime data and reports stay outside Git.
+Follow [the original validation criteria](../archive/roadmap/SPEC.md#9-backtesting-and-validation), [decision 0006](../../docs/decisions/0006-validation-shadow.md), the [protocol](protocol.json), and the accepted [six-domain decision](../../docs/decisions/0005-expanded-basket.md). Freeze protocol and evaluator before 2026 metric values are examined. Separate latest-revised, qualified historical as-of and prospective evidence. All runtime data and reports stay outside Git.
 
 | Step | Result | Depends |
 | --- | --- | --- |

@@ -21,7 +21,7 @@ From the repository root, Bash uses `PYTHONPATH=src python3 -m mad_index validat
 
 Prototype CI runs the environment test once in its early step, compiles the package and runs the remaining named offline modules. Runtime type contracts and invalid-input tests cover the current typed interfaces. Review style and formatting in changes; the standard library has no static type checker or formatter, and no new dependency is justified for this foundation. The existing context workflow separately runs the tracked and range secret guards and pinned controls. The prototype pipeline test blocks socket creation and uses isolated synthetic records only. Live smoke tests are opt-in, outside default CI and require a separately reviewed bounded request and source rights; current registry retrieval is denied. No live probe is implemented or authorized by this guide.
 
-## PLAN section 4.3 test ownership
+## Test ownership for the [original prototype](../../plans/archive/roadmap/PLAN.md#43-test-fixture-minimum)
 
 | Requirement | Focused owner |
 | --- | --- |

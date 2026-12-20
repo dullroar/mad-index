@@ -15,6 +15,10 @@ Read the list. Open only the files whose "Read me when" line matches your task.
 
 <!-- BEGIN GENERATED INDEX -->
 
+* [operator-handoffs.md](./operator-handoffs.md)
+  Read me when: you resume a Ralph plan or check whether an operator step can proceed.
+* [series-and-replay.md](./series-and-replay.md)
+  Read me when: you change a measure, replay an edition or refresh either dashboard.
 * [test-ci-efficiency.md](./test-ci-efficiency.md)
   Read me when: you change test setup, CI coverage or merge evidence.
 

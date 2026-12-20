@@ -4,7 +4,7 @@
 
 [**Open the interactive dashboard**](https://dullroar.github.io/mad-index/) ·
 [Download the offline page](https://github.com/dullroar/mad-index/raw/refs/heads/main/dashboards/index.html) ·
-[How we measure stress](DESIGN.md)
+[How we measure stress](DESIGN.md) · [Technical specification](SPEC.md)
 
 [![Eight weeks of percentile ranks across six areas. Cyber was high five times. The October 26 rail reading is missing.](docs/validation/eight-weeks.png)](https://dullroar.github.io/mad-index/#history/2026-12-07/CYB)
 

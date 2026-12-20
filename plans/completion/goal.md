@@ -4,7 +4,7 @@
 
 > Work on plan `completion`. Read the root AGENTS.md, the [plan](plan.md)
 > and your assigned step. Use only your branch and worktree. Do one step.
-> Follow SPEC.md, the approved decisions and the step's editable paths.
+> Follow the [v0.3 target](../archive/roadmap/SPEC.md), approved decisions and the step's editable paths.
 > Keep the gate and routing unchanged. Never approve an operator action.
 > Do not fetch source data, open the holdout, publish, push or deploy.
 > Use synthetic fixtures offline. Run the focused gate and record its date,

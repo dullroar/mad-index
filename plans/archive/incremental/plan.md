@@ -6,7 +6,7 @@ gist: "Read me when: you are qualifying an incremental experimental MAD domain a
 
 Archived after completion on 2026-12-19. Step front matter and the fixed source registry retain the original execution paths. For an evidence path beginning `plans/incremental/`, use the corresponding file under `plans/archive/incremental/`.
 
-Follow [decision 0002](../../../docs/decisions/0002-incremental-expansion.md), [SPEC](../../../SPEC.md) and [the goal](goal.md). The six-domain [completion plan](../../completion/plan.md) remains pending at m2-07. This plan first reviews two distinct candidate measurements, then the operator chooses one using bounded qualification evidence. Extend the plan with exact implementation worksheets after the selected source and contract are known. Verify preflight after amending the graph; do not start code before contract acceptance.
+Follow [decision 0002](../../../docs/decisions/0002-incremental-expansion.md), [SPEC](../roadmap/SPEC.md) and [the goal](goal.md). The six-domain [completion plan](../../completion/plan.md) remains pending at m2-07. This plan first reviews two distinct candidate measurements, then the operator chooses one using bounded qualification evidence. Extend the plan with exact implementation worksheets after the selected source and contract are known. Verify preflight after amending the graph; do not start code before contract acceptance.
 
 ## Qualification steps
 

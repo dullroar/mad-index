@@ -12,8 +12,8 @@ Start with those questions. A single average can hide an extreme reading.
 Each area gets one vote, even if several feeds describe the same event.
 
 This public experiment uses a six-area roster called T6/1. It is one
-version of the MAD research project. The [original specification](SPEC.md)
-covers earlier experiments. Their rosters and scores differ. Do not join
+version of the MAD research project. The [specification](SPEC.md)
+also covers earlier experiments. Their rosters and scores differ. Do not join
 them into one time series. Network remains unscored until we have a stable
 set of probes, targets and intervals. A lost observation cannot prove
 a service outage.
@@ -101,7 +101,7 @@ The two [earlier](plans/validation-shadow/plan.md)
 [studies](plans/provisional-domains/plan.md) have their own eight Fridays.
 Their January and February results cannot count toward this test.
 See the [earlier sample](sample-dashboard.html), [resilience study](docs/validation/resilience.md),
-[research record](docs/validation/source-research.md), [original plan](PLAN.md)
+[research record](docs/validation/source-research.md), [original plan](plans/archive/roadmap/PLAN.md)
 and [project documentation](docs/README.md) for the background.
 
 The public files supply weekly aggregates and analytical ranks. You can

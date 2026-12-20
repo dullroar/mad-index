@@ -6,7 +6,7 @@ gist: "Read me when: you are qualifying the remaining MAD domains or implementin
 
 Archived after completion on 2026-12-19. Step front matter and the fixed source registry retain the original execution paths. For an evidence path beginning `plans/six-domain-expansion/`, use the corresponding file under `plans/archive/six-domain-expansion/`.
 
-Follow [decision 0004](../../../docs/decisions/0004-six-domain-expansion.md), [SPEC](../../../SPEC.md), [goal](goal.md) and [prior acceptance](../incremental/records/i12.md). The original [completion plan](../../completion/plan.md) remains pending at m2-07. Work in disjoint branches. Review each source before approval. Select any distinct narrower proxy through reviewed contract, with no implicit substitution.
+Follow [decision 0004](../../../docs/decisions/0004-six-domain-expansion.md), [SPEC](../roadmap/SPEC.md), [goal](goal.md) and [prior acceptance](../incremental/records/i12.md). The original [completion plan](../../completion/plan.md) remains pending at m2-07. Work in disjoint branches. Review each source before approval. Select any distinct narrower proxy through reviewed contract, with no implicit substitution.
 
 | Step | Result | Depends on | Executor |
 | --- | --- | --- | --- |

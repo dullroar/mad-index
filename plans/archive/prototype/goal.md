@@ -4,7 +4,7 @@
 
 > Work on `prototype`. Read [AGENTS.md](../../../AGENTS.md), this goal,
 > [plan.md](plan.md), your assigned step and its cited sections of
-> [SPEC.md](../../../SPEC.md) and [PLAN.md](../../../PLAN.md).
+> [SPEC.md](../roadmap/SPEC.md) and [PLAN.md](../roadmap/PLAN.md).
 > Use the assigned branch and worktree. Do one step within its `touches`.
 > Check prerequisite evidence first. Keep the gate unchanged.
 > Never self-approve a decision, use credentials, publish or run a live probe.
