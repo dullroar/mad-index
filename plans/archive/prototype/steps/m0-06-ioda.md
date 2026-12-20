@@ -13,7 +13,7 @@ evidence: "2026-12-19: focused gate above passed in Git Bash. See docs/validatio
 
 # Review IODA access and history
 
-Read [the plan](../plan.md), [PLAN §3](../../../../PLAN.md) and the applicable [specification](../../../../SPEC.md) requirements.
+Read [the plan](../plan.md), [PLAN §3](../../roadmap/PLAN.md) and the applicable [specification](../../roadmap/SPEC.md) requirements.
 
 Use the results from [m0-05](m0-05.md).
 

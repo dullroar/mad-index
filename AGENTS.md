@@ -1,7 +1,15 @@
 # Agent contract
 
-This repository holds the proposed Mutually Assured Disruption Index.
-Use [SPEC.md](SPEC.md) for measurement rules and the [prototype plan](plans/archive/prototype/plan.md) for work through the M1 review.
+MAD compares weekly stress readings. The public T6/1 dashboard and the
+offline experiments use different measures. Read [SPEC.md](SPEC.md) for
+the implemented rules and [DESIGN.md](DESIGN.md) for the public example.
+Use [REVIEW.md](REVIEW.md) for automated review.
+
+Keep receipts, raw inputs, private results and runtime files outside Git.
+Use synthetic fixtures for development. Check the applicable source decision
+before acquisition or publication. A code PR does not authorize either.
+Keep pinned runtime worktrees intact. For new work use
+`~/repo-work/mad-index/<task>/worktrees/<name>` in the checkout's environment.
 
 ## Standing rules
 
@@ -35,6 +43,11 @@ gist: "Read me when: <the situation in which an agent needs this file>"
 ```
 
 ### Plan rules
+
+Use [the runner guide](docs/ralph-looper.md) and the [plan index](plans/AGENTS.md).
+Read [operator handoffs](memory/operator-handoffs.md) before resuming a plan.
+Copy `plans/for-each-plan/` for new work. Archive a finished plan under
+`plans/archive/` and rebuild the indexes. Keep open operator steps pending.
 
 - A step file has front matter: `id`, `status`, `depends_on`, `touches`, `lane`, `gate`. A step is done only when its `evidence` is recorded.
 - Give each step its own worktree and branch where steps can run in parallel.

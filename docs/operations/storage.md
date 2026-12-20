@@ -3,7 +3,7 @@
 restricted: external
 publication: deny-by-default
 
-This policy does not authorize retrieval, retention, redistribution or release. Resolve source-specific rights and retention before use. See [SPEC sections 3.1 and 7](../../SPEC.md) and [PLAN section 3](../../PLAN.md).
+This policy does not authorize retrieval, retention, redistribution or release. Resolve source-specific rights and retention before use. See the [current specification](../../SPEC.md#scoring-audit-and-replay). For the original requirements see [SPEC sections 3.1 and 7](../../plans/archive/roadmap/SPEC.md) and [PLAN section 3](../../plans/archive/roadmap/PLAN.md).
 
 | Class | Location and access | Retention, replay and disposal |
 | --- | --- | --- |

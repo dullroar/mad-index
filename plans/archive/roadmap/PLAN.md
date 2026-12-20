@@ -2,6 +2,11 @@
 
 **Plan v0.3** · 2026-12-19 · Companion to `SPEC.md` v0.3
 
+> **Archived roadmap.** The work moved to [individual plans](../../AGENTS.md).
+> The checkboxes and instructions below describe the original proposal.
+> The [basket review](../../completion/records/m2-07.md) still withholds
+> approval. See the [current specification](../../../SPEC.md) for what shipped.
+
 ## 1. Objective and execution approach
 
 Create a credible, reproducible, evidence-based weekly Mutually Assured Disruption Index. Begin with narrowly scoped deterministic collection and scoring; expand only after the source data and method prove usable. Preserve the distinction between evidence of current stress, forecasts of catastrophic risk, and plausible AI-amplified disruption. Do not promise a public alerting service or a validated predictive model.
@@ -171,9 +176,9 @@ At the review checkpoint, examine where data collection, history, calendar and m
 
 ## 5. M2 — Expand the basket and evidence model
 
-The [six-domain qualification review](plans/completion/records/m2-07.md) withheld contract approval. The owner selected incremental expansion on 2026-12-19. Execute [the incremental plan](plans/archive/incremental/plan.md) to qualify and add an independent, separately versioned experimental domain. Keep the six-domain completion plan pending and the original sources in the [research inventory](docs/validation/source-research.md). Resume the original basket only with qualifying evidence and a reviewed decision.
+The [six-domain qualification review](../../completion/records/m2-07.md) withheld contract approval. The owner selected incremental expansion on 2026-12-19. Execute [the incremental plan](../incremental/plan.md) to qualify and add an independent, separately versioned experimental domain. Keep the six-domain completion plan pending and the original sources in the [research inventory](../../../docs/validation/source-research.md). Resume the original basket only with qualifying evidence and a reviewed decision.
 
-The [incremental acceptance](plans/archive/incremental/records/i12.md) qualified and verified the three-domain retrospective series. The owner directed continued expansion through the six-domain target. Execute the [six-domain expansion plan](plans/archive/six-domain-expansion/plan.md). Retain all historical experimental series. Investigate NET, LOG and GEO with primary documented sources and separate proxy identities where the original candidate does not qualify. Stop a proposed addition if it fails source quality or rights; continue qualifying the other domains.
+The [incremental acceptance](../incremental/records/i12.md) qualified and verified the three-domain retrospective series. The owner directed continued expansion through the six-domain target. Execute the [six-domain expansion plan](../six-domain-expansion/plan.md). Retain all historical experimental series. Investigate NET, LOG and GEO with primary documented sources and separate proxy identities where the original candidate does not qualify. Stop a proposed addition if it fails source quality or rights; continue qualifying the other domains.
 
 Refine the task list after M1. Proposed order is IODA and GDACS (directly test event/interval semantics), IMF PortWatch (seasonal aggregation and revisions), and ACLED (structured political violence scope and terms). Qualify in parallel only where lawful access and distinct work permit; independent adapters may be implemented independently after contracts are stable, but shared core schema and method changes must be coordinated.
 

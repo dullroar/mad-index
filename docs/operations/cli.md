@@ -49,3 +49,18 @@ python -m mad_index replay --offline --method methodology/experimental-3.yaml --
 Use these three options with `normalize`, `build-baseline`, `score` and `validate-release` too. Version 2 has the same fields as the version 1 example, but `version` is 2 and both `inputs` and `reference_inputs` contain exactly `cisa_kev`, `ofr_fsi` and `gfz_kp`. Each pin has the same `retrieval_id`, `sha256` and `snapshot_mode` fields; edition and reference pins are independent. A null pin is missing. A failed receipt has a null hash. Pin the three-domain method hash and the original authorized receipt times. Version 1 remains exclusive to the original method.
 
 The Kp reference must establish complete definitive three-hour slots. A complete week has 56 valid slots. Kp at least 7 contributes three hours per slot. The result is geomagnetic hazard context, not observed disruption. GFZ as-of values remain unqualified and are reported missing even if a receipt predates the cutoff. Identity and report schema version 2 distinguish this edition from the original. Corrections require the same manifest version, method, week, vintage and reference pins. No command collects data or authorizes publication.
+
+## Six-domain local experiment
+
+Select the [six-domain contract](../decisions/0005-expanded-basket.md)
+with all three options. Use the same options for each stage.
+
+```bash
+python -m mad_index validate-config --method methodology/experimental-6.yaml --schema methodology/experimental-6.schema.json --registry sources/experimental-6.yaml
+```
+
+Set `version` to 3. Both pin maps must contain exactly `cisa_kev`, `ofr_fsi`,
+`gfz_kp`, `ioda_bgp`, `stb_rail` and `ucdp_ged`. The last three require
+`archive` mode for every supplied pin. They and GFZ are unavailable for
+`as-of` scoring. Missing inputs leave bounds and no headline. Keep this
+series separate from [T6/1](../../SPEC.md#t61-public-dashboard).

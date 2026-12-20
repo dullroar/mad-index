@@ -4,25 +4,24 @@ gist: "Read me when: you change test setup, CI coverage or merge evidence."
 
 # Test and CI efficiency
 
-These practices apply to this template as of mid-December 2026.
+Use the [full local gate](../AGENTS.md#local-and-hosted-verification)
+for acceptance. The pinned controls environment must be on PATH for
+discovery. The prototype workflow runs only a subset of the suite.
 
-- Profile the complete path before you remove work or claim a speedup. Separate
-  local samples from hosted results and note changes in test coverage.
-- Reuse immutable setup once per meaningful scope. Copy mutable state for each
-  case. Check that refs, files and fake service state cannot leak between cases.
-- Preserve assertions when you replace a test command. Map retired checks to
-  their retained assertions. Keep gates that have distinct inputs or producers.
-- Require successful evidence from the trusted workflow and named jobs for the
-  current revision. Reject missing, stale, skipped or failed evidence. Recheck
-  the candidate before merge. Do not reuse cached passes for a new revision.
-- Run `python3 -m unittest discover -s tests` for the complete suite. Run
-  `python3 scripts/check_context.py` and `python3 scripts/plan_preflight.py --all`
-  for context and plan checks. Use `python3 scripts/secret_guard.py --tracked`
-  for tracked files; the PR commit-range scan has a different input.
-- The `full` level of `test-levels.toml` equals the local gate in `AGENTS.md`.
-  `tests/test_levels_parity.py` compares it with the workflow. Run it after any
-  change to the workflow or the declaration.
-- A step gate is focused. The full suite runs at acceptance. Do not add the
-  full suite to the gate of each step.
-- Full template history and the pinned controls library are needed for all
-  smoke tests. A new repository can lack the template adoption history.
+- Keep focused step gates. Profile the complete run before removing work.
+  Reuse immutable setup and isolate mutable state. Map every retired
+  assertion to a retained test.
+- [Context CI](../.github/workflows/context.yml) checks tracked files,
+  the PR commit range, controls, plan preflight and full discovery.
+  Run [parity tests](../tests/test_levels_parity.py) after a test-level
+  or workflow change. Report template smoke skips when the adoption
+  history is absent. A skip gives no evidence for that test.
+- [Prototype CI](../.github/workflows/prototype.yml) uses the pinned
+  interpreter, compiles the package and runs named offline modules.
+  For dashboard work also run the [snapshot checks](series-and-replay.md).
+- Check both jobs on the current PR head. The merge helper checks
+  [context](../docs/prit.md#merge-evidence). Verify prototype separately.
+  Context checks out the PR head. Prototype uses the pull request merge
+  revision. Check the run association and the checkout log for each.
+  [Pages](../.github/workflows/dashboard-pages.yml) runs on relevant
+  main pushes or manual dispatch.
