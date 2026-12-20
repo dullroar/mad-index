@@ -45,6 +45,8 @@ Read the list. Run only the scripts whose "Run me when" line matches your task.
   Run me when: never directly. The prit-*.sh scripts source it.
 * [secret_guard.py](./secret_guard.py)
   Run me when: before a commit or a push (the hooks do it), in CI, before a merge, or to audit a repository for secrets.
+* [shadow_capture.py](./shadow_capture.py)
+  Run me when: an authorized finite private shadow slot is due.
 * [validation_holdout.py](./validation_holdout.py)
   Run me when: I run the sealed 2026 retrospective validation study.
 
