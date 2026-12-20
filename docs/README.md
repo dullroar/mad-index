@@ -21,3 +21,4 @@ Edit this index by hand. Add one line each time you add a file.
 | [Source research inventory](./validation/source-research.md) | Retained candidates, alternative measurements and qualification priorities. |
 | [CLI guide](./operations/cli.md) | Local manifest, scoring and offline replay commands. |
 | [Event catalog](./validation/event-catalog.md) | Predeclared independent event and control weeks. |
+| [Source resilience](./validation/resilience.md) | Coverage failures, recovery tests and independent measures. |

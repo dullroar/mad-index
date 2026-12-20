@@ -31,6 +31,11 @@ and independently evidenced source availability. The
 [companion shadow plan](plans/provisional-domains/plan.md) covers the eight
 prospective cutoff windows needed for further qualification.
 
+The [source resilience study](docs/validation/resilience.md) replays all 49
+provisional weeks. It separates loss of coverage from evidence of disruption.
+The companion report compares service incidents, domestic flights and new
+critical CVEs with the original measures. It preserves every score and bound.
+
 ## Start here
 
 - [Specification](SPEC.md) defines the indicators, scoring rules and limits.
