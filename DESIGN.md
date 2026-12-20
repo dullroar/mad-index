@@ -1,0 +1,110 @@
+# How MAD builds a weekly comparison
+
+[Open the dashboard](https://dullroar.github.io/mad-index/) ·
+[Give feedback](https://github.com/dullroar/mad-index/issues/new) ·
+[Update the dashboard](docs/dashboard-operations.md)
+
+## The decision we want to help with
+
+A risk officer has a minute before a meeting. Which readings changed?
+Which systems look unusual together? Which facts are missing?
+Start with those questions. A single average can hide an extreme reading.
+Each area gets one vote, even if several feeds describe the same event.
+
+This public experiment uses a six-area roster called T6/1. It is one
+version of the MAD research project. The [original specification](SPEC.md)
+covers earlier experiments. Their rosters and scores differ. Do not join
+them into one time series. Network remains unscored until we have a stable
+set of probes, targets and intervals. A lost observation cannot prove
+a service outage.
+
+## What each area measures
+
+Each observation runs from Monday through Sunday in UTC unless the
+source uses the reporting period below. A higher reading has the same
+direction in every row.
+
+| Area | Measurement and source | What to keep in mind |
+| --- | --- | --- |
+| Finance | Mean [Office of Financial Research global FSI](https://www.financialresearch.gov/financial-stress-index/) across expected US trading sessions | A negative value can rise. A missing session invalidates the week. No underlying vendor series is included. |
+| Cyber | Distinct additions by date added in the complete [CISA KEV catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) ([CC0](https://github.com/cisagov/kev-data/blob/develop/LICENSE)) | A batch of additions can reflect catalog maintenance. A count does not measure attacks on a specific organization. |
+| Logistics | Equal mean of BNSF, CSXT, NS and UP system dwell hours from [Surface Transportation Board EP 724](https://www.stb.gov/reports-data/rail-service-data/) | Public carrier reports cover Saturday through the Friday in the displayed week. All four must qualify. This says little about ocean freight. |
+| Hazards | Unique disaster numbers by declaration date in [OpenFEMA Disaster Declarations Summaries v2](https://www.fema.gov/api/open/v2/DisasterDeclarationsSummaries) | Count a declaration once across all counties. Administrative decisions can lag an incident. Require a complete listing and consistent dates. |
+| Geopolitics | Average of seven daily [Geopolitical Risk Index](https://www.matteoiacoviello.com/gpr.htm) values | Measures press attention. Dario Caldara and Matteo Iacoviello, “Measuring Geopolitical Risk,” 2022, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). MAD averages and ranks the values. |
+| Energy | Signed four-week percent change in the [US on-highway diesel survey](https://www.eia.gov/petroleum/gasdiesel/) from the U.S. Energy Information Administration | Compare Monday prices in dollars per gallon. Divide the change by the earlier price. Require a base above one cent. The sample uses the December 15, 2026 release. |
+
+The sample uses later snapshots collected December 19–20, 2026. Data health
+shows receipt times. [OpenFEMA terms](https://www.fema.gov/about/openfema/terms-conditions)
+apply. The sample declaration listing was retrieved December 20 at 18:18:07 UTC.
+
+This product uses the Federal Emergency Management Agency’s OpenFEMA API, but is not endorsed by FEMA. The Federal Government or FEMA cannot vouch for the data or analyses derived from these data after the data have been retrieved from the Agency's website(s).
+
+## How a reading becomes a rank
+
+Use the 156 weeks from January 2, 2023 through December 28, 2025.
+Finance has 155 usable weeks and Hazards has 154. Each other area has
+156. Require at least 104 valid weeks and at least two distinct values.
+
+```text
+rank = 100 × (weeks below the reading + 0.5 × weeks tied) / valid weeks
+```
+
+For example, if 135 of 150 values are below the reading and six tie,
+the rank is 92. It is high. The rank describes position in a reference
+set. It gives no probability of a future loss. Different readings can
+both rank 100 when both exceed the previous maximum. Look at the native
+units first. Energy can rank zero when diesel prices fell sharply.
+
+Area detail also compares the previous 156 weeks, excluding the observation
+itself and omitting gaps. That comparison shows how a moving reference can
+change the answer. The fixed reference decides the flag. The sample
+has no ten-year severity estimate. Weekly changes on the public page use
+the displayed values. Energy changes use percentage points.
+
+| Exact rank | Label |
+| --- | --- |
+| Below 85 | Below watch |
+| At least 85 and below 90 | Watch |
+| At least 90 | High |
+
+Set the label before rounding. Eight KEV additions on October 19
+ranked 89.74. That stays a watch. **Three high areas trigger a review.**
+The threshold is an experiment. We have no evidence that it predicts a loss.
+Several measures can respond to the same shock. A count cannot establish
+independence, causation or exposure.
+
+## Missing data and the eight-week example
+
+For October 26 the [CSXT exclusion](docs/decisions/0006-validation-shadow.md)
+leaves the rail mean unknown. Five areas reported and one was high.
+The full count could be one or two. Neither reaches three. With two known
+highs and one gap, the answer would be uncertain. Gaps break runs. Never
+carry forward a value or treat a failed source as zero.
+
+The sample takes the last eight consecutive weeks in a 49-week
+retrospective review. Seven were complete. Cyber was high five times,
+Hazards once and Geopolitics once. No week reached three highs.
+We selected this window to show recent history. It is too short to
+estimate typical rates. Later revisions can change a reconstructed week.
+
+## What the prospective test can tell us
+
+The first observation starts February 22, 2027. Eight Friday cutoffs run
+from March 5 through April 23 at 18:00 UTC. Use only eligible receipts in
+hand by the cutoff. Preserve the first edition. Keep corrections separate.
+The operational target is at least five areas reporting in at least seven
+weeks. A missed Friday stays in the denominator. The trial tab distinguishes
+scheduled dates, weeks awaiting review and reviewed results. Only the
+historical example has a rolling comparison.
+
+The two [earlier](plans/validation-shadow/plan.md)
+[studies](plans/provisional-domains/plan.md) have their own eight Fridays.
+Their January and February results cannot count toward this test.
+See the [earlier sample](sample-dashboard.html), [resilience study](docs/validation/resilience.md),
+[research record](docs/validation/source-research.md), [original plan](PLAN.md)
+and [project documentation](docs/README.md) for the background.
+
+The public files supply weekly aggregates and analytical ranks. You can
+rebuild the display from those inputs. Recomputing ranks from the original
+feeds also requires the dated reference observations and permission to use
+them. No provider archive or underlying market feed ships with the page.

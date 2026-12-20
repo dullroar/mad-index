@@ -1,0 +1,372 @@
+[
+  {
+    "week": "2026-10-19",
+    "areas": {
+      "FIN": {
+        "value": -1.71,
+        "rank": 36.13,
+        "band": "other",
+        "at": "2026-12-19T16:08:43Z",
+        "rolling": 59.09
+      },
+      "CYB": {
+        "value": 8.0,
+        "rank": 89.74,
+        "band": "watch",
+        "at": "2026-12-19T16:08:42Z",
+        "rolling": 83.87
+      },
+      "LOG": {
+        "value": 22.21,
+        "rank": 35.9,
+        "band": "other",
+        "at": "2026-12-20T00:28:34Z",
+        "rolling": 56.77
+      },
+      "HAZ": {
+        "value": 0.0,
+        "rank": 12.34,
+        "band": "other",
+        "at": "2026-12-20T18:18:07Z",
+        "rolling": 14.84
+      },
+      "GEO": {
+        "value": 173.06,
+        "rank": 91.67,
+        "band": "high",
+        "at": "2026-12-20T01:53:38Z",
+        "rolling": 80.65
+      },
+      "ENE": {
+        "value": -3.88,
+        "rank": 21.15,
+        "band": "other",
+        "at": "2026-12-20T18:13:34Z",
+        "rolling": 18.71
+      }
+    }
+  },
+  {
+    "week": "2026-10-26",
+    "areas": {
+      "FIN": {
+        "value": -1.76,
+        "rank": 34.84,
+        "band": "other",
+        "at": "2026-12-19T16:08:43Z",
+        "rolling": 57.79
+      },
+      "CYB": {
+        "value": 10.0,
+        "rank": 96.47,
+        "band": "high",
+        "at": "2026-12-19T16:08:42Z",
+        "rolling": 92.58
+      },
+      "LOG": null,
+      "HAZ": {
+        "value": 2.0,
+        "rank": 52.27,
+        "band": "other",
+        "at": "2026-12-20T18:18:07Z",
+        "rolling": 51.29
+      },
+      "GEO": {
+        "value": 132.98,
+        "rank": 56.41,
+        "band": "other",
+        "at": "2026-12-20T01:53:38Z",
+        "rolling": 34.19
+      },
+      "ENE": {
+        "value": -0.47,
+        "rank": 58.97,
+        "band": "other",
+        "at": "2026-12-20T18:13:34Z",
+        "rolling": 49.68
+      }
+    }
+  },
+  {
+    "week": "2026-11-02",
+    "areas": {
+      "FIN": {
+        "value": -1.52,
+        "rank": 49.03,
+        "band": "other",
+        "at": "2026-12-19T16:08:43Z",
+        "rolling": 73.38
+      },
+      "CYB": {
+        "value": 3.0,
+        "rank": 42.63,
+        "band": "other",
+        "at": "2026-12-19T16:08:42Z",
+        "rolling": 34.19
+      },
+      "LOG": {
+        "value": 22.56,
+        "rank": 41.67,
+        "band": "other",
+        "at": "2026-12-20T00:28:34Z",
+        "rolling": 65.58
+      },
+      "HAZ": {
+        "value": 0.0,
+        "rank": 12.34,
+        "band": "other",
+        "at": "2026-12-20T18:18:07Z",
+        "rolling": 14.84
+      },
+      "GEO": {
+        "value": 110.61,
+        "rank": 26.92,
+        "band": "other",
+        "at": "2026-12-20T01:53:38Z",
+        "rolling": 12.26
+      },
+      "ENE": {
+        "value": 1.5,
+        "rank": 76.92,
+        "band": "other",
+        "at": "2026-12-20T18:13:34Z",
+        "rolling": 67.1
+      }
+    }
+  },
+  {
+    "week": "2026-11-09",
+    "areas": {
+      "FIN": {
+        "value": -1.82,
+        "rank": 33.55,
+        "band": "other",
+        "at": "2026-12-19T16:08:43Z",
+        "rolling": 56.49
+      },
+      "CYB": {
+        "value": 12.0,
+        "rank": 99.04,
+        "band": "high",
+        "at": "2026-12-19T16:08:42Z",
+        "rolling": 97.42
+      },
+      "LOG": {
+        "value": 22.3,
+        "rank": 37.18,
+        "band": "other",
+        "at": "2026-12-20T00:28:34Z",
+        "rolling": 59.74
+      },
+      "HAZ": {
+        "value": 0.0,
+        "rank": 12.34,
+        "band": "other",
+        "at": "2026-12-20T18:18:07Z",
+        "rolling": 14.84
+      },
+      "GEO": {
+        "value": 127.32,
+        "rank": 50.64,
+        "band": "other",
+        "at": "2026-12-20T01:53:38Z",
+        "rolling": 29.03
+      },
+      "ENE": {
+        "value": -0.84,
+        "rank": 55.13,
+        "band": "other",
+        "at": "2026-12-20T18:13:34Z",
+        "rolling": 45.16
+      }
+    }
+  },
+  {
+    "week": "2026-11-16",
+    "areas": {
+      "FIN": {
+        "value": -1.16,
+        "rank": 63.23,
+        "band": "other",
+        "at": "2026-12-19T16:08:43Z",
+        "rolling": 90.26
+      },
+      "CYB": {
+        "value": 9.0,
+        "rank": 94.23,
+        "band": "high",
+        "at": "2026-12-19T16:08:42Z",
+        "rolling": 87.74
+      },
+      "LOG": {
+        "value": 22.22,
+        "rank": 35.9,
+        "band": "other",
+        "at": "2026-12-20T00:28:34Z",
+        "rolling": 57.79
+      },
+      "HAZ": {
+        "value": 0.0,
+        "rank": 12.34,
+        "band": "other",
+        "at": "2026-12-20T18:18:07Z",
+        "rolling": 15.16
+      },
+      "GEO": {
+        "value": 169.37,
+        "rank": 87.82,
+        "band": "watch",
+        "at": "2026-12-20T01:53:38Z",
+        "rolling": 77.42
+      },
+      "ENE": {
+        "value": -5.4,
+        "rank": 7.05,
+        "band": "other",
+        "at": "2026-12-20T18:13:34Z",
+        "rolling": 8.39
+      }
+    }
+  },
+  {
+    "week": "2026-11-23",
+    "areas": {
+      "FIN": {
+        "value": -1.11,
+        "rank": 63.87,
+        "band": "other",
+        "at": "2026-12-19T16:08:43Z",
+        "rolling": 90.91
+      },
+      "CYB": {
+        "value": 18.0,
+        "rank": 100.0,
+        "band": "high",
+        "at": "2026-12-19T16:08:42Z",
+        "rolling": 100.0
+      },
+      "LOG": {
+        "value": 22.55,
+        "rank": 41.03,
+        "band": "other",
+        "at": "2026-12-20T00:28:34Z",
+        "rolling": 66.88
+      },
+      "HAZ": {
+        "value": 3.0,
+        "rank": 65.91,
+        "band": "other",
+        "at": "2026-12-20T18:18:07Z",
+        "rolling": 65.48
+      },
+      "GEO": {
+        "value": 123.71,
+        "rank": 45.51,
+        "band": "other",
+        "at": "2026-12-20T01:53:38Z",
+        "rolling": 24.52
+      },
+      "ENE": {
+        "value": -10.34,
+        "rank": 0.0,
+        "band": "other",
+        "at": "2026-12-20T18:13:34Z",
+        "rolling": 1.94
+      }
+    }
+  },
+  {
+    "week": "2026-11-30",
+    "areas": {
+      "FIN": {
+        "value": -1.86,
+        "rank": 30.97,
+        "band": "other",
+        "at": "2026-12-19T16:08:43Z",
+        "rolling": 53.9
+      },
+      "CYB": {
+        "value": 4.0,
+        "rank": 56.41,
+        "band": "other",
+        "at": "2026-12-19T16:08:42Z",
+        "rolling": 45.81
+      },
+      "LOG": {
+        "value": 21.55,
+        "rank": 24.36,
+        "band": "other",
+        "at": "2026-12-20T00:28:34Z",
+        "rolling": 31.82
+      },
+      "HAZ": {
+        "value": 10.0,
+        "rank": 97.4,
+        "band": "high",
+        "at": "2026-12-20T18:18:07Z",
+        "rolling": 93.55
+      },
+      "GEO": {
+        "value": 121.15,
+        "rank": 41.67,
+        "band": "other",
+        "at": "2026-12-20T01:53:38Z",
+        "rolling": 21.94
+      },
+      "ENE": {
+        "value": -13.0,
+        "rank": 0.0,
+        "band": "other",
+        "at": "2026-12-20T18:13:34Z",
+        "rolling": 0.0
+      }
+    }
+  },
+  {
+    "week": "2026-12-07",
+    "areas": {
+      "FIN": {
+        "value": -1.48,
+        "rank": 49.03,
+        "band": "other",
+        "at": "2026-12-19T16:08:43Z",
+        "rolling": 75.32
+      },
+      "CYB": {
+        "value": 12.0,
+        "rank": 99.04,
+        "band": "high",
+        "at": "2026-12-19T16:08:42Z",
+        "rolling": 96.77
+      },
+      "LOG": {
+        "value": 21.06,
+        "rank": 15.38,
+        "band": "other",
+        "at": "2026-12-20T00:28:34Z",
+        "rolling": 18.83
+      },
+      "HAZ": {
+        "value": 0.0,
+        "rank": 12.34,
+        "band": "other",
+        "at": "2026-12-20T18:18:07Z",
+        "rolling": 14.84
+      },
+      "GEO": {
+        "value": 131.41,
+        "rank": 55.13,
+        "band": "other",
+        "at": "2026-12-20T01:53:38Z",
+        "rolling": 35.48
+      },
+      "ENE": {
+        "value": -13.73,
+        "rank": 0.0,
+        "band": "other",
+        "at": "2026-12-20T18:13:34Z",
+        "rolling": 0.0
+      }
+    }
+  }
+]

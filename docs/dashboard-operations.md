@@ -1,0 +1,72 @@
+# Updating the weekly dashboard
+
+The public source lives in MAD. The website serves a copy of one
+self-contained HTML file. The website has no dashboard build step.
+Keep its home page under the site owner's control.
+
+## When a collector changes
+
+1. Review the source terms, coverage and definition. If observations
+   change, regenerate the approved weekly aggregates and review the
+   numbers, captions, highlights and screenshots together. Keep the
+   fixed eight-week example separate from later trial weeks.
+2. Run the following commands with the website checkout on a work branch.
+   Omit the website argument for a MAD-only check.
+
+```sh
+python scripts/dashboard.py --website /path/to/website
+python scripts/dashboard.py --check --website /path/to/website
+python -m unittest discover -s tests -p 'test_dashboard*.py'
+```
+
+3. Review the changes to [the public inputs](../dashboard-src/),
+   [the output](../dashboards/index.html) and the website copy in
+   `site/dashboards/index.html`. Keep the screenshot files under
+   `docs/validation/` in MAD. Open the page locally. Test the week
+   selector, missing rail reading, ranks, trial calendar and feedback links.
+4. Include the rebuilt page in the PR. The context job runs a snapshot
+   test on every PR. The page identifies the public source revision with a
+   digest of collector code, scripts, source contracts, operations and
+   methodology files. Any such change invalidates stale output. This
+   checks the build. It cannot certify new measurements or source rights.
+5. A merge to main publishes only the verified HTML to GitHub Pages.
+   The local publisher checks the website default branch against the
+   merged page. If the copy differs, it opens a website PR. Website
+   deployment follows the normal site process. Leave site navigation alone.
+
+## Scheduled publication
+
+Use a reviewed copy of the three dashboard Python modules and
+`dashboard-src` outside the study. Set `MAD_TRIAL_SEAL` in the local
+launcher from the previously approved digest. Do not trust a seal taken
+from an unverified file at run time. Use the operator's signed-in GitHub
+CLI session and the existing local study directory. Do not place tokens
+or personal paths in source control.
+
+```sh
+python scripts/dashboard_publish.py --pilot /path/to/active-study
+```
+
+The command is read-only by default. The installed operator job uses
+`--submit` to propose changes for review. It never merges them.
+The publisher reads only original editions after the cutoff, verifies
+the sealed dates, reference, selected receipts and rank calculation,
+and permits only the six named aggregates. It marks missing weeks after
+the scheduled check. It refuses changes to published weeks. Review
+corrections separately. No raw records, credentials, machine details,
+private input files or full receipt logs are part of either PR.
+
+The publication check runs daily at 12:45 and 18:15 Mountain time on
+the signed-in host. Daily acquisition and Friday refresh are inputs
+to a single Friday edition. They cannot change the public observation
+before the cutoff. The two earlier studies use other rosters. Their
+calendar counts advance with UTC time and make no claim of successful
+collection. No changes mean no PR. An open refresh PR defers further
+proposals for that repo until a later check.
+
+Stop the job on a rights change. A STOP file in the study directory
+also stops the publisher. After a page redesign, update the reviewed
+local publisher before adding trial results. A changed template,
+unexpected fields, a changed study seal or a failed GitHub request
+requires review. Use the local task history and publisher log.
+Never run unreviewed PR code with access to study files or credentials.

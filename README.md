@@ -1,88 +1,46 @@
 # Mutually Assured Disruption Index (MAD)
 
-**[Sample dashboard](sample-dashboard.html)** · Download the HTML file and
-open it in a browser. Select a highlighted rank to read a short note for
-that week and domain. Try March 16 for three separate explanations.
-The sample shows 49 weeks of Cyber, Hazard and GEO data. It gives bounds
-for the full index because three other ranks are withheld.
+**When one system looks stressed, what else is happening that week?**
 
-How unusual was last week's stress across interconnected systems? How many
-systems showed stress at the same time? MAD proposes to compare weekly
-observations with a fixed historical reference and show the underlying evidence.
+[**Open the interactive dashboard**](https://dullroar.github.io/mad-index/) ·
+[Download the offline page](https://github.com/dullroar/mad-index/raw/refs/heads/main/dashboards/index.html) ·
+[How we measure stress](DESIGN.md)
 
-**Status ? local six-domain retrospective experiment.** The offline prototype,
-three-domain experiment and MAD-experimental-6 candidate are implemented.
+[![Eight weeks of percentile ranks across six areas. Cyber was high five times. The October 26 rail reading is missing.](docs/validation/eight-weeks.png)](https://dullroar.github.io/mad-index/#history/2026-12-07/CYB)
 
-MAD-experimental-6 uses equal weights across CISA KEV (cyber), OFR FSI
-(finance), GFZ Kp (geomagnetic hazard), IODA five-country BGP visibility
-(network), STB four-carrier rail dwell (logistics), and UCDP GED weekly-contained
-records (geopolitical). Each source has an independently reviewed contract and
-a fixed 2023-2025 development reference. The headline requires all six eligible
-domain percentiles. Partial editions retain arithmetic bounds and observed
-concurrence evidence.
+Seven of these eight weeks had a high reading. **None had three at once.**
+That difference is why we show the individual readings and how often
+they coincide. A team can see what changed and decide what to investigate.
 
-The [six-domain acceptance record](plans/archive/six-domain-expansion/records/s14.md)
-documents verified local complete, partial and historical-cutoff editions and
-offline replay. The [source inventory](docs/validation/source-research.md)
-retains the original IODA outage, GDACS, PortWatch and ACLED research.
-Prospective availability, validation and the public v1 release criteria remain
-open.
+This is a **working prototype**. The sample covers October 19 through
+December 13, 2026. It uses historical observations from finance, cyber,
+US rail, disaster declarations, geopolitical news and US diesel prices.
+It cannot predict an interruption or show how much a company could lose.
 
-A separate [provisional-domain comparison](plans/provisional-domains/records/p02.md)
-uses GFZ nowcasts and the daily Caldara–Iacoviello Geopolitical Risk Index.
-It produced complete six-domain scores for 44 of 49 retrospectively evaluated
-2026 weeks. UCDP Candidate supplies a monthly violence-event cross-check.
-The [dated GPR audit](plans/provisional-domains/records/p05.md) records revisions
-and independently evidenced source availability. The
-[companion shadow plan](plans/provisional-domains/plan.md) covers the eight
-prospective cutoff windows needed for further qualification.
+## Try it in a minute
 
-The [source resilience study](docs/validation/resilience.md) replays all 49
-provisional weeks. It separates loss of coverage from evidence of disruption.
-The companion report compares service incidents, domestic flights and new
-critical CVEs with the original measures. It preserves every score and bound.
+1. [Open November 23](https://dullroar.github.io/mad-index/#brief/2026-11-23/CYB).
+   CISA added 18 vulnerabilities to its catalog. Did other areas rise with Cyber?
+2. [Compare the next two weeks](https://dullroar.github.io/mad-index/#history/2026-11-30/HAZ).
+   Disaster declarations rose to ten, then fell to zero. Select a cell to see
+   the underlying measurement and its source.
+3. [Look at October 26](https://dullroar.github.io/mad-index/#health/2026-10-26/LOG).
+   One rail input was missing. Could that gap have changed the conclusion?
 
-## Start here
+[![December 7 weekly brief showing six readings, week-over-week changes and eight-week trends. Cyber was the only high.](docs/validation/weekly-brief.png)](https://dullroar.github.io/mad-index/#brief/2026-12-07/CYB)
 
-- [Specification](SPEC.md) defines the indicators, scoring rules and limits.
-- [Original implementation plan](PLAN.md) records the reasoning and roadmap through M6.
-- [Six-domain expansion plan](plans/archive/six-domain-expansion/plan.md) records the accepted local candidate.
-- [Completion plan](plans/completion/plan.md) covers M2 through M6. Read the
-  [Ralph Looper goal](plans/completion/goal.md) before starting a step.
-- [Archived prototype plan](plans/archive/prototype/plan.md) records M0 and M1.
+## Where did we lose you?
 
-Public access covers this repository. Data collection, redistribution,
-scheduled runs and release of an index need separate review and permission.
+[Open a public GitHub issue](https://github.com/dullroar/mad-index/issues/new).
+Tell us which week you looked at, what you thought a number meant and
+what you expected to see next. The feedback link inside the dashboard
+includes the current view and week. Please leave out sensitive information.
 
-## Layout
+## What comes next
 
-| Path | Purpose |
-| --- | --- |
-| [AGENTS.md](./AGENTS.md) | Rules for agents. `CLAUDE.md` points to it. |
-| [REVIEW.md](./REVIEW.md) | Rules for automated code review. |
-| [docs/](./docs/README.md) | Documents for humans. |
-| [memory/](./memory/AGENTS.md) | Facts for agents. One file for each fact. |
-| [plans/](./plans/AGENTS.md) | Work plans, run by agents. |
-| [scripts/](./scripts/AGENTS.md) | Scripts for agents and CI. |
-| [Dockerfile](Dockerfile) | Ubuntu shell environment. |
+The [2027 trial](https://dullroar.github.io/mad-index/#trial) asks whether
+we can get enough data by Friday. We will keep missed weeks visible.
+The [design](DESIGN.md) explains the sources, thresholds, gaps,
+earlier experiments and how to reproduce the page.
 
-## Checks
-
-```bash
-python3 scripts/build_indexes.py --check
-python3 scripts/plan_preflight.py plans/completion --notes
-python3 scripts/check_context.py
-```
-
-These checks validate the repository and the plan. They do not run any steps.
-See [Ralph Looper](docs/ralph-looper.md) for the execution process.
-
-## License
-
-The [MIT license](LICENSE) covers the project. Third-party data remains
-subject to each provider's terms.
-
-## Acknowledgement
-
-The repository uses [repo-template](https://github.com/dullroar/repo-template),
-which credits [Ponytail](https://github.com/DietrichGebert/ponytail).
+[MIT license](LICENSE) for the code. Each data source retains its own terms.

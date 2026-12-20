@@ -1,0 +1,53 @@
+{
+  "areas": {
+    "FIN": [
+      "Finance",
+      "FSI points",
+      "Office of Financial Research",
+      "Mean global Financial Stress Index across expected trading sessions. A negative value is below the index baseline.",
+      "https://www.financialresearch.gov/financial-stress-index/",
+      155
+    ],
+    "CYB": [
+      "Cyber",
+      "KEV additions",
+      "CISA · CC0 1.0",
+      "Distinct vulnerabilities added to the Known Exploited Vulnerabilities catalog. This count does not measure attacks on your organization.",
+      "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+      156
+    ],
+    "LOG": [
+      "Logistics",
+      "hours",
+      "Surface Transportation Board · EP 724 · Carrier submissions",
+      "Mean system dwell across BNSF, CSXT, NS and UP, Saturday through Friday. This measures US rail terminal time.",
+      "https://www.stb.gov/reports-data/rail-service-data/",
+      156
+    ],
+    "HAZ": [
+      "Hazards",
+      "declarations",
+      "OpenFEMA v2",
+      "Unique US disaster numbers by declaration date. A declaration can follow the incident by weeks or months.",
+      "https://www.fema.gov/api/open/v2/DisasterDeclarationsSummaries",
+      154
+    ],
+    "GEO": [
+      "Geopolitics",
+      "GPR points",
+      "Dario Caldara and Matteo Iacoviello (2022), Measuring Geopolitical Risk · CC BY 4.0",
+      "The seven-day mean of the daily Geopolitical Risk Index measures press attention. It cannot establish physical losses.",
+      "https://www.matteoiacoviello.com/gpr.htm",
+      156
+    ],
+    "ENE": [
+      "Energy",
+      "% over 4 weeks",
+      "U.S. Energy Information Administration · December 15, 2026 release",
+      "Percent change in the US on-highway diesel price from four Mondays earlier. A zero rank can accompany a substantial price decline.",
+      "https://www.eia.gov/dnav/pet/hist_xls/EMD_EPD2D_PTE_NUS_DPGw.xls",
+      156
+    ]
+  },
+  "notice": "This product uses the Federal Emergency Management Agency’s OpenFEMA API, but is not endorsed by FEMA. The Federal Government or FEMA cannot vouch for the data or analyses derived from these data after the data have been retrieved from the Agency's website(s)."
+}
