@@ -34,18 +34,32 @@ def _number(value, *, text=False):
 
 
 def parse_weekly(data):
+    return parse_period(data, date(2023, 1, 2), date(2025, 12, 29), label_prefix="reference")
+
+
+def parse_period(data, start: date, end: date, *, label_prefix: str):
+    """Parse a bounded Monday-to-Monday period from complete original pages."""
+    if (type(start) is not date or type(end) is not date or start.weekday() != 0 or end.weekday() != 0
+            or start >= end or (end - start).days > 156 * 7 or not isinstance(label_prefix, str) or not label_prefix):
+        raise ValueError("invalid period")
+    weeks = (end - start).days // 7
+    first = start + timedelta(days=4)
+    limit_end = end - timedelta(days=2)
+    fixed = WHERE.split(" AND report_period_end_date_analytics>=date'")[0]
+    where = fixed + f" AND report_period_end_date_analytics>=date'{first.isoformat()}' AND report_period_end_date_analytics<date'{limit_end.isoformat()}'"
+    offsets = range(0, ((weeks * 4 + 99) // 100) * 100, 100)
     pages = read_pages(data, "stb_rail", byte_cap=5_000_000, page_cap=7)
-    if set(pages) != {f"reference-{n}" for n in range(0, 700, 100)}:
-        raise ValueError("seven reference pages required")
+    if set(pages) != {f"{label_prefix}-{n}" for n in offsets}:
+        raise ValueError("incomplete reference pages")
     rows = []
     total = None
-    for offset in range(0, 700, 100):
-        page = pages[f"reference-{offset}"]
-        expected = {"select": FIELDS, "where": WHERE, "order_by": "report_period_end_date_analytics ASC,railroad_mark ASC", "limit": 100, "offset": offset}
+    for offset in offsets:
+        page = pages[f"{label_prefix}-{offset}"]
+        expected = {"select": FIELDS, "where": where, "order_by": "report_period_end_date_analytics ASC,railroad_mark ASC", "limit": 100, "offset": offset}
         if page.endpoint != ENDPOINT or page.params != expected or any(type(page.params[k]) is not int for k in ("limit", "offset")):
             raise ValueError("invalid query")
         response = page.data
-        if set(response) != {"total_count", "results"} or type(response["total_count"]) is not int or not 0 <= response["total_count"] <= 624 or not isinstance(response["results"], list):
+        if set(response) != {"total_count", "results"} or type(response["total_count"]) is not int or not 0 <= response["total_count"] <= weeks * 4 or not isinstance(response["results"], list):
             raise ValueError("invalid response")
         if total is None:
             total = response["total_count"]
@@ -54,13 +68,12 @@ def parse_weekly(data):
         rows.extend(response["results"])
     by_week = {}
     previous = None
-    first = date(2023, 1, 6)
     for row in rows:
         if not isinstance(row, dict) or set(row) != FIELDS_SET:
             raise ValueError("invalid row")
         carrier = row["railroad_mark"]
-        start, end = _day(row["report_period_start_date_analytics"]), _day(row["report_period_end_date_analytics"])
-        if (carrier not in CARRIERS or end < first or end >= date(2025, 12, 27) or end.weekday() != 4 or end - start != timedelta(days=6)
+        row_start, row_end = _day(row["report_period_start_date_analytics"]), _day(row["report_period_end_date_analytics"])
+        if (carrier not in CARRIERS or row_end < first or row_end >= limit_end or row_end.weekday() != 4 or row_end - row_start != timedelta(days=6)
                 or row["measure_name_analytics"] != "average_terminal_dwell_time" or row["sub_measure_analytics"] != "System"
                 or row["sub_measure"] != "System"
                 or type(row["data_element_num"]) is not int or row["data_element_num"] != 2
@@ -71,18 +84,18 @@ def parse_weekly(data):
         value = _number(row["fact_value"], text=True)
         if value != _number(row["fact_value_analytics"]):
             raise ValueError("dwell text differs from numeric value")
-        key = (end, carrier)
+        key = (row_end, carrier)
         if previous is not None and key <= previous:
             raise ValueError("duplicate or unordered row")
         previous = key
-        by_week.setdefault(end, {})[carrier] = value
+        by_week.setdefault(row_end, {})[carrier] = value
     result = []
-    for index in range(156):
-        end = first + timedelta(weeks=index)
-        values = by_week.get(end, {})
+    for index in range(weeks):
+        friday = first + timedelta(weeks=index)
+        values = by_week.get(friday, {})
         complete = len(values) == 4
         mean = sum((Fraction(v) for v in values.values()), Fraction()) / 4 if complete else None
-        result.append(WeeklyMeasurement(end - timedelta(days=4), mean, 4, len(values), None if complete else "missing_carriers", end - timedelta(days=6), end + timedelta(days=1), tuple((c, int(c in values)) for c in CARRIERS)))
+        result.append(WeeklyMeasurement(friday - timedelta(days=4), mean, 4, len(values), None if complete else "missing_carriers", friday - timedelta(days=6), friday + timedelta(days=1), tuple((c, int(c in values)) for c in CARRIERS)))
     return tuple(result), max(p.receipt_utc for p in pages.values())
 
 
