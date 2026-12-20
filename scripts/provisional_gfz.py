@@ -53,13 +53,13 @@ def parse_wdc(data: bytes, year: int, *, mode="archive", start=None, end=None, a
             current = date(year, month, day)
             if mode == "live" and not start <= current < end:
                 raise ValueError("live date outside period")
-            if len(line) < 62:
-                if mode != "live" or current != as_of or previous is not None and current <= previous:
-                    raise ValueError("invalid partial day")
+            if mode == "live" and current == as_of:
+                if previous is not None and current <= previous:
+                    raise ValueError("duplicate or unordered receipt day")
                 previous = current
                 continue
-            if mode == "live" and current >= as_of:
-                raise ValueError("live current or future day is not complete")
+            if len(line) < 62 or mode == "live" and current > as_of:
+                raise ValueError("invalid incomplete or future day")
             values = []
             for i in range(12, 28, 2):
                 field = line[i:i+2]
@@ -75,7 +75,7 @@ def parse_wdc(data: bytes, year: int, *, mode="archive", start=None, end=None, a
             raise ValueError("duplicate or unordered WDC date")
         days[current] = tuple(values)
         previous = current
-    if not days:
+    if not days and not (mode == "live" and previous == as_of):
         raise ValueError("empty WDC file")
     return days
 

@@ -95,19 +95,6 @@ def _previous_month(day):
     return (_month_start(day) - timedelta(days=1)).replace(day=1)
 
 
-def _live_current(raw, month, today):
-    """Accept a single partial receipt-day row as zero complete days."""
-    try:
-        return gfz.parse_wdc(raw, month.year, mode="live", start=month,
-                             end=today + timedelta(days=1), as_of=today)
-    except ValueError:
-        lines = raw.decode("ascii").splitlines()
-        if (len(lines) != 1 or not 28 <= len(lines[0]) < 62 or today != month
-                or lines[0][:6] != f"{today.year % 100:2d}{today.month:2d}{today.day:2d}"):
-            raise
-        return {}
-
-
 def capture(root, cutoff, identity_path, identity_sha256, *, clock=now_utc, reader=fetch):
     if cutoff not in SLOTS:
         raise ValueError("unknown slot")
@@ -176,7 +163,8 @@ def capture(root, cutoff, identity_path, identity_sha256, *, clock=now_utc, read
                 raw, received = captured[INPUTS[1][0]]
                 if received.date() != today:
                     raise ValueError("wrong live receipt date")
-                right = _live_current(raw, month, today)
+                right = gfz.parse_wdc(raw, month.year, mode="live", start=month,
+                                      end=today + timedelta(days=1), as_of=today)
             if set(left) & set(right):
                 raise ValueError("overlapping live month records")
             days = {**left, **right}

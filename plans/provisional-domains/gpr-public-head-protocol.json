@@ -1,0 +1,7 @@
+{
+  "study": "Compare immutable November 30 archive bytes from a GitHub public master push head with the dated November 30 archive.",
+  "inputs": [
+    {"name":"gpr-20261130-public-head.xls","url":"https://raw.githubusercontent.com/iacoviel/iacoviel.github.io/4138d1b7aecd203667795989cccb4c2d704a50d4/gpr_archive_files/data_gpr_daily_recent_20261130.xls","limit":4000000}
+  ],
+  "acquisition":{"requests":1,"per_request_seconds":30,"total_seconds":45,"total_bytes":4000000,"cost_usd":0,"redirects":0}
+}

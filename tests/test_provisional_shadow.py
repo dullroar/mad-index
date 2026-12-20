@@ -88,9 +88,10 @@ class ShadowTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             shadow.capture(self.slots, self.cutoff + timedelta(days=1), self.identity, self.sha, clock=lambda: self.now, reader=self.reader)
         day = date(2027, 1, 1)
-        self.assertEqual(shadow._live_current(record(day, [0] * 8)[:55] + b"\n", day, day), {})
+        for width in (55, 62):
+            self.assertEqual(shadow.gfz.parse_wdc(record(day, [0] * 8)[:width] + b"\n", 2027, mode="live", start=day, end=day+timedelta(days=1), as_of=day), {})
         with self.assertRaises(ValueError):
-            shadow._live_current(record(day, [0] * 8)[:55] + b"\n", day, day + timedelta(days=1))
+            shadow.gfz.parse_wdc(record(day, [0] * 8)[:55] + b"\n", 2027, mode="live", start=day, end=day+timedelta(days=2), as_of=day+timedelta(days=1))
 
     def test_oversized_response_is_not_eligible(self):
         result = shadow.capture(self.slots, self.cutoff, self.identity, self.sha, clock=lambda: self.now,

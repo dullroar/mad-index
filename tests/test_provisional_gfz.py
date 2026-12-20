@@ -56,10 +56,12 @@ class ProvisionalTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             gfz.parse_wdc(raw, 2026, mode="live", start=day + timedelta(days=1), end=day + timedelta(days=2), as_of=day + timedelta(days=2))
 
-    def test_partial_receipt_day_is_excluded(self):
+    def test_receipt_day_is_excluded_at_either_record_width(self):
         day = date(2026, 12, 19)
+        for width in (55, 62):
+            raw = (record(day, [0] * 8) + "\n" + record(day + timedelta(days=1), [0] * 8)[:width] + "\n").encode("ascii")
+            result = gfz.parse_wdc(raw, 2026, mode="live", start=day, end=day + timedelta(days=2), as_of=day + timedelta(days=1))
+            self.assertEqual(set(result), {day})
         raw = (record(day, [0] * 8) + "\n" + record(day + timedelta(days=1), [0] * 8)[:55] + "\n").encode("ascii")
-        result = gfz.parse_wdc(raw, 2026, mode="live", start=day, end=day + timedelta(days=2), as_of=day + timedelta(days=1))
-        self.assertEqual(set(result), {day})
         with self.assertRaises(ValueError):
             gfz.parse_wdc(raw, 2026, mode="live", start=day, end=day + timedelta(days=2), as_of=day + timedelta(days=2))

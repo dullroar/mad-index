@@ -1,0 +1,16 @@
+{
+  "study": "eight dated GPR archive vintage comparison; public cutoff requires independent timestamp evidence",
+  "inputs": [
+    {"name":"gpr-20261026.xls","url":"https://raw.githubusercontent.com/iacoviel/iacoviel.github.io/8cfb3111ba6aeec5c2024b964caadccb3f613e9c/gpr_archive_files/data_gpr_daily_recent_20261026.xls","limit":4000000},
+    {"name":"gpr-20261102.xls","url":"https://raw.githubusercontent.com/iacoviel/iacoviel.github.io/a46b2f56fe2a675206129a545e27688be8c4d831/gpr_archive_files/data_gpr_daily_recent_20261102.xls","limit":4000000},
+    {"name":"gpr-20261109.xls","url":"https://raw.githubusercontent.com/iacoviel/iacoviel.github.io/45d68f1623942ac75e6c8e801c724ccfeb426737/gpr_archive_files/data_gpr_daily_recent_20261109.xls","limit":4000000},
+    {"name":"gpr-20261116.xls","url":"https://raw.githubusercontent.com/iacoviel/iacoviel.github.io/16b753cfb35a42d48f317b3b4ad8bad13d3d6e03/gpr_archive_files/data_gpr_daily_recent_20261116.xls","limit":4000000},
+    {"name":"gpr-20261123.xls","url":"https://raw.githubusercontent.com/iacoviel/iacoviel.github.io/7b625cb23768f76d25fa55d3470b2be7948b8bd0/gpr_archive_files/data_gpr_daily_recent_20261123.xls","limit":4000000},
+    {"name":"gpr-20261130.xls","url":"https://raw.githubusercontent.com/iacoviel/iacoviel.github.io/88b0fc8306f9129a641d5917eecdb95a4d2561ba/gpr_archive_files/data_gpr_daily_recent_20261130.xls","limit":4000000},
+    {"name":"gpr-20261207.xls","url":"https://raw.githubusercontent.com/iacoviel/iacoviel.github.io/3970c953a137c848359169c821c077cff4a62592/gpr_archive_files/data_gpr_daily_recent_20261207.xls","limit":4000000},
+    {"name":"gpr-20261214.xls","url":"https://raw.githubusercontent.com/iacoviel/iacoviel.github.io/eff1665bc8654c2b840507f8fd74b4a613b4fac4/gpr_archive_files/data_gpr_daily_recent_20261214.xls","limit":4000000},
+    {"name":"events.json","url":"https://api.github.com/repos/iacoviel/iacoviel.github.io/events?per_page=100","limit":1000000}
+  ],
+  "acquisition": {"requests":9,"per_request_seconds":30,"total_seconds":300,"total_bytes":33000000,"cost_usd":0,"redirects":0},
+  "rule": "Each dated workbook is evaluated for the preceding complete Monday-Sunday week against the frozen GPR reference. Preserve exact mean and comparison revision. Match direct, public master push events to immutable commit hashes and cutoff times only when verifiable; dates or author timestamps alone are insufficient. No new claim of historical reference-vintage qualification."
+}

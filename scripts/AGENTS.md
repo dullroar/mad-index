@@ -55,6 +55,8 @@ Read the list. Run only the scripts whose "Run me when" line matches your task.
   Run me when: I compare the new fast provisional domains with the retained study.
 * [provisional_ucdp.py](./provisional_ucdp.py)
   Run me when: I compare provisional UCDP Candidate weekly event counts.
+* [provisional_vintages.py](./provisional_vintages.py)
+  Run me when: I compare the eight dated GPR archive vintages with current values.
 * [secret_guard.py](./secret_guard.py)
   Run me when: before a commit or a push (the hooks do it), in CI, before a merge, or to audit a repository for secrets.
 * [shadow_capture.py](./shadow_capture.py)
