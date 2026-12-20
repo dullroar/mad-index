@@ -43,6 +43,18 @@ Read the list. Run only the scripts whose "Run me when" line matches your task.
   Run me when: I want /prit in every repository on this machine, and after I change the skill.
 * [prit-lib.sh](./prit-lib.sh)
   Run me when: never directly. The prit-*.sh scripts source it.
+* [provisional_capture.py](./provisional_capture.py)
+  Run me when: I acquire the approved provisional-domain source batch.
+* [provisional_gfz.py](./provisional_gfz.py)
+  Run me when: I qualify archived GFZ nowcast Kp from local WDC files.
+* [provisional_gpr.py](./provisional_gpr.py)
+  Run me when: I compare local provisional daily GPR weekly means.
+* [provisional_shadow.py](./provisional_shadow.py)
+  Run me when: I capture one approved private provisional shadow slot.
+* [provisional_study.py](./provisional_study.py)
+  Run me when: I compare the new fast provisional domains with the retained study.
+* [provisional_ucdp.py](./provisional_ucdp.py)
+  Run me when: I compare provisional UCDP Candidate weekly event counts.
 * [secret_guard.py](./secret_guard.py)
   Run me when: before a commit or a push (the hooks do it), in CI, before a merge, or to audit a repository for secrets.
 * [shadow_capture.py](./shadow_capture.py)
