@@ -21,6 +21,12 @@ Read the list. Run only the scripts whose "Run me when" line matches your task.
   Run me when: I change the pinned version of the controls library.
 * [ctx_common.py](./ctx_common.py)
   Run me when: never directly. Other scripts in this folder import it.
+* [dashboard.py](./dashboard.py)
+  Run me when: gatherers, public inputs, or the weekly dashboard change.
+* [dashboard_publish.py](./dashboard_publish.py)
+  Run me when: the signed-in publisher checks for reviewed dashboard changes.
+* [dashboard_trial.py](./dashboard_trial.py)
+  Run me when: I project elapsed T6 trial weeks for the weekly dashboard.
 * [install_hooks.sh](./install_hooks.sh)
   Run me when: I cloned a repository, or the hooks are missing (check with --check).
 * [list_shortcuts.py](./list_shortcuts.py)
