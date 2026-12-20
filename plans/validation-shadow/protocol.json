@@ -15,7 +15,7 @@
     {
       "controls": [
         "2026-10-26",
-        "2026-11-02"
+        "2026-10-05"
       ],
       "description": "United Fidelity Bank closure November 27; largest reported deposits among seven FDIC-listed 2026 closures.",
       "expectation": "higher_than_both_controls",
@@ -39,7 +39,7 @@
     {
       "controls": [
         "2026-02-16",
-        "2026-01-26"
+        "2026-01-05"
       ],
       "description": "NOAA reported G4 conditions January 20; overlapping geomagnetic phenomenon rather than independently measured service loss.",
       "expectation": "face_validity",
@@ -51,7 +51,7 @@
     {
       "controls": [
         "2026-04-13",
-        "2026-01-05"
+        "2026-01-12"
       ],
       "description": "Union Pacific derailment March 18; no established system-wide terminal-dwell outcome.",
       "expectation": "context",
@@ -87,7 +87,7 @@
     {
       "controls": [
         "2026-06-29",
-        "2026-08-17"
+        "2026-08-31"
       ],
       "description": "August 2 theft and northern British Columbia connectivity interruption; local incident need not affect country BGP signal.",
       "expectation": "context",
