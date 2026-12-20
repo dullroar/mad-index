@@ -57,6 +57,8 @@ Read the list. Run only the scripts whose "Run me when" line matches your task.
   Run me when: I compare provisional UCDP Candidate weekly event counts.
 * [provisional_vintages.py](./provisional_vintages.py)
   Run me when: I compare the eight dated GPR archive vintages with current values.
+* [resilience_dashboard.py](./resilience_dashboard.py)
+  Run me when: I rebuild the public HTML sample from the cleared weekly series.
 * [resilience_study.py](./resilience_study.py)
   Run me when: I replay the private 2026 resilience experiment from local evidence.
 * [secret_guard.py](./secret_guard.py)

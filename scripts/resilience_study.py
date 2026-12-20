@@ -9,10 +9,12 @@ import json
 from pathlib import Path
 
 from provisional_study import REPO, exact, number, encode, build_reference, midrank
-from mad_index.collect import air, critical
+import resilience_dashboard
+from mad_index.collect import air, critical, kev
 from mad_index.resilience import DOMAINS, audit_network, google_events, ranked_events, select, summarize
 
 VERSION = "MAD-resilience-1"
+KEV_HASH = "995789d1d2691cf7b98643f2a1bf927ad3aeb4bc507d8ffbdd6b7907c1268bd1"
 START = date(2026, 1, 5)
 END = date(2026, 12, 14)
 PINS = {
@@ -249,6 +251,11 @@ if __name__ == "__main__":
     if any(path.resolve().is_relative_to(REPO) for path in (args.root, args.out)):
         parser.error("keep private results outside the repository")
     result = evaluate(args.root)
+    catalog = (args.root / "six-domain-expansion/development-replay/blobs/cisa_kev" / KEV_HASH).read_bytes()
+    if sha(catalog) != KEV_HASH:
+        raise ValueError("wrong KEV snapshot")
+    entries = kev.parse_catalog(catalog).entries
     args.out.mkdir(parents=True, exist_ok=False)
     (args.out / "resilience.json").write_bytes(encode(result))
     (args.out / "resilience.md").write_bytes(report(result).encode())
+    resilience_dashboard.build(result, entries, args.out)

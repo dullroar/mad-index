@@ -4,7 +4,52 @@ Study version **MAD-resilience-1**, reviewed December 19, 2026.
 This is a private retrospective companion to the [provisional study](../../plans/provisional-domains/records/p02.md).
 All 49 weekly scores or bounds agree with the frozen results. The two
 scheduled studies, their identities and their collection rules stay unchanged.
-The new evidence does not authorize routine collection or public release.
+The public sample below has a separate scope. Routine collection and
+release of a production index remain open.
+
+## Sample dashboard and weekly notes
+
+The [public sample](../../sample-dashboard.html) uses the 49 study weeks.
+The December 20 sample release covers derived Cyber, Hazard and GEO
+observations, their ranks, and the linked notes. Finance, Internet and
+Logistics remain private. The sample computes the bounds, peak and breadth
+again from the three visible ranks. It never uses the private score or
+missingness flags. Withheld values can each range from 0 to 100.
+The original six-domain results remain in the private output directory.
+
+The study command below builds the private HTML and refreshes the public
+[series](sample-series.json) and root HTML on each successful run.
+It needs the original verified CISA catalog in the retained six-domain
+replay. To rebuild only the public page, use the commands below.
+They need no private files, credentials, network access or external packages.
+
+```sh
+python scripts/resilience_dashboard.py
+python scripts/resilience_dashboard.py --check
+```
+
+The test suite checks that the tracked page matches the cleared series,
+[event notes](geo-context.json), [style sheet](dashboard.css) and renderer.
+Review both generated diffs before a commit. Keep raw inputs, diagnostic
+files and private HTML outside Git.
+
+Each exact rank at or above 90 links to its own week and domain. A return
+link goes back to that cell. Separate the measurement from its context.
+
+- Cyber counts CISA KEV additions and shows up to two vendors by count.
+  A tie uses alphabetical order. The [CISA database](https://github.com/cisagov/kev-data)
+  is CC0. An addition date need not be the first date of exploitation.
+- Hazard reports hours at Kp 7 or higher. The January storm also has
+  [ESA context](https://www.esa.int/nl/articles/esa-monitoring-january-2026-space-weather-event).
+- The [GPR workbook](https://www.matteoiacoviello.com/gpr.htm) has an
+  event column, but the retained file has no event labels for 2026.
+  The notes use short editorial summaries with dated sources. The event
+  or announcement date selects its Monday week. The seven-day mean is the
+  measured quantity. The news item provides context only. If a future high
+  lacks a reviewed note, show the mean and the index source.
+- Credit GFZ and Caldara and Iacoviello for their CC BY 4.0 data.
+  The dashboard identifies the transformations, source links and license.
+  Private cross-checks include separate notes for high CVSS count ranks.
 
 ## Reading the results
 
