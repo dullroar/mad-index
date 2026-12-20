@@ -78,6 +78,12 @@ nor retrospective coverage establish permission or availability for a new run.
 
 ### M3 — Challenge the method
 
+Include the [resilience review](../../docs/validation/resilience.md) in
+m3-04 and m3-05. Before m3-10, record the approved primary, recovery path,
+independent evidence and remaining gaps for each domain. Test common failures
+and delayed reporting in m4-04. Keep the frozen provisional experiment and
+its scheduled captures separate from this research.
+
 | Step | Result | Depends on | Executor |
 | --- | --- | --- | --- |
 | [m3-01](steps/m3-01.md) | Audit vintage overlap and freeze development references | m2-23 | Worker |
