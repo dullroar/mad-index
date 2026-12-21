@@ -301,3 +301,7 @@ review, eligible T7/1 reference, snapshot digest and receipt timing.
 Label receipts after cutoff as reconstructed. Keep prior releases,
 show the current Health snapshot separately and leave trial.json intact.
 No Interim input is approved yet.
+
+The [Phase 1 review](docs/validation/erm-results.md) records actual
+coverage and withheld results. The first Interim cutoff is December 25,
+2026. Only the eight historical editions are available at this review.

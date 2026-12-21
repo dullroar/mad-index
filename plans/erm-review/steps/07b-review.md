@@ -1,6 +1,6 @@
 ---
 id: 07b-review
-status: pending
+status: done
 depends_on: [07-interim]
 touches:
   - dashboard-src/slices.json
@@ -19,7 +19,7 @@ agent: operator
 gate: "grep -Fxq 'weekly-review: complete' plans/erm-review/records/weekly.md && python3 scripts/dashboard.py --check && python3 -m unittest discover -s tests -p 'test_dashboard*.py' && python3 scripts/check_context.py"
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "2026-12-21 · Ran the exact command in gate above. Exit 0. Offline review at 9961f68. See records/weekly.md for coverage and limits."
 ---
 
 # Verify reviewed weekly data and report the limitations
@@ -47,4 +47,4 @@ Record the gate, date and result before marking done.
 
 ## Resume notes
 
-No work has started.
+See the committed changes and gate evidence above.
