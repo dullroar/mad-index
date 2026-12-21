@@ -149,13 +149,17 @@ def key(row):
     return row['series'], row['through']
 
 
+def retention_start(rows, today):
+    # Keep 30 complete UTC days until a partial observation opens today's slot.
+    return today - (29 if any(r['through'] == str(today) for r in rows) else 30) * DAY
+
+
 def roll(history, additions, now):
     today = instant(now).date()
-    result = [row for row in history if today - timedelta(days=29) <= date.fromisoformat(row['through'])]
+    first = retention_start([*history, *additions], today)
+    result = [row for row in history if first <= date.fromisoformat(row['through'])]
     for row in additions:
-        if not today - timedelta(days=29) <= validate(row) <= today or instant(row['reviewed']) > instant(
-            now
-        ):
+        if not first <= validate(row) <= today or instant(row['reviewed']) > instant(now):
             raise ValueError('outside retention')
         previous = next((r for r in reversed(result) if key(row) == key(r)), None)
         if previous and all(previous[k] == row[k] for k in FIELDS - {'checked', 'seen', 'reviewed'}):
@@ -172,7 +176,7 @@ def project(rows):
     newest = None
     for row in rows:
         day = validate(row)
-        newest = max(newest or day, day, instant(row['checked']).date())
+        newest = max(newest or day, day, instant(row['checked']).date() - DAY)
         old = latest.get(key(row))
         if old:
             if (

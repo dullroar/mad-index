@@ -178,7 +178,8 @@ def promote(api, main, base, rows, now):
     d.daily.project(rows)
     if old == rows:
         return base
-    retained = [r for r in old if r['through'] >= str(now.date() - 29 * d.daily.DAY)]
+    first = d.daily.retention_start(rows, now.date())
+    retained = [r for r in old if r['through'] >= str(first)]
     added = rows[len(retained) :]
     if (
         not COLLECTORS

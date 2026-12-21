@@ -142,3 +142,12 @@ class Daily(unittest.TestCase):
         rows = [sample(17), sample(20), sample(24, None, state='late', value=None, ties=None)]
         self.assertEqual(daily.project(rows)[1]['changes'], [None, None])
         self.assertIsNone(daily.project(rows)[2]['value'])
+
+    def test_thirty_completed_days_and_open_slot(self):
+        history = [sample(i) for i in range(30)]
+        check = '2026-12-31T13:30:00Z'
+        self.assertEqual(daily.roll(history, [], check), history)
+        partial = sample(30, None, state='partial', ties=None, initial=check, seen=check,
+                         checked=check, reviewed=check)
+        self.assertEqual(daily.roll(history, [partial], check), [*history[1:], partial])
+        self.assertEqual(daily.roll(history, [], '2027-01-01T13:30:00Z'), history[1:])
