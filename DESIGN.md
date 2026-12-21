@@ -253,3 +253,15 @@ the owner role, decision time and leadership message privately.
 Subscribe to [Atom](https://dullroar.github.io/mad-index/feed.xml)
 or read the [latest brief](https://dullroar.github.io/mad-index/latest.json).
 A changed revision under an existing week ID updates that week.
+
+## Optional Interim editions
+
+Use interim.json for ten Monday slots from 2026-12-14 through 2027-02-15.
+Keep missing slots visible on the schedule. Import reviewed aggregates
+only by PR. Match the existing six trial cell fields and append releases
+with increasing UTC review times after Friday 18:00 (Monday plus 11 days).
+Each nonempty projection needs an explicit area grant for its date,
+review, eligible T7/1 reference, snapshot digest and receipt timing.
+Label receipts after cutoff as reconstructed. Keep prior releases,
+show the current Health snapshot separately and leave trial.json intact.
+No Interim input is approved yet.

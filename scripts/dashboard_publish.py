@@ -24,6 +24,7 @@ PAGE = 'dashboards/index.html'
 MIRROR = 'site/' + PAGE
 ROWS = 'dashboard-src/trial.json'
 MONITOR = 'dashboard-src/monitor.json'
+INTERIM = 'dashboard-src/interim.json'
 PUBLIC = {'dashboards/' + name for name in dashboard.OUTPUTS}
 ALLOWED = {MAD: PUBLIC | {ROWS, MONITOR}, SITE: {MIRROR}}
 
@@ -53,7 +54,7 @@ class GitHub:
         return self.api(repo, 'commits/' + base)['sha']
 
     def read(self, repo, commit, name):
-        if name not in ALLOWED[repo]:
+        if name not in ALLOWED[repo] and (repo != MAD or name != INTERIM):
             raise ValueError('unexpected file')
         item = self.api(repo, 'contents/' + name + '?ref=' + commit)
         if item['type'] != 'file' or item['encoding'] != 'base64' or not 0 < item['size'] < 500000:
@@ -91,7 +92,8 @@ class GitHub:
             # Resume an interrupted branch creation only for the intended exact change.
             candidate = self.head(repo, branch)
             diff = self.api(repo, 'compare/' + commit + '...' + candidate)
-            if (diff['status'] != 'ahead' or {f['filename'] for f in diff['files']} != set(files)
+            changed = {k for k,v in files.items() if self.read(repo, commit, k) != v}
+            if (not changed or diff['status'] != 'ahead' or {f['filename'] for f in diff['files']} != changed
                     or any(self.read(repo, candidate, k) != v for k, v in files.items())):
                 raise ValueError('review existing refresh branch')
         if self.head(repo, base) != commit:
@@ -114,7 +116,8 @@ def refresh(api, pilot, now, archive=None):
     if not version:
         raise ValueError('unknown public page version')
     build = version[1].decode('ascii')
-    reviewed = outputs(version=build, trial=old, feeds=feeds)
+    interim = json.loads(api.read(MAD, main, INTERIM))
+    reviewed = outputs(version=build, trial=old, feeds=feeds, interim=interim)
     if any(api.read(MAD, main, path) != content for path, content in reviewed.items()):
         raise ValueError('page changed, update the local publisher')
     if (pilot / 'STOP').exists():
@@ -137,7 +140,7 @@ def refresh(api, pilot, now, archive=None):
     if updated != feeds:
         files[MONITOR] = (json.dumps(updated, indent=2) + '\n').encode()
     if files:
-        files.update(outputs(version=build, trial=rows, feeds=updated))
+        files.update(outputs(version=build, trial=rows, feeds=updated, interim=interim))
         if (pilot / 'STOP').exists():
             raise PermissionError('operator stop')
         api.propose(MAD, 'main', main, files, 'Refresh MAD dashboard readings for ' + str(now.date()))

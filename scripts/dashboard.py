@@ -39,7 +39,53 @@ def collector_id(root=ROOT):
     return h.hexdigest()[:16]
 
 
-def validate(rows, trial=False):
+INTERIM = tuple(date(2026,12,14) + timedelta(weeks=i) for i in range(10))
+# Each grant pins a reviewed public projection. No route is currently authorized.
+INTERIM_GRANTS = {}
+
+
+def interim_editions(entries):
+    if not isinstance(entries, list):
+        raise ValueError('expected Interim list')
+    last = date.min
+    selected = {}
+    for item in entries:
+        week = date.fromisoformat(item['week'])
+        if (set(item) != {'week', 'releases'} or week not in INTERIM or week <= last
+                or str(week) != item['week'] or not isinstance(item['releases'], list) or not item['releases']):
+            raise ValueError('invalid Interim week')
+        last = week
+        cutoff = str(week+timedelta(days=11)) + 'T18:00:00Z'
+        prior = cutoff
+        for release in item['releases']:
+            review = release['reviewed']
+            if (set(release) != {'areas','reviewed','provenance'} or review <= prior
+                    or datetime.strptime(review,'%Y-%m-%dT%H:%M:%SZ').strftime('%Y-%m-%dT%H:%M:%SZ') != review):
+                raise ValueError('invalid Interim review')
+            prior = review
+            row = dict(week=item['week'], areas=release['areas'])
+            validate([row], interim=True)
+            keys = {k for k,x in row['areas'].items() if x}
+            if not keys or set(release['provenance']) != keys:
+                raise ValueError('missing projection')
+            for k in keys:
+                obs = row['areas'][k]
+                evidence = release['provenance'][k]
+                if (not str(week+timedelta(days=7)) <= obs['at'] <= review
+                        or set(evidence) != {'snapshot','reference','timing','eligible'}
+                        or evidence['eligible'] is not True or evidence['reference'] != 'T7/1:2023-25'
+                        or evidence['timing'] != ('By cutoff' if obs['at'] <= cutoff else 'Reconstructed')
+                        or not isinstance(evidence['snapshot'],str)
+                        or len(evidence['snapshot']) != 64
+                        or any(c not in '0123456789abcdef' for c in evidence['snapshot'])
+                        or INTERIM_GRANTS.get((item['week'], k, review)) != slices.digest([obs,evidence])):
+                    raise ValueError('unapproved Interim projection')
+        selected[item['week']] = dict(row, cutoff=cutoff, reviewed=review,
+            releases=item['releases'], correction=len(item['releases'])>1)
+    return selected
+
+
+def validate(rows, trial=False, interim=False):
     if not isinstance(rows, list) or (trial and len(rows) > 8):
         raise ValueError('unexpected window length')
     released = {date(2026, 10, 19) + timedelta(weeks=i) for i in range(8)}
@@ -49,7 +95,7 @@ def validate(rows, trial=False):
         if trial:
             if week != date(2027, 2, 22) + timedelta(weeks=i):
                 raise ValueError('unexpected trial date')
-        elif week.weekday() or not previous < week < date(2027, 2, 22):
+        elif week.weekday() or not previous < week < date(2027, 2, 22) or (week in INTERIM) != interim:
             raise ValueError('unexpected historical date')
         previous = week
         if set(row) != {'week', 'areas'} or row['week'] != str(week) or set(row['areas']) != set(AREAS):
@@ -60,7 +106,7 @@ def validate(rows, trial=False):
                 raise ValueError('historical gap changed')
             if cell is None:
                 continue
-            fields = {'value', 'rank', 'band', 'at'} | (set() if trial else {'rolling'})
+            fields = {'value', 'rank', 'band', 'at'} | (set() if trial or interim else {'rolling'})
             if set(cell) != fields:
                 raise ValueError('unexpected publication field')
             for name in fields - {'at', 'band'}:
@@ -83,7 +129,7 @@ def validate(rows, trial=False):
                     week + timedelta(days=11), datetime.min.time()).replace(hour=18):
                 raise ValueError('out-of-window receipt')
         released.discard(week)
-    if not trial and released:
+    if not trial and not interim and released:
         raise ValueError('missing previously published week')
 
 
@@ -188,9 +234,11 @@ def weekly_summary(weeks, w, point, previous_point):
              reporting=coverage, notes=notes)
 
 
-def timeline(history, trial, comparison, through, inpatient=None):
+def timeline(history, trial, comparison, through, inpatient=None, interim=None):
     """One record per Monday. No edition differs from a reviewed gap."""
     by_date = {row['week']: row['areas'] for row in history + trial}
+    interim = interim or {}
+    by_date.update({k:v['areas'] for k,v in interim.items()})
     first = date(2025, 1, 6)
     if through.weekday() != 6 or through < date.fromisoformat(history[-1]['week']) + timedelta(days=6):
         raise ValueError('calendar must cover all historical weeks through Sunday')
@@ -233,6 +281,8 @@ def timeline(history, trial, comparison, through, inpatient=None):
         w = dict(d=key, end=str(d + timedelta(days=6)), cells=cells, high=high,
                           kind=kind, comparison=comparison.get(key), n=len(ranks),
                           peak=[k for k, p in ranks.items() if p == max(ranks.values())])
+        if key in interim:
+            w.update(kind='Interim', **{k:v for k,v in interim[key].items() if k not in ('week','areas')})
         if row is not None:
             weekly_summary(weeks, w, point, (inpatient or {}).get(str(d - timedelta(days=7))))
         weeks.append(w)
@@ -301,10 +351,15 @@ def brief(week, prior, meta, catalog, snapshot):
                limits='Experimental. Gaps widen bounds. Later snapshots can revise scores. No loss forecast.',
                checklist=CHECKLIST, notice=meta['notice'], hospital_snapshot=snapshot,
                cutoff=week.get('cutoff'), areas={})
+    if week['kind'] == 'Interim':
+        doc.update(reviewed=week['reviewed'], correction=week['correction'],
+                   releases=week['releases'])
     if week['kind'] == 'Friday edition':
         doc['cutoff'] = str(date.fromisoformat(week['d']) + timedelta(days=11)) + 'T18:00:00Z'
     # Snapshot dates have day precision. Midnight is a sort key, never a receipt.
     stamps = [snapshot + 'T00:00:00Z']
+    if 'reviewed' in doc:
+        stamps.append(doc['reviewed'])
     if doc['cutoff']:
         stamps.append(doc['cutoff'])
     for key in PUBLIC_AREAS:
@@ -312,6 +367,8 @@ def brief(week, prior, meta, catalog, snapshot):
         before = prior['cells'][key] if prior else None
         state = ('Missing' if not c else 'Prior unavailable' if not before else
                  'First crossing' if c['high'] and not before['high'] else 'Continuing' if c['high'] else 'Below High')
+        if doc.get('correction') and c:
+            state = 'Correction'
         if c and c['at']:
             stamps.append(c['at'])
         doc['areas'][key] = dict(reading=c, status=state, definition=meta['definitions'][key],
@@ -344,7 +401,7 @@ def render(*args, **kwargs):
     return build(*args, **kwargs)['index.html']
 
 
-def build(source=SOURCE, version=None, trial=None, feeds=None):
+def build(source=SOURCE, version=None, trial=None, feeds=None, interim=None):
     def load(name):
         return json.loads((source / (name + '.json')).read_text(encoding='utf-8'))
 
@@ -392,7 +449,8 @@ def build(source=SOURCE, version=None, trial=None, feeds=None):
     health = dict(hospital=feeds['hospital']['series'], tracker=feeds['tracker']['series'])
     inpatient = health['hospital']['inpatient']
     areas['HLT'][5] = inpatient['reference']
-    weeks = timeline(data, trial, comparison, through, inpatient['points'])
+    reviewed = interim_editions(load('interim') if interim is None else interim)
+    weeks = timeline(data, trial, comparison, through, inpatient['points'], reviewed)
     pair_windows(weeks)
     for w in weeks:
         for key in ('waiting', 'anchored'):
@@ -404,7 +462,9 @@ def build(source=SOURCE, version=None, trial=None, feeds=None):
         if w['kind'] != 'No edition':
             doc = brief(w, weeks[i-1] if i else None, meta, catalog, dates['hospital'])
             briefs.append(doc)
-            w['brief'] = doc
+            # Share definitions and cells in HTML. Keep each standalone feed item complete.
+            w['brief'] = {k:v for k,v in doc.items() if k not in ('areas', 'notice', 'releases')}
+            w['status'] = {k:a['status'] for k,a in doc['areas'].items()}
     payload = json.dumps([weeks, areas, meta['notice'], trial, catalog, shipping, health, dates, meta['definitions'], context, summaries], ensure_ascii=False,
                          separators=(',', ':')).replace('<', r'\u003c')
     page = (source / 'index.html.in').read_text(encoding='utf-8')

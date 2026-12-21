@@ -142,3 +142,15 @@ Only the approved operator can switch jobs. A stale file or an output
 of 500,000 bytes or more stops publication. Recheck size with all
 18 upcoming weeks and daily retention before activation. The site
 mirror still receives HTML alone. Subscription links go to Pages.
+
+## Optional Interim editions
+
+Use interim.json for ten Monday slots from 2026-12-14 through 2027-02-15.
+Keep missing slots visible on the schedule. Import reviewed aggregates
+only by PR. Match the existing six trial cell fields and append releases
+with increasing UTC review times after Friday 18:00 (Monday plus 11 days).
+Each nonempty projection needs an explicit area grant for its date,
+review, eligible T7/1 reference, snapshot digest and receipt timing.
+Label receipts after cutoff as reconstructed. Keep prior releases,
+show the current Health snapshot separately and leave trial.json intact.
+No Interim input is approved yet.

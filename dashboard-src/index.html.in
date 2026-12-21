@@ -55,6 +55,13 @@ details{margin-top:15px}summary{cursor:pointer;font-weight:600;color:#116860}cod
 const [W,A,notice,trial,catalog,BTS,HLT,snapshots,definitions,slices,summaries]=__DATA__, ids=Object.keys(A), $=q=>document.querySelector(q)
 const titles={brief:'Weekly brief',history:'History',area:'Area detail',shipping:'Shipping','public-health':'Health',health:'Data health',sources:'Sources',comparison:'Earlier study',trial:'Schedule'}
 const editions=W.filter(w=>w.kind!=='No edition')
+for(const w of editions){
+ const doc=w.brief
+ doc.notice=notice
+ if(w.releases)doc.releases=w.releases
+ doc.areas=Object.fromEntries(ids.map(k=>[k,{reading:w.cells[k],status:w.status[k],definition:definitions[k],
+  credit:A[k][2],source:A[k][4],license:catalog.find(s=>s.status==='Weekly'&&s.area===k).license}]))
+}
 const latest=editions.at(-1)
 const day=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})
 const range=w=>day(w.d)+(w.d.slice(0,4)===w.end.slice(0,4)?'':', '+w.d.slice(0,4))+' – '+day(w.end)+', '+w.end.slice(0,4)
@@ -82,7 +89,7 @@ const rail='CSXT coverage is incomplete. The four-carrier rail mean is withheld.
 const gap=w=>w.n===ids.length?'':'<p class="note">'+(w.d==='2026-10-26'?rail:'Some readings are unavailable.')+' A missing reading never counts as zero.</p>'
 const comparisonNames={CYB:'Cyber',GEO:'Geopolitics',Kp:'Space weather'}
 const compareWeeks=W.filter(t=>t.comparison)
-$('#week').innerHTML=W.map(w=>'<option value="'+w.d+'">'+range(w)+(w.kind==='No edition'?(w.comparison?' · Earlier study':' · No edition'):'')+'</option>').reverse().join('')
+$('#week').innerHTML=W.map(w=>'<option value="'+w.d+'">'+range(w)+(w.kind==='Interim'?' · Interim':'')+(w.kind==='No edition'?(w.comparison?' · Earlier study':' · No edition'):'')+'</option>').reverse().join('')
 $('#notice').textContent='OpenFEMA Disaster Declarations Summaries v2 · See Data health for receipt times. '+notice
 $('#print').onclick=()=>window.print()
 
@@ -279,7 +286,7 @@ function historyDetail(calendar,rows,w,anchor,mode,link){
  }).join('')
  return '<h2><a href="'+link('brief',w)+'">'+w.d+' · Rank and movement</a></h2>'+table(['Area','Rank','0 to 100','Weekly change','−100 to +100'],moves)+
  '<details><summary>Aligned calendar · all readings in date range</summary><p>Rank 0–100. Grey dashes mark gaps. Select a bar for the reading. Use All calendar weeks for the text table.</p><div class="aligned">'+plots+'</div></details>'+
- '<details><summary>Period totals and joint readings · '+names[anchor]+'</summary><p>Filtered sample only. Partial when weeks are hidden or missing. Coverage uses all weeks in the selected dates.</p>'+
+ '<details><summary>Period totals and joint readings · '+names[anchor]+'</summary><p>Filtered sample only. Interim editions · '+rows.filter(t=>t.kind==='Interim').length+'. Partial when weeks are hidden or missing. Coverage uses all weeks in the selected dates.</p>'+
  table(['Area','High','Watch','Coverage','Longest High run','Median rank'],stats)+
  '<p>Joint hits / eligible pairs for '+credit(anchor)+' and each other area. '+(mode==='high'?'High only':'Watch or higher')+'. Filters select anchor weeks. Offsets are calendar weeks within range. Gaps break pairs. Timing cannot establish a cause.</p>'+
  table(['Area',...offsets.map(n=>'Week '+(n>0?'+':'')+n)],pairs)+'</details>'
@@ -309,7 +316,7 @@ function showHistory(link,w){
    $('#summary').insertAdjacentHTML('beforeend','<p class="fresh">Seven-area coverage begins '+editions[0].d+'. Choose All calendar weeks to see gaps from January 2025.</p>')
   }
   $('#matrix').innerHTML=!rows.length?'<p class="note">No matching weeks. Change the dates or clear the filters.</p>':legend+table(['Monday',...keys.map(id=>names[id]),'High'],rows.map(t=>{
-   const head='<tr class="'+(w===t?'selected':'')+'"><th scope="row"><a href="'+link('brief',t)+'">'+t.d+'</a></th>'
+   const head='<tr class="'+(w===t?'selected':'')+'"><th scope="row"><a href="'+link('brief',t)+'">'+t.d+'</a>'+(t.kind==='Interim'?' · Interim':'')+'</th>'
    if(t.kind==='No edition')return head+'<td colspan="'+(keys.length+1)+'">No edition'+(t.comparison?' · <a href="'+link('comparison',t)+'">Earlier study</a>':'')+'</td></tr>'
    return head+keys.map(id=>{
     const x=t.cells[id]
@@ -487,6 +494,7 @@ function render(){
    }).join(''),'brief')
    html+=legend+gap(w)+'<p class="muted">Changes compare consecutive weeks. Energy and Health changes use percentage points (pp).</p>'
   }
+  if(w.kind==='Interim')html+='<p class="note">'+(w.correction?'Correction':'First release')+' · Reviewed '+w.reviewed+' · Cutoff '+w.cutoff+' · Health snapshot '+snapshots.hospital+'<br>'+Object.entries(w.releases.at(-1).provenance).map(([k,p])=>names[k]+' · '+p.timing).join(' / ')+'</p>'
   if(!noEdition)html+='<div class="filters">'+['csv','json','md'].map(fmt=>'<button data-format="'+fmt+'">Download '+fmt.toUpperCase()+'</button>').join('')+'<button id="board">Print brief</button><a href="'+canonical+'feed.xml">Atom</a><a href="'+canonical+'latest.json">Latest JSON</a></div><p class="fresh">'+w.brief.checklist+'</p><details><summary>Edition details</summary><p>'+w.brief.limits+'</p><code>'+w.brief.revision+'</code>'+ids.map(k=>'<p><b>'+names[k]+'</b> · '+w.brief.areas[k].status+' · '+interpretation(k)+'</p>').join('')+'</details>'
   html+=shippingSummary(w)+slicePanel(w)
   if(noEdition)html+='<div class="note"><b>Health · US hospital pressure</b><div class="legend">'+Object.keys(HLT.hospital).map(key=>'<a href="'+healthLink(w,key)+'">'+measures[key]+' <b>'+pct(healthPoints(key)[w.d]?.[0])+'</b></a>').join('')+'</div><small>Percentiles for the week ending '+saturday(w)+'. A dash means no eligible reading. <a href="'+healthLink(w,'measles')+'">Explore disease reports</a></small></div>'
@@ -513,6 +521,11 @@ const early=slots.map(t=>t-9*step)
 const elapsed=arr=>arr.filter(t=>Date.now()>=t).length
 const stamp=t=>new Date(t).toISOString().slice(0,10)
 html='<div class="trial">'+hero('T6/1 reliability study · March 5 – April 23, 2027','Can we report by Friday?', 'The original study requires five of six readings by 18:00 UTC on at least seven Fridays. The seven-area dashboard adds the latest eligible Health reading. Later revisions do not change the study results.',[[elapsed(slots)+' / 8','Deadlines elapsed'],[trial.length+' / 8','Weeks reviewed'],[trial.filter(t=>Object.values(t.areas).filter(Boolean).length>=5).length+' / 8','Weeks with five or more readings']])+'</div>'
+html+='<h2>Interim · independent weekly reviews</h2><p>No Interim week enters the eight trial slots. Health alone cannot create an edition.</p>'
+html+=table(['Monday','Cutoff · 18:00 UTC','Review'],Array.from({length:10},(_,j)=>{
+ const end=Date.UTC(2026,11,25,18)+step*j,d=stamp(end-11*86400000),row=W.find(t=>t.d===d&&t.kind==='Interim')
+ return '<tr><th>'+d+'</th><td>'+stamp(end)+'</td><td>'+(row?'<a href="#brief/'+d+'/CYB">Interim · '+row.reviewed+(row.correction?' · Correction':'')+'</a>':Date.now()<end?'Scheduled':'No edition')+'</td></tr>'
+}).join(''))
 html+='<h2>Scheduled weeks</h2><p>Expand a reviewed week for its readings. A pending week is not a zero. A calendar date alone cannot prove a successful collection.</p>'
 slots.forEach((t,j)=>{
 const row=trial[j],start=stamp(t-11*86400000)

@@ -54,3 +54,28 @@ class Exports(unittest.TestCase):
         for repo,paths in [(pub.MAD,[pub.PAGE,pub.ROWS]),(pub.SITE,[pub.MIRROR,pub.PAGE])]:
             with self.assertRaises(ValueError):
                 pub.GitHub('gh',False).propose(repo,'main','a',{k:b'x' for k in paths},'test')
+
+    def test_resume_branch_with_unchanged_feed(self):
+        from unittest.mock import patch
+        api=pub.GitHub('gh',True)
+        files={k:b'new' for k in pub.PUBLIC | {pub.MONITOR}}
+        same='dashboards/feed.xml'
+        changed=set(files)-{same}
+        def read(repo,sha,path):
+            return b'new' if sha=='candidate' or path==same else b'old'
+        def query(repo,path,payload=None):
+            if path.startswith('pulls?'):
+                return []
+            if path.startswith('git/matching-refs/'):
+                return [True]
+            if path.startswith('compare/'):
+                return dict(status='ahead',files=[dict(filename=k) for k in changed])
+            if path=='pulls':
+                return dict(html_url='test')
+            raise AssertionError(path)
+        with patch.object(api,'api',query),patch.object(api,'read',read),patch.object(
+                api,'head',lambda repo,ref:'base' if ref=='main' else 'candidate'):
+            api.propose(pub.MAD,'main','base',files,'synthetic')
+            changed.add('outside')
+            with self.assertRaises(ValueError):
+                api.propose(pub.MAD,'main','base',files,'synthetic')

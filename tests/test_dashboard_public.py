@@ -13,7 +13,7 @@ from scripts import dashboard as d, dashboard_publish as pub
 class Fake:
     def __init__(self):
         self.files = {**pub.outputs(version='0123456789abcdef', trial=[]),
-                      pub.MONITOR: (d.SOURCE / 'monitor.json').read_bytes(),
+                      pub.INTERIM: b'[]', pub.MONITOR: (d.SOURCE / 'monitor.json').read_bytes(),
                       pub.ROWS: b'[]', pub.MIRROR: b'old'}
         self.changes = []
 

@@ -289,3 +289,15 @@ at UTC midnight. The latter gives day precision only. A changed revision
 under the same ID replaces the previous result. Compare crossings only
 across adjacent observations. The selected week supports JSON, CSV,
 Markdown and print. Only the HTML goes to the site mirror.
+
+## Optional Interim editions
+
+Use interim.json for ten Monday slots from 2026-12-14 through 2027-02-15.
+Keep missing slots visible on the schedule. Import reviewed aggregates
+only by PR. Match the existing six trial cell fields and append releases
+with increasing UTC review times after Friday 18:00 (Monday plus 11 days).
+Each nonempty projection needs an explicit area grant for its date,
+review, eligible T7/1 reference, snapshot digest and receipt timing.
+Label receipts after cutoff as reconstructed. Keep prior releases,
+show the current Health snapshot separately and leave trial.json intact.
+No Interim input is approved yet.
