@@ -202,13 +202,17 @@ def fetch(url):
     return raw
 
 
-def collect(old, now, archive, read=fetch):
+def collect(old, now, archive, read=fetch, *, authorized=(), failures=None):
     """Recalculate independently. Retain a failed feed and report failures to the operator."""
     result = dict(old)
     errors = []
-    archive.mkdir(parents=True, exist_ok=True)
+    if archive is not None:
+        archive.mkdir(parents=True, exist_ok=True)
     today = now.date()
     for name, (terms, url) in FEEDS.items():
+        if archive is None and name not in authorized:
+            continue
+        stage = 'permission'
         try:
             license_info = read(terms)
             if name == 'tracker':
@@ -216,15 +220,17 @@ def collect(old, now, archive, read=fetch):
                     raise ValueError('review USDT license')
             elif json.loads(license_info)['licenseId'] != 'USGOV_WORKS':
                 raise ValueError('review government source')
+            stage = 'content'
             raw = read(url)
             digest = sha256(raw).hexdigest()
-            path = archive / digest
-            if not path.exists():
-                path.write_bytes(raw)
-            if sha256(path.read_bytes()).hexdigest() != digest:
-                raise ValueError('archive mismatch')
-            with (archive / 'receipts.jsonl').open('a', encoding='utf-8') as log:
-                print(json.dumps(dict(checked=now.isoformat(), url=url, sha256=digest)), file=log)
+            if archive is not None:
+                path = archive / digest
+                if not path.exists():
+                    path.write_bytes(raw)
+                if sha256(path.read_bytes()).hexdigest() != digest:
+                    raise ValueError('archive mismatch')
+                with (archive / 'receipts.jsonl').open('a', encoding='utf-8') as log:
+                    print(json.dumps(dict(checked=now.isoformat(), url=url, sha256=digest)), file=log)
             series = project(name, raw, today)
             if name in old:
                 prior = old[name]['series']
@@ -245,7 +251,10 @@ def collect(old, now, archive, read=fetch):
                 validate({**result, name: candidate})
             result[name] = candidate
         except (OSError, ValueError, TypeError, KeyError, IndexError, csv.Error) as exc:
-            print('Review feed', name, type(exc).__name__)
+            if failures is not None:
+                failures[name] = stage
+            if archive is not None:
+                print('Review feed', name, type(exc).__name__)
             errors.append(name)
     validate(result)
     return result, errors

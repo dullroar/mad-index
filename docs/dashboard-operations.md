@@ -161,3 +161,12 @@ Keep daily.json empty on main. Only a validated separate payload can
 supply the combined Pages build. Never copy that payload into a weekly
 PR or the website mirror. Verify freshness in run history as well as
 the published observation window. No hosted route is approved.
+
+## Source boundaries
+
+[Hosted decisions](validation/rights/erm-public.md) withhold all new
+requests. Local approved updates still retain replay bytes. For a
+future hosted review use an explicit allowlist, memory-only processing
+and independent terms checks before data. A permission failure stops
+that route. Never publish a failed measurement as zero. SEC, NOAA and
+EPSS need separate approved contracts before adapter work.

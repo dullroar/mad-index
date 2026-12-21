@@ -272,3 +272,11 @@ Read the provisional banner, age, coverage and last good date together.
 A clock before the last check or after expiry cannot confirm an alert.
 An offline copy cannot know a later job outcome. Daily windows can
 overlap. A partial week cannot establish a complete weekly rank.
+
+## Reading a candidate change
+
+More catalog entries can reflect reporting. A yield spread can move
+in either direction as short rates change. Neither predicts default.
+Earthquake counts include separate aftershocks. An impact estimate can
+be withdrawn. A change in daily euro-area stress can mask a local move.
+None of these candidates supplies a live reading here.

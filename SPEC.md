@@ -316,3 +316,10 @@ apart. Daily ranks require variation and at least 104 eligible Monday
 weeks entirely within the reference. Separate daily and seven-day pools.
 Use 95 only for an approved upper crossing. A gap leaves onset unknown.
 No daily item contributes a weekly vote.
+
+## Adapter scope
+
+The offline checks cover KEV, separate nominal and real curves,
+earthquake counts, PAGER revisions and daily New CISS changes.
+These transformations have synthetic coverage only. No hosted
+transport is approved. The local monitor retains its archive path.

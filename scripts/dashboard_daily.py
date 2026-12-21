@@ -3,7 +3,11 @@
 Daily routes require a separate reviewed contract. No network or trial access.
 """
 from datetime import date, datetime, timedelta
+from hashlib import sha256
 import math
+from time import monotonic
+from urllib.parse import urlsplit
+from urllib.request import build_opener, HTTPRedirectHandler
 import re
 
 ROUTES = {}
@@ -160,3 +164,116 @@ def calendar(items, week, today):
             if row['rank'] is not None and today>monday+6*DAY:
                 areas[spec['area']] = row['rank']>=90
     return areas
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        raise PermissionError('redirect refused')
+
+
+class Reader:
+    """One terms and one data request per reviewed source. No provider text in errors."""
+    def __init__(self, urls, hosts, budget=32_000_000, seconds=25, open_url=None):
+        self.urls = list(urls)
+        self.hosts = hosts
+        self.remaining = budget
+        self.end = monotonic()+seconds
+        self.open = open_url or build_opener(NoRedirect).open
+
+    def __call__(self, url):
+        parsed = urlsplit(url)
+        remaining = self.end-monotonic()
+        if (not self.urls or self.urls.pop(0)!=url or parsed.scheme!='https'
+                or parsed.netloc not in self.hosts or parsed.username or parsed.fragment
+                or remaining<=0 or self.remaining<=0):
+            raise PermissionError('outside request budget')
+        with self.open(url,timeout=remaining) as response:
+            if response.url!=url or response.status!=200:
+                raise PermissionError('unexpected destination')
+            raw=response.read(self.remaining+1)
+            length=response.headers.get('Content-Length')
+            if (not raw or len(raw)>self.remaining or monotonic()>self.end
+                    or length is not None and int(length)!=len(raw)):
+                raise ValueError('incomplete or oversize response')
+            self.remaining-=len(raw)
+            return raw
+
+
+def acquire(series, read):
+    if series not in ROUTES:
+        raise PermissionError('withheld')
+    spec=ROUTES[series]
+    if sha256(read(spec['terms'])).hexdigest()!=spec['terms_hash']:
+        raise PermissionError('terms changed')
+    return read(spec['endpoint'])
+
+
+def kev(raw, start, stop, complete):
+    from src.mad_index.collect.kev import parse_catalog
+    catalog=parse_catalog(raw)
+    if complete is not True or catalog.released_at.date()<stop or (stop-start).days not in (1,7):
+        raise ValueError('incomplete catalog')
+    return sum(start<=date.fromisoformat(e['dateAdded'])<stop for e in catalog.entries)
+
+
+def curves(rows, sessions, kind):
+    """Use comparable sessions. Never substitute nominal for real."""
+    result={}
+    tenors={'10y','2y','3m'} if kind=='nominal' else {'10y','5y'}
+    for row in rows:
+        day=row['day']
+        if (set(row)!={'kind','unit','day',*tenors} or row['kind']!=kind or day in result
+                or kind not in ('nominal','real') or row['unit']!='percent' or
+                any(type(row[k]) not in (int,float) or not math.isfinite(row[k]) for k in tenors)):
+            raise ValueError('curve schema or coverage')
+        result[day]={k:round(row['10y']-row[k],4) for k in sorted(tenors-{'10y'})}
+    if not sessions or set(result)!=set(sessions):
+        raise ValueError('missing session')
+    return result
+
+
+def earthquakes(events, start, stop, expected, telemetry):
+    if (telemetry is not True or type(expected) is not int or len(events)!=expected
+            or instant(stop)<=instant(start)):
+        raise ValueError('coverage unknown')
+    seen=set()
+    count=0
+    for e in events:
+        aliases=set(e['aliases'])
+        if (set(e)!={'aliases','id','origin','magnitude','scale','cleared'} or e['cleared'] is not True
+                or e['id'] not in aliases or aliases & seen or not e['scale']
+                or type(e['magnitude']) not in (int,float) or not math.isfinite(e['magnitude'])):
+            raise ValueError('unresolved contributor, event or scale')
+        seen.update(aliases)
+        count+=instant(start)<=instant(e['origin'])<instant(stop) and e['magnitude']>=6
+    return count
+
+
+def pager(products, events, cutoff):
+    """Keep the last issue for each event and product. No product means unknown."""
+    latest={}
+    for p in products:
+        if (set(p)!={'event','product','issued','tier'} or p['event'] not in events
+                or p['tier'] not in ('green','yellow','orange','red','retracted')):
+            raise ValueError('invalid product')
+        if instant(p['issued'])>instant(cutoff):
+            continue
+        old=latest.get(p['event'])
+        if old and (p['product']!=old['product'] or p['issued']<=old['issued']):
+            raise ValueError('ambiguous product revision')
+        latest[p['event']]=p
+    if set(latest)!=set(events) or not latest:
+        return None
+    return sum(p['tier'] in ('orange','red') for p in latest.values())
+
+
+def ciss(rows, key, sessions, available):
+    """Return only the change in the reviewed daily series."""
+    if len(rows)!=len(sessions) or len(rows)<2:
+        raise ValueError('incomplete CISS')
+    for row,day in zip(rows,sessions):
+        if (set(row)!={'key','day','issued','frequency','value'} or row['frequency']!='daily'
+                or row['key']!=key or row['day']!=day or instant(row['issued'])>instant(available)
+                or type(row['value']) not in (int,float) or not math.isfinite(row['value'])):
+            raise ValueError('incomparable CISS')
+    return round(rows[-1]['value']-rows[-2]['value'],6)
