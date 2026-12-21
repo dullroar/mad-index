@@ -6,38 +6,57 @@ on:
       - 'dashboards/**'
       - '.github/workflows/dashboard-pages.yml'
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
 concurrency:
-  group: mad-dashboard-pages
+  # A scheduled caller already holds the publication lock.
+  group: ${{ github.workflow == 'Refresh MAD dashboard' && 'mad-pages-nested' || 'mad-dashboard-pages' }}
   cancel-in-progress: false
+
+env:
+  MAD_ACTIVE: ${{ vars.MAD_REFRESH_ACTIVE }}
+  MAD_STOP: ${{ vars.MAD_REFRESH_STOP }}
 
 jobs:
   package:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && vars.MAD_REFRESH_STOP != 'true'
+    outputs:
+      deploy: ${{ steps.build.outputs.deploy }}
+      daily: ${{ steps.build.outputs.daily }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
       - run: python3 scripts/dashboard.py --check
-      - name: Stage only the verified page
-        run: |
-          mkdir "$RUNNER_TEMP/public"
-          cp dashboards/index.html "$RUNNER_TEMP/public/index.html"
-      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+      - id: build
+        run: python3 scripts/dashboard_refresh.py package
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - if: steps.build.outputs.deploy == 'true'
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
           path: ${{ runner.temp }}/public
   deploy:
     needs: package
+    if: needs.package.outputs.deploy == 'true' && vars.MAD_REFRESH_STOP != 'true'
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - run: python3 scripts/dashboard_refresh.py verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ needs.package.outputs.daily }}
       - id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

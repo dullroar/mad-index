@@ -58,5 +58,197 @@
       null
     ]
   },
-  "notice": "This product uses the Federal Emergency Management Agency’s OpenFEMA API, but is not endorsed by FEMA. The Federal Government or FEMA cannot vouch for the data or analyses derived from these data after the data have been retrieved from the Agency's website(s)."
+  "notice": "This product uses the Federal Emergency Management Agency’s OpenFEMA API, but is not endorsed by FEMA. The Federal Government or FEMA cannot vouch for the data or analyses derived from these data after the data have been retrieved from the Agency's website(s).",
+  "definitions": {
+    "FIN": {
+      "unit": "FSI points",
+      "window": "Trading week",
+      "meaning": "Higher mean global stress index",
+      "limit": "Check funding exposure",
+      "example": "A rise from −2 to −1 can mask local relief.",
+      "tail": "upper",
+      "role": "vote",
+      "reference": "2023–25"
+    },
+    "CYB": {
+      "unit": "KEV additions",
+      "window": "Monday–Sunday",
+      "meaning": "More distinct KEV additions",
+      "limit": "Check relevance and timing",
+      "example": "A batch can reflect a reporting change.",
+      "tail": "upper",
+      "role": "vote",
+      "reference": "2023–25"
+    },
+    "LOG": {
+      "unit": "hours",
+      "window": "Saturday–Friday",
+      "meaning": "Longer four-carrier mean dwell",
+      "limit": "Check traffic mix",
+      "example": "Short dwell can follow a collapse in traffic.",
+      "tail": "upper",
+      "role": "vote",
+      "reference": "2023–25"
+    },
+    "HAZ": {
+      "unit": "declarations",
+      "window": "Declaration week",
+      "meaning": "More distinct US declarations",
+      "limit": "Check incident dates",
+      "example": "One severe event may have no declaration yet.",
+      "tail": "upper",
+      "role": "vote",
+      "reference": "2023–25"
+    },
+    "GEO": {
+      "unit": "GPR points",
+      "window": "Seven days",
+      "meaning": "Greater mean press attention",
+      "limit": "Check threats and actual events",
+      "example": "More coverage need not mean more events.",
+      "tail": "upper",
+      "role": "vote",
+      "reference": "2023–25"
+    },
+    "ENE": {
+      "unit": "% over 4 weeks",
+      "window": "Four Mondays apart",
+      "meaning": "Larger signed diesel change",
+      "limit": "Check buyers and producers separately",
+      "example": "A smaller decline ranks higher. A steep fall can rank zero.",
+      "tail": "either",
+      "role": "vote",
+      "reference": "2023–25"
+    },
+    "HLT": {
+      "unit": "pp vs. median occupancy",
+      "window": "Wednesday",
+      "meaning": "Higher occupancy relative to the median",
+      "limit": "Check reporting and spare capacity",
+      "example": "Bed closures can increase occupancy without more patients.",
+      "tail": "upper",
+      "role": "vote",
+      "reference": "2023–25"
+    },
+    "waiting": {
+      "unit": "ships",
+      "window": "Weekly snapshot",
+      "meaning": "More ships waiting",
+      "limit": "Counts can overlap",
+      "example": "Heavy arrivals can increase the count without longer delays.",
+      "tail": "upper",
+      "role": "context",
+      "reference": "2023–25"
+    },
+    "anchored": {
+      "unit": "ships",
+      "window": "Weekly snapshot",
+      "meaning": "More ships at anchor",
+      "limit": "Counts can overlap",
+      "example": "Heavy arrivals can increase the count without longer delays.",
+      "tail": "upper",
+      "role": "context",
+      "reference": "2023–25"
+    },
+    "capacity": {
+      "unit": "TEU",
+      "window": "Weekly",
+      "meaning": "More arriving vessel space",
+      "limit": "Activity only",
+      "example": "Ships can arrive empty.",
+      "tail": "neither",
+      "role": "context",
+      "reference": "2023–25"
+    },
+    "icu": {
+      "unit": "percent occupied",
+      "window": "Wednesday",
+      "meaning": "Higher ICU use",
+      "limit": "Check participation and season",
+      "example": "Reporting changes can alter the mix.",
+      "tail": "upper",
+      "role": "context",
+      "reference": "2023–25"
+    },
+    "flu": {
+      "unit": "admissions per 100,000",
+      "window": "Sunday–Saturday",
+      "meaning": "Increased admission rate",
+      "limit": "Check participation and season",
+      "example": "Reporting changes can alter the mix.",
+      "tail": "upper",
+      "role": "context",
+      "reference": "2023–25"
+    },
+    "covid": {
+      "unit": "admissions per 100,000",
+      "window": "Sunday–Saturday",
+      "meaning": "Increased admission rate",
+      "limit": "Check participation and season",
+      "example": "Reporting changes can alter the mix.",
+      "tail": "upper",
+      "role": "context",
+      "reference": "2023–25"
+    },
+    "rsv": {
+      "unit": "admissions per 100,000",
+      "window": "Sunday–Saturday",
+      "meaning": "Increased admission rate",
+      "limit": "Check participation and season",
+      "example": "Reporting changes can alter the mix.",
+      "tail": "upper",
+      "role": "context",
+      "reference": "Unranked"
+    },
+    "measles": {
+      "unit": "jurisdictions",
+      "window": "Sunday–Saturday",
+      "meaning": "Wider reporting of positive entries",
+      "limit": "No national incidence estimate",
+      "example": "More jurisdictions can report fewer cases.",
+      "tail": "neither",
+      "role": "context",
+      "reference": "Unranked"
+    },
+    "pertussis": {
+      "unit": "jurisdictions",
+      "window": "Sunday–Saturday",
+      "meaning": "Wider reporting of positive entries",
+      "limit": "No national incidence estimate",
+      "example": "More jurisdictions can report fewer cases.",
+      "tail": "neither",
+      "role": "context",
+      "reference": "Unranked"
+    },
+    "meningococcus": {
+      "unit": "jurisdictions",
+      "window": "Sunday–Saturday",
+      "meaning": "Wider reporting of positive entries",
+      "limit": "No national incidence estimate",
+      "example": "More jurisdictions can report fewer cases.",
+      "tail": "neither",
+      "role": "context",
+      "reference": "Unranked"
+    },
+    "reporting": {
+      "unit": "percent",
+      "window": "Sunday–Saturday",
+      "meaning": "Higher participation",
+      "limit": "Check composition",
+      "example": "More reports do not increase stress.",
+      "tail": "lower",
+      "role": "quality",
+      "reference": "Unranked"
+    },
+    "Kp": {
+      "unit": "hours",
+      "window": "Seven days",
+      "meaning": "More hours at Kp 7 or above",
+      "limit": "Earlier study only",
+      "example": "A storm need not interrupt service.",
+      "tail": "upper",
+      "role": "context",
+      "reference": "2023–25"
+    }
+  }
 }

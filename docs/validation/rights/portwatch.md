@@ -65,3 +65,12 @@ Proposal only; no acquisition is authorized. If the operator establishes rights,
 Cap the entire proposal at 20 requests and 20 pages, including redirects and retries, 20,000,000 transferred bytes, 30 minutes elapsed and $0. No automatic retries. Stop before any ceiling or charge, if cost is unknown, or on changed terms, authentication, unexpected host, schema, truncation or unverified pagination. If the roster and all needed rows cannot fit the cap, stop; do not call a partial aggregate global. Record request parameters, actual UTC receipt times, hashes, bytes, failures and costs outside Git under approved retention terms.
 
 Pass only if the operator verifies the exact official dataset, rights and a complete comparable global series or separately approves a reproducible aggregate; all seven daily totals and independent telemetry are complete; and the applicable seasonal reference has at least ten eligible weeks and a positive median. Verify revisions, unit, time zone, port mix and definitions against dated documentation. A missing day, unexplained telemetry gap, changed port boundary, incomplete page, unknown rights or insufficient history stops qualification and withholds the metric. No zero, historical vintage or comparability is inferred from absence of evidence.
+
+## Public queue on 2026-12-21
+
+Candidate status grants no use. Review passage transits first. Verify
+the Suez, Hormuz, Bab el-Mandeb, Panama and Malacca IDs and boundaries.
+Separate directions, tanker and container counts. Then review ports
+with the coverage test above. Both depend on AIS. Require separate
+terms, contributor and telemetry evidence for each product. Reject
+partial pages, quota failures and roster breaks. Neither fills rail gaps.

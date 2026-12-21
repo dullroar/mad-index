@@ -1,0 +1,83 @@
+name: Refresh MAD dashboard
+on:
+  schedule:
+    - cron: '30 13,22 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: mad-dashboard-pages
+  cancel-in-progress: false
+
+env:
+  MAD_ACTIVE: ${{ vars.MAD_REFRESH_ACTIVE }}
+  MAD_STOP: ${{ vars.MAD_REFRESH_STOP }}
+
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main' && vars.MAD_REFRESH_ACTIVE == 'true' && vars.MAD_REFRESH_STOP != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    outputs:
+      daily: ${{ steps.collect.outputs.daily }}
+      monitor: ${{ steps.collect.outputs.monitor }}
+      data: ${{ steps.collect.outputs.data }}
+      failed: ${{ steps.collect.outputs.failed }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - id: collect
+        run: python3 scripts/dashboard_refresh.py collect
+        env:
+          GH_TOKEN: ${{ github.token }}
+  daily:
+    needs: collect
+    if: vars.MAD_REFRESH_ACTIVE == 'true' && vars.MAD_REFRESH_STOP != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - run: python3 scripts/dashboard_refresh.py daily
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE: ${{ needs.collect.outputs.daily }}
+          BASE: ${{ needs.collect.outputs.data }}
+  weekly:
+    needs: collect
+    if: vars.MAD_REFRESH_ACTIVE == 'true' && vars.MAD_REFRESH_STOP != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - run: python3 scripts/dashboard_refresh.py weekly
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE: ${{ needs.collect.outputs.monitor }}
+  pages:
+    needs: daily
+    if: vars.MAD_REFRESH_ACTIVE == 'true' && vars.MAD_REFRESH_STOP != 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/dashboard-pages.yml
+  health:
+    needs: [collect, daily, weekly, pages]
+    if: always() && needs.collect.outputs.failed == 'true'
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - run: |
+          echo "A source failed. Check the last good date and review permissions."
+          exit 1

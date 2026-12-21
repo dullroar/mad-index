@@ -1,6 +1,6 @@
 # Mutually Assured Disruption Index
 
-**Specification 0.5 · 2026-12-21 · Implemented behavior**
+**Specification 0.6 · 2026-12-21 · Implemented behavior**
 
 MAD compares weekly observations with each measure's own history. It asks
 which areas look unusual together. A percentile cannot establish the
@@ -69,6 +69,22 @@ the possible count runs from `h` through `h + m`. If the range straddles
 three, the result is uncertain. The initial [historical release](dashboard-src/weeks.json)
 starts 2026-10-19 and ends 2026-12-13. The only gap is LOG on October 26.
 That week has one known high and at most two. No sample week reached three.
+
+### Supporting measures in 0.6
+
+Use displayed fixed ranks for descriptive summaries. Tail Stress measures
+upper-tail concentration. Double the root mean square of positive excess
+over 50 across seven areas. For this and the top-three mean substitute
+zero then 100 for gaps. Keep both bounds. Only official bands decide votes.
+Compare displayed rolling and fixed ranks. Mark band changes or absolute
+differences of at least 15 points. Mark 87.5 through 92.5 as near 90.
+
+Use adjacent readings for one- and four-week changes. Show all tied
+positive leaders. Mark a High new after four consecutive non-high readings
+and persistent with four highs in six consecutive readings including it.
+Mark three consecutive Watch-or-higher readings. Count observed weeks
+in the last 13 calendar weeks. Flag inpatient reporting in [80,83) percent
+or a weekly fall over five points. Coverage never supplies another vote.
 
 ### Calendar and source directory
 
@@ -249,3 +265,70 @@ open. A dashboard release grants no additional rights to collect or share
 source data. Review rights, method changes and historical comparability
 before changing any roster. See [current plans](plans/AGENTS.md) for
 outstanding work.
+
+## Weekly context
+
+Context requires an exact reviewed Monday, series, snapshot and record digest. RSV needs 80% reporting in both weeks. KEV bulk means at least five additions on one date. Compare OFR contributions separately by category and region against the same session total within 0.00001 index points. Require all seven days for both news splits.
+
+## Reference diagnostics
+
+Only approved summaries can leave the offline reducer. Exclude self
+from the 156 weeks. Use linear interpolation at (n−1)p for quantiles.
+Divide distance from median by 1.4826 times median absolute deviation
+only if positive. Release extremes and positive ratio-scale maxima only
+with permission. Compare absolute adjacent changes for Finance and Energy
+with absolute changes. Require ten seasonal peers within two circular
+ISO weeks after folding 53 to 52. Keep these ranks separate from votes.
+
+## Weekly export
+
+Build index.html, latest.json (mad-weekly/1) and feed.xml (Atom) from
+the same validated editions. Use stable week links and content revisions.
+The update key takes the latest receipt, cutoff or Health snapshot date
+at UTC midnight. The latter gives day precision only. A changed revision
+under the same ID replaces the previous result. Compare crossings only
+across adjacent observations. The selected week supports JSON, CSV,
+Markdown and print. Only the HTML goes to the site mirror.
+
+## Optional Interim editions
+
+Use interim.json for ten Monday slots from 2026-12-14 through 2027-02-15.
+Keep missing slots visible on the schedule. Import reviewed aggregates
+only by PR. Match the existing six trial cell fields and append releases
+with increasing UTC review times after Friday 18:00 (Monday plus 11 days).
+Each nonempty projection needs an explicit area grant for its date,
+review, eligible T7/1 reference, snapshot digest and receipt timing.
+Label receipts after cutoff as reconstructed. Keep prior releases,
+show the current Health snapshot separately and leave trial.json intact.
+No Interim input is approved yet.
+
+The [Phase 1 review](docs/validation/erm-results.md) records actual
+coverage and withheld results. The first Interim cutoff is December 25,
+2026. Only the eight historical editions are available at this review.
+
+## Provisional output
+
+latest.json now carries a mad-brief/2 envelope with weekly (mad-weekly/1)
+and daily (mad-pulse/1). Weekly items remain separate. A daily ID binds
+series, window end, method and initial vintage. Append corrections.
+Keep 30 calendar days. Compare complete windows one and seven days
+apart. Daily ranks require variation and at least 104 eligible Monday
+weeks entirely within the reference. Separate daily and seven-day pools.
+Use 95 only for an approved upper crossing. A gap leaves onset unknown.
+No daily item contributes a weekly vote.
+
+## Adapter scope
+
+The offline checks cover KEV, separate nominal and real curves,
+earthquake counts, PAGER revisions and daily New CISS changes.
+These transformations have synthetic coverage only. No hosted
+transport is approved. The local monitor retains its archive path.
+
+## Hosted publication controls
+
+A disabled refresh workflow separates read-only collection, a single
+data file writer, monitor review and Pages. The combined build identifies
+both revisions. The default build uses the empty daily fixture. Stage
+only the three verified files. Never run data-branch code. A changed
+base, lost history, unexpected file or missing permission stops the
+affected publication. A scheduled run does not establish activation.

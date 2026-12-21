@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>MAD Index · Weekly monitor</title>
+<link rel="alternate" type="application/atom+xml" href="https://dullroar.github.io/mad-index/feed.xml"><title>MAD Index · Weekly monitor</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f6f4;color:#173442;font:16px/1.5 'Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums}header{background:#103544;color:white}
 .wrap{max-width:1150px;margin:auto;padding:0 4%}.top,.controls,nav,.row,.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.top{justify-content:space-between;padding:18px 0}.brand{font-size:22px;letter-spacing:-.5px;font-weight:650}.brand b{color:#76ded0}.badge,label,.eyebrow{font-size:12px;letter-spacing:1.25px;text-transform:uppercase;font-weight:700}.badge{color:#b8dfdf}a{color:#076760;text-underline-offset:3px}nav{gap:0 24px}nav a{color:#dae9ea;text-decoration:none;padding:10px 0;border-bottom:4px solid transparent;font-weight:600}nav a[aria-current]{color:white;border-color:#6de1c9}
@@ -33,17 +33,35 @@ details{margin-top:15px}summary{cursor:pointer;font-weight:600;color:#116860}cod
 .bars i.absent{background:#9aa6ad}.bars a:hover,.bars a[aria-current]{background:#e4f3ed;outline:2px solid #113c4a;z-index:1}.bars a[aria-current] i:not(.absent){background:#b95722}
 .plot .row{margin-top:6px}.fresh{max-width:none}.filters select{min-width:0}.filters label{max-width:100%}
 @media(max-width:740px){.bars a{padding:0 .4px}.plot{padding:12px 6px}.plot small{font-size:11px}}
+.aligned .bars{height:48px;margin:5px 0 12px}
+.aligned .bars a{min-width:0;padding:0}
+.aligned .bars a:focus-visible,.bars a:focus-visible{outline:3px solid #112f48;z-index:2}
+.aligned .bars i.absent{background:#667780}
+.paper{display:none}
+@media print{
+ body.printBrief>header,body.printBrief .wrap>*:not(.paper){display:none}
+ body.printBrief .paper{display:block;font-size:10pt;color:black}
+ .paper h1{font-size:19pt}.paper p{margin:6px 0}.paper table{white-space:normal;font-size:9pt}
+ .paper code{font-size:8pt}.paper .panel{box-shadow:none}
+}
 </style></head>
 <body><header><div class="wrap"><div class="top"><div class="brand"><b>MAD</b> Index &nbsp; / &nbsp; Weekly review</div><span class="badge">T7/1 · Seven-area monitor</span></div><nav aria-label="Dashboard"></nav></div></header>
 <div class="wrap"><div class="controls"><label for="week">Observation week</label><button aria-label="Previous week" id="prev">←</button><select id="week"></select><button aria-label="Next week" id="next">→</button><button id="print" class="push">Print view</button></div>
-<noscript>This dashboard requires JavaScript. The linked methodology describes the measures and their limits.</noscript><main aria-live="polite"></main><aside class="feedback"><b>What took a second look?</b> Tell us which week, label or number was hard to interpret. <a id="feedback" href="https://github.com/dullroar/mad-index/issues/new">Open a public GitHub issue ↗</a></aside>
+<section class="paper"></section><noscript>This dashboard requires JavaScript. The linked methodology describes the measures and their limits.</noscript><main aria-live="polite"></main><aside class="feedback"><b>What took a second look?</b> Tell us which week, label or number was hard to interpret. <a id="feedback" href="https://github.com/dullroar/mad-index/issues/new">Open a public GitHub issue ↗</a></aside>
 <footer><b>Weekly observations · UTC · Since January 2025</b>
 <p>Later snapshots show what was reported for those weeks. They cannot establish what was available at a Friday cutoff. Network remains unscored because there is no fixed probe panel. Only reviewed Friday editions count toward the reliability test.</p>
 <p id="notice"></p><p><a href="https://github.com/dullroar/mad-index/blob/main/DESIGN.md">Read the method</a> · <a href="https://github.com/dullroar/mad-index">Source and license</a> · <a href="https://github.com/dullroar/mad-index/issues/new">GitHub Issues</a></p><p>Space weather uses <a href="https://doi.org/10.5880/Kp.0001">GFZ German Research Centre for Geosciences nowcasts</a> (<a href="https://doi.org/10.1029/2020SW002641">Matzka et al., 2021</a>), grouped into weekly hours and ranks under CC BY 4.0. News measure adapted from Dario Caldara and Matteo Iacoviello (2022), <a href="https://www.matteoiacoviello.com/gpr.htm">Measuring Geopolitical Risk</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. MAD calculates weekly means and ranks. Agency names identify the data sources. No endorsement is implied.</p></footer></div>
 <script>
-const [W,A,notice,trial,catalog,BTS,HLT,snapshots]=__DATA__, ids=Object.keys(A), $=q=>document.querySelector(q)
-const titles={brief:'Weekly brief',history:'History',area:'Area detail',shipping:'Shipping','public-health':'Health',health:'Data health',sources:'Sources',comparison:'Earlier study',trial:'Schedule'}
+const [W,A,notice,trial,catalog,BTS,HLT,snapshots,definitions,slices,summaries,pulse]=__DATA__, ids=Object.keys(A), $=q=>document.querySelector(q)
+const titles={brief:'Weekly brief',daily:'Daily Pulse',history:'History',area:'Area detail',shipping:'Shipping','public-health':'Health',health:'Data health',sources:'Sources',comparison:'Earlier study',trial:'Schedule'}
 const editions=W.filter(w=>w.kind!=='No edition')
+for(const w of editions){
+ const doc=w.brief
+ doc.notice=notice
+ if(w.releases)doc.releases=w.releases
+ doc.areas=Object.fromEntries(ids.map(k=>[k,{reading:w.cells[k],status:w.status[k],definition:definitions[k],
+  credit:A[k][2],source:A[k][4],license:catalog.find(s=>s.status==='Weekly'&&s.area===k).license}]))
+}
 const latest=editions.at(-1)
 const day=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})
 const range=w=>day(w.d)+(w.d.slice(0,4)===w.end.slice(0,4)?'':', '+w.d.slice(0,4))+' – '+day(w.end)+', '+w.end.slice(0,4)
@@ -51,23 +69,27 @@ const num=(x,k)=>x.toFixed(['CYB','HAZ','Kp'].includes(k)?0:2)
 const rank=c=>c?c.p.toFixed(2):'—'
 const diff=(c,k)=>!c||c.delta===null?'No comparison':(c.delta>0?'+':'')+num(c.delta,k)+(['ENE','HLT'].includes(k)?' pp':'')
 const cls=c=>!c?'gap':c.high?'hot':c.watch?'watch':''
-const flag=c=>'<span class="flag '+cls(c)+'">'+(!c?'Missing':c.high?'High':c.watch?'Watch':'Below 85')+'</span>'
+const flag=c=>'<span class="flag '+cls(c)+'">'+(!c?'Missing':c.high?'High rank':c.watch?'Watch':'Below 85')+'</span>'
 const table=(col,body,style='')=>'<div class="panel" tabindex="0"><table class="'+style+'"><thead><tr>'+col.map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table></div>'
-const legend='<div class="legend"><span class="flag hot">High ≥ 90</span><span class="flag watch">Watch 85 to &lt;90</span> Exact ranks determine the label. Three simultaneous highs trigger review.</div>'
+const legend='<div class="legend"><span class="flag hot">High rank ≥ 90</span><span class="flag watch">Watch 85 to &lt;90</span> Exact ranks determine the label. Three simultaneous highs trigger review.</div>'
 const hero=(top,h,p,metrics=[])=>'<div class="hero"><div class="eyebrow">'+top+'</div><h1>'+h+'</h1><p>'+p+'</p><div class="metric">'+metrics.map(([v,t])=>'<div><b>'+v+'</b><small>'+t+'</small></div>').join('')+'</div></div>'
 const source=id=>'<a href="'+A[id][4]+'" target="_blank" rel="noopener noreferrer">'+A[id][2]+'</a>'
+const credit=id=>{
+ const item=catalog.find(s=>s.id===id||(s.area===id&&s.status==='Weekly'))
+ return '<small><a href="'+item.url+'">'+item.publisher+'</a> · '+item.license+'</small>'
+}
 const names={...Object.fromEntries(ids.map(id=>[id,A[id][0]])),NET:'Network',context:'Context'}
 const options=items=>Object.entries(items).map(([v,label])=>'<option value="'+v+'">'+label+'</option>').join('')
 const bounds=w=>w.high.length+(w.n<ids.length?'–'+(w.high.length+ids.length-w.n):'')
 const uncertain=w=>w.high.length<3&&w.high.length+ids.length-w.n>=3
 const receipt=c=>c?.at?c.at.slice(0,19).replace('T',' '):'—'
 const historyFilters={from:'2025-01-01',to:W.at(-1).d,area:'',status:'published'}
-const sourceFilters={query:'',group:'',state:''}
+const sourceFilters={query:'',group:'',state:'',region:'',license:''}
 const rail='CSXT coverage is incomplete. The four-carrier rail mean is withheld.'
 const gap=w=>w.n===ids.length?'':'<p class="note">'+(w.d==='2026-10-26'?rail:'Some readings are unavailable.')+' A missing reading never counts as zero.</p>'
 const comparisonNames={CYB:'Cyber',GEO:'Geopolitics',Kp:'Space weather'}
 const compareWeeks=W.filter(t=>t.comparison)
-$('#week').innerHTML=W.map(w=>'<option value="'+w.d+'">'+range(w)+(w.kind==='No edition'?(w.comparison?' · Earlier study':' · No edition'):'')+'</option>').reverse().join('')
+$('#week').innerHTML=W.map(w=>'<option value="'+w.d+'">'+range(w)+(w.kind==='Interim'?' · Interim':'')+(w.kind==='No edition'?(w.comparison?' · Earlier study':' · No edition'):'')+'</option>').reverse().join('')
 $('#notice').textContent='OpenFEMA Disaster Declarations Summaries v2 · See Data health for receipt times. '+notice
 $('#print').onclick=()=>window.print()
 
@@ -113,7 +135,7 @@ function showShipping(w,key,place,span){
   explanation+=' '+leaders.join(' and ')+(leaders.length===1?' has':' have')+' the highest local rank ('+pct(best)+'). Each location uses its own history.'
  }
  let html='<div class="tabs">'+Object.entries(marine).map(([id,m])=>'<a class="button '+(id===key?'active':'')+'" href="'+shippingLink(w,id,0,span)+'">'+m.title+'</a>').join('')+'</div>'
- html+=hero('Logistics · US container shipping · '+range(w),title,explanation+' '+note,
+ html+=hero('Logistics · US container shipping · '+range(w),title,explanation+' '+note+' '+interpretation(key),
   [[pct(current),'Percentile · '+locations[place]],[change(w),'Change in rank vs. last week'],[row?.[0]??'—','BTS observation date']])
  html+='<div class="filters"><label>Location<select id="location">'+options(locations)+'</select></label><label>Chart and table<select id="period">'+options({all:'All weeks',...Object.fromEntries([...new Set(W.map(t=>t.d.slice(0,4)))].map(y=>[y,y]))})+'</select></label><a class="button" href="'+shippingLink(last,key,place)+'">Latest · '+points[last.d][0]+'</a></div>'
  html+='<h2>'+locations[place]+' · Weekly percentile</h2><p class="muted">Select a bar for that week. The outline marks your selection. Grey dashes show gaps.</p>'
@@ -122,11 +144,14 @@ function showShipping(w,key,place,span){
   return '<a href="'+shippingLink(t,key,place,span)+'" '+(t===w?'aria-current="date"':'')+' title="'+label+'" aria-label="'+label+'"><i class="'+(v==null?'absent':'')+'" style="height:'+(v??0)+'%"></i></a>'
  }).join('')+'</div><div class="row"><small>'+rangeWeeks[0].d+'</small><small>'+shown.length+' / '+rangeWeeks.length+' weeks</small><small>'+rangeWeeks.at(-1).d+'</small></div></div>'
  if(locations.length>1){
-  html+='<h2>Compare locations · '+w.d+'</h2>'+table(['Location','Rank','Weekly change'],locations.map((name,j)=>'<tr class="'+(j===place?'selected':'')+'"><th scope="row"><a href="'+shippingLink(w,key,j,span)+'">'+name+'</a></th><td>'+pct(value(w,j))+'</td><td>'+change(w,j)+'</td></tr>').join(''))
+  for(const [j,delta] of (w.local?.[key]||[]).entries()){
+   if(delta!==null)html+='<p class="note">'+locations[j+1]+' minus national rank · '+signed(delta)+' points on '+row[0]+'. '+credit('bts_'+key)+'</p>'
+  }
+  html+='<h2>Compare locations · '+w.d+'</h2>'+table(['Location','Rank','Weekly change','Credit'],locations.map((name,j)=>'<tr class="'+(j===place?'selected':'')+'"><th scope="row"><a href="'+shippingLink(w,key,j,span)+'">'+name+'</a></th><td>'+pct(value(w,j))+'</td><td>'+change(w,j)+'</td><td>'+credit('bts_'+key)+'</td></tr>').join(''))
  }
  html+='<div class="note"><b>How to read this chart</b><p>We compare each reading with the same measure and location in 2023–25. We count half of ties and exclude the selected week. '+(row?'This rank uses '+n+' reference weeks. ':'')+'Changes are percentile points. Shipping provides context. <a href="#area/'+w.d+'/LOG">Rail dwell sets the Logistics flag</a>.</p>'+
   '<p>Source · <a href="https://data.bts.gov/d/y5ut-ibwt">BTS Supply Chain and Freight Indicators</a> · Snapshot '+snapshots.shipping+'. MAD calculated these ranks from US Maritime Administration statistics. <a href="https://github.com/dullroar/mad-index/blob/main/DESIGN.md#container-shipping">Method and credits</a></p></div>'
- html+='<h2>Weekly history · '+locations[place]+'</h2>'+table(['Monday','BTS date','Percentile','Weekly change'],rangeWeeks.slice().reverse().map(t=>'<tr class="'+(t===w?'selected':'')+'"><th scope="row"><a href="'+shippingLink(t,key,place,span)+'">'+t.d+'</a></th><td>'+(points[t.d]?.[0]??'—')+'</td><td>'+pct(value(t))+'</td><td>'+change(t)+'</td></tr>').join(''))
+ html+='<h2>Weekly history · '+locations[place]+'</h2>'+table(['Monday','BTS date','Percentile','Weekly change','Credit'],rangeWeeks.slice().reverse().map(t=>'<tr class="'+(t===w?'selected':'')+'"><th scope="row"><a href="'+shippingLink(t,key,place,span)+'">'+t.d+'</a></th><td>'+(points[t.d]?.[0]??'—')+'</td><td>'+pct(value(t))+'</td><td>'+change(t)+'</td><td>'+credit('bts_'+key)+'</td></tr>').join(''))
  html+='<details><summary>What about tankers and time at berth?</summary><p>The <a href="https://www.bts.gov/ports">weekly port dashboard</a> covers tanker and container ship calls and time at berth. These are separate from the container ship indicators above. We have no verified weekly export of that series.</p><p>In the <a href="https://www.bts.gov/data-spotlight/live-monitoring-tanker-vessel-calls-us-ports">BTS and Trabus Technologies snapshot</a> for April 4, 2025 (Figure 1), Los Angeles and Long Beach had three times as many tankers at anchor as at berth. A single snapshot cannot establish a trend or a wait time.</p></details>'
  $('main').innerHTML=html
  $('#location').value=place
@@ -167,7 +192,7 @@ function showHealth(w,key,year){
  const what=hospital?(key==='icu'||key==='inpatient'?'Share of beds occupied on Wednesday.':'Weekly new admissions per 100,000 people.')+
   ' A higher rank means a higher US reading relative to 2023–25.':'Each reporting jurisdiction counts once per week. Participation and reporting dates vary. This count cannot measure national incidence.'
  const gapNote=!selected?' No entry for this week.':value(w)!=null?'':hospital?' Rank withheld. Check reporting coverage and data availability.':' No positive entries. The total is unknown.'
- let html=hero('Health · Week ending Saturday '+saturday(w),measures[key],what+gapNote,
+ let html=hero('Health · Week ending Saturday '+saturday(w),measures[key],what+gapNote+' '+interpretation(key)+(hospital?' '+interpretation('reporting'):''),
   [[display(w),metric],[detail(w),secondary],[shown.length+' / '+weeks.length,'Weeks with readings']])
  const years=Object.fromEntries([...new Set(W.map(t=>t.d.slice(0,4)))].map(y=>[y,y]))
  html+='<p class="fresh"><a href="#area/'+w.d+'/HLT">Health score · Inpatient occupancy</a> · '+(w.kind==='No edition'?'No seven-area edition':flag(w.cells.HLT))+'</p>'
@@ -183,8 +208,8 @@ function showHealth(w,key,year){
   '<p>Recent reports can change. Inpatient occupancy gives Health one vote. The other six Health measures give context. <a href="https://github.com/dullroar/mad-index/blob/main/DESIGN.md#health">Method and limits</a></p></div>'
  html+='<p><b>International notices</b> · <a href="https://www.who.int/emergencies/disease-outbreak-news/">WHO</a> · <a href="https://www.ecdc.europa.eu/en/current-threats">ECDC</a> · These notices can share sources. They do not measure US hospital pressure.</p>'
  html+='<details><summary>U.S. Disease Tracker credit and license</summary><a href="https://github.com/USDiseaseTracker/USDT">USDT repository</a> · <a href="https://github.com/USDiseaseTracker/USDT/blob/main/data/README.md">Data documentation</a><pre style="white-space:pre-wrap">MIT License\n\nCopyright (c) 2026 USDiseaseTracker\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n</pre></details>'
- html+='<h2>Weekly history</h2>'+table(['Monday','Week ending',metric,secondary],weeks.slice().reverse().map(t=>'<tr class="'+(t===w?'selected':'')+'"><th scope="row"><a href="'+healthLink(t,key,year)+'">'+t.d+'</a></th><td>'+saturday(t)+'</td><td>'+display(t)+'</td><td>'+detail(t)+'</td></tr>').join(''))
- $('main').innerHTML=html
+ html+='<h2>Weekly history</h2>'+table(['Monday','Week ending',metric,secondary,'Credit'],weeks.slice().reverse().map(t=>'<tr class="'+(t===w?'selected':'')+'"><th scope="row"><a href="'+healthLink(t,key,year)+'">'+t.d+'</a></th><td>'+saturday(t)+'</td><td>'+display(t)+'</td><td>'+detail(t)+'</td><td>'+credit(hospital?'cdc_hrd':'usdt')+'</td></tr>').join(''))
+ $('main').innerHTML=html+slicePanel(w)
  $('#measure').value=key
  $('#measure').onchange=e=>{location.hash=healthLink(w,e.target.value,year)}
  $('#period').value=year
@@ -197,19 +222,20 @@ function showHealth(w,key,year){
 
 function showCatalog(link,group){
  const groups={'':'All areas',Shipping:'Shipping',...names}
- if(Object.hasOwn(groups,group)) Object.assign(sourceFilters,{group,state:'',query:''})
+ if(Object.hasOwn(groups,group)) Object.assign(sourceFilters,{group,state:'',query:'',region:'',license:''})
+ const filterOptions=key=>options({'':'All',...Object.fromEntries([...new Set(catalog.map(s=>s[key]))].sort().map(v=>[v,v]))})
  const states=['Weekly','Historical','Candidate','Evidence only','Link only','On hold']
- $('main').innerHTML=hero('Source directory','What we track','Seven measures count toward review. Explore other sources for context, their reporting schedules and the checks they still need.',
+ $('main').innerHTML=hero('Source directory','What we track','Rail, declarations, diesel and hospitals measure US systems. CISA selects known exploited vulnerabilities. This selection can reflect US priorities and does not represent all attacks. Check shared providers before inferring independent confirmation.',
  [[catalog.length,'Sources reviewed'],[catalog.filter(s=>s.shipping).length,'Shipping sources'],[ids.length,'Weekly measures']])+
- '<div class="filters"><label>Search sources<input type="search" id="query" placeholder="Try shipping, ports or diesel"></label><label>Area or topic<select id="group">'+options(groups)+'</select></label><label>Use<select id="state">'+options({'':'All uses',...Object.fromEntries(states.map(x=>[x,x]))})+'</select></label><button id="reset">Clear</button></div>'+
+ '<div class="filters"><label>Search sources<input type="search" id="query" placeholder="Try shipping, ports or diesel"></label><label>Area or topic<select id="group">'+options(groups)+'</select></label><label>Use<select id="state">'+options({'':'All uses',...Object.fromEntries(states.map(x=>[x,x]))})+'</select></label><label>Observation region<select id="region">'+filterOptions('region')+'</select></label><label>License<select id="license">'+filterOptions('license')+'</select></label><button id="reset">Clear</button></div>'+
  '<p class="muted" role="status" id="count"></p><div class="cards" id="matches"></div>'
  function update(){
-  const {query,group,state}=sourceFilters
-  const hits=catalog.filter(s=>(!group||(group==='Shipping'?s.shipping:s.area===group))&&(!state||s.status===state)&&
-   [s.publisher,s.measure,s.id,names[s.area],s.shipping?'shipping maritime':''].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
+  const {query,group,state,region,license}=sourceFilters
+  const hits=catalog.filter(s=>(!region||s.region===region)&&(!license||s.license===license)&&(!group||(group==='Shipping'?s.shipping:s.area===group))&&(!state||s.status===state)&&
+   [s.publisher,s.jurisdiction,s.upstream,s.measure,s.id,names[s.area],s.shipping?'shipping maritime':''].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
   hits.sort((a,b)=>states.indexOf(a.status)-states.indexOf(b.status))
   $('#count').textContent=hits.length+' of '+catalog.length+' sources. '+(hits.length?'Expand a card for the source and its limits.':'Try clearing a filter.')
-  $('#matches').innerHTML=hits.map(s=>'<details><summary><span class="flag '+(s.status==='Weekly'?'':s.status==='On hold'?'watch':'gap')+'">'+s.status+'</span> '+s.publisher+'<b>'+s.measure+'</b><small>'+names[s.area]+(s.shipping?' · Shipping':'')+' · '+s.cadence+'</small></summary><p>'+s.review+'</p><a href="'+s.url+'" target="_blank" rel="noopener noreferrer">Open source ↗</a>'+
+  $('#matches').innerHTML=hits.map(s=>'<details><summary><span class="flag '+(s.status==='Weekly'?'':s.status==='On hold'?'watch':'gap')+'">'+s.status+'</span> '+s.publisher+'<b>'+s.measure+'</b><small>'+names[s.area]+(s.shipping?' · Shipping':'')+' · '+s.cadence+'</small></summary><p>'+s.review+'</p><p>Publisher jurisdiction · '+s.jurisdiction+'<br>Observation region · '+s.region+'<br>Upstream · '+s.upstream+'<br>Reviewed '+s.reviewed+' · '+s.use+'<br>License · '+(s.evidence==='Unknown'?'Unknown': '<a href="'+s.evidence+'">'+s.license+'</a>')+'</p><a href="'+s.url+'" target="_blank" rel="noopener noreferrer">Open source ↗</a>'+
    (s.status==='Weekly'?' · <a href="'+link('area',undefined,s.area)+'">Weekly readings</a>':s.status==='Historical'&&s.shipping?' · <a href="'+shippingLink(lastMarine(s.id.slice(4)),s.id.slice(4))+'">Shipping analysis</a>':s.status==='Historical'&&s.area==='HLT'?' · <a href="'+sourceLink(s.id==='usdt'?'measles':'inpatient')+'">Health analysis</a>':s.status==='Historical'?' · <a href="'+link('comparison',compareWeeks.at(-1),'Kp')+'">Historical readings</a>':'')+'</details>').join('')
  }
  for(const key of Object.keys(sourceFilters)){
@@ -221,8 +247,53 @@ function showCatalog(link,group){
  update()
 }
 
+function historyDetail(calendar,rows,w,anchor,mode,link){
+ const hit=c=>c.high||(mode==='elevated'&&c.watch)
+ const included=new Set(calendar)
+ const anchors=new Set(rows)
+ const median=values=>{
+  if(!values.length)return '—'
+  const a=values.sort((a,b)=>a-b),i=Math.floor(a.length/2)
+  return pct((a[i]+a[a.length-1-i])/2)
+ }
+ const stats=ids.map(k=>{
+  const list=calendar.map(t=>anchors.has(t)?t.cells[k]:null)
+  const valid=list.filter(Boolean)
+  let run=0,longest=0
+  for(const c of list){run=c?.high?run+1:0;longest=Math.max(longest,run)}
+  return '<tr><th scope="row">'+names[k]+'<br>'+credit(k)+'</th><td>'+valid.filter(c=>c.high).length+'</td><td>'+valid.filter(c=>c.watch).length+'</td><td>'+valid.length+' / '+calendar.length+'</td><td>'+longest+'</td><td>'+median(valid.map(c=>c.p))+'</td></tr>'
+ }).join('')
+ const offsets=[-1,0,1,2]
+ const pairs=ids.filter(k=>k!==anchor).map(k=>'<tr><th scope="row">'+names[k]+'<br>'+credit(k)+'</th>'+offsets.map(lag=>{
+  let n=0,both=0
+  for(const t of rows){
+   const pair=t.windows?.[lag]
+   if(!pair)continue
+   const [j,valid]=pair,u=W[j],x=t.cells[anchor],y=u.cells[k]
+   if(!included.has(u)||!x||!y||!valid.includes(anchor)||!valid.includes(k))continue
+   n++
+   if(hit(x)&&hit(y))both++
+  }
+  return '<td>'+(n?both+' / '+n:'— / 0')+'</td>'
+ }).join('')+'</tr>').join('')
+ const plots=ids.map(k=>'<div><b>'+names[k]+'</b> · '+credit(k)+'<div class="bars">'+calendar.map(t=>{
+  const c=t.cells[k],label=t.d+' · '+names[k]+' · '+(c?'rank '+rank(c):t.kind==='No edition'?t.kind:'Missing')
+  return '<a href="'+link('area',t,k)+'" aria-label="'+label+'" title="'+label+'" '+(w===t?'aria-current="date"':'')+'><i class="'+(!c?'absent':'')+'" style="height:'+(c?.p||0)+'%"></i></a>'
+ }).join('')+'</div></div>').join('')
+ const moves=ids.map(k=>{
+  const c=w.cells[k],v=c?.changes[0]
+  return '<tr><th scope="row"><a href="'+link('area',w,k)+'">'+names[k]+'</a><br>'+credit(k)+'</th><td>'+rank(c)+'</td><td>'+(c?'<meter min="0" max="100" value="'+c.p+'">'+rank(c)+'</meter>':'')+'</td><td>'+signed(v)+'</td><td>'+(v!=null?'<meter min="-100" max="100" value="'+v+'">'+signed(v)+'</meter>':'')+'</td></tr>'
+ }).join('')
+ return '<h2><a href="'+link('brief',w)+'">'+w.d+' · Rank and movement</a></h2>'+table(['Area','Rank','0 to 100','Weekly change','−100 to +100'],moves)+
+ '<details><summary>Aligned calendar · all readings in date range</summary><p>Rank 0–100. Grey dashes mark gaps. Select a bar for the reading. Use All calendar weeks for the text table.</p><div class="aligned">'+plots+'</div></details>'+
+ '<details><summary>Period totals and joint readings · '+names[anchor]+'</summary><p>Filtered sample only. Interim editions · '+rows.filter(t=>t.kind==='Interim').length+'. Partial when weeks are hidden or missing. Coverage uses all weeks in the selected dates.</p>'+
+ table(['Area','High','Watch','Coverage','Longest High run','Median rank'],stats)+
+ '<p>Joint hits / eligible pairs for '+credit(anchor)+' and each other area. '+(mode==='high'?'High only':'Watch or higher')+'. Filters select anchor weeks. Offsets are calendar weeks within range. Gaps break pairs. Timing cannot establish a cause.</p>'+
+ table(['Area',...offsets.map(n=>'Week '+(n>0?'+':'')+n)],pairs)+'</details>'
+}
+
 function showHistory(link,w){
- $('main').innerHTML='<div id="summary"></div><div class="filters"><label>From<input id="from" type="date" min="2025-01-01" max="'+W.at(-1).d+'"></label><label>Through<input id="to" type="date" min="2025-01-01" max="'+W.at(-1).d+'"></label><label>Area<select id="area">'+options({'':'All areas',...Object.fromEntries(ids.map(id=>[id,names[id]]))})+'</select></label><label>Show<select id="status">'+options({published:'Published readings',all:'All calendar weeks',high:'High',watch:'Watch',gap:'Missing readings',review:'Three or more highs',uncertain:'Uncertain',none:'No edition'})+'</select></label><button id="reset">Clear</button></div><div id="matrix"></div>'
+ $('main').innerHTML='<div id="summary"></div><div class="filters"><label>From<input id="from" type="date" min="2025-01-01" max="'+W.at(-1).d+'"></label><label>Through<input id="to" type="date" min="2025-01-01" max="'+W.at(-1).d+'"></label><label>Area<select id="area">'+options({'':'All areas',...Object.fromEntries(ids.map(id=>[id,names[id]]))})+'</select></label><label>Show<select id="status">'+options({published:'Published readings',all:'All calendar weeks',high:'High',watch:'Watch',gap:'Missing readings',review:'Three or more highs',uncertain:'Uncertain',none:'No edition'})+'</select></label><label>Pair threshold<select id="pairMode"><option value="high">High</option><option value="elevated">Watch or higher</option></select></label><button id="reset">Clear</button></div><div id="matrix"></div>'
  function update(){
   const {from,to,area,status}=historyFilters
   const keys=area?[area]:ids
@@ -245,13 +316,15 @@ function showHistory(link,w){
    $('#summary').insertAdjacentHTML('beforeend','<p class="fresh">Seven-area coverage begins '+editions[0].d+'. Choose All calendar weeks to see gaps from January 2025.</p>')
   }
   $('#matrix').innerHTML=!rows.length?'<p class="note">No matching weeks. Change the dates or clear the filters.</p>':legend+table(['Monday',...keys.map(id=>names[id]),'High'],rows.map(t=>{
-   const head='<tr class="'+(w===t?'selected':'')+'"><th scope="row"><a href="'+link('brief',t)+'">'+t.d+'</a></th>'
+   const head='<tr class="'+(w===t?'selected':'')+'"><th scope="row"><a href="'+link('brief',t)+'">'+t.d+'</a>'+(t.kind==='Interim'?' · Interim':'')+'</th>'
    if(t.kind==='No edition')return head+'<td colspan="'+(keys.length+1)+'">No edition'+(t.comparison?' · <a href="'+link('comparison',t)+'">Earlier study</a>':'')+'</td></tr>'
    return head+keys.map(id=>{
     const x=t.cells[id]
-    return '<td><a href="'+link('area',t,id)+'" class="heat '+cls(x)+'" aria-label="'+t.d+' '+names[id]+' '+(x?rank(x):'missing')+'">'+(x?(x.high?'H ':x.watch?'W ':'')+rank(x):'Missing')+'</a></td>'
+    return '<td><a href="'+link('area',t,id)+'" class="heat '+cls(x)+'" aria-label="'+t.d+' '+names[id]+' '+(x?rank(x):'missing')+'">'+(x?(x.high?'H ':x.watch?'W ':'')+rank(x):'Missing')+'</a><br>'+credit(id)+'</td>'
    }).join('')+'<td>'+bounds(t)+'</td></tr>'
   }).join(''),'matrix')
+  const calendar=W.filter(t=>t.d>=from&&(!to||t.d<=to))
+  if(calendar.length)$('#matrix').insertAdjacentHTML('beforeend',historyDetail(calendar,shown,w,area||'FIN',$('#pairMode').value,link))
   if(!['all','published','high','watch'].includes(status))return
   const studyKeys=Object.keys(comparisonNames).filter(id=>!area||area===id)
   const past=compareWeeks.filter(t=>t.d>=from&&(!to||t.d<=to)&&studyKeys.some(id=>status==='all'||status==='published'||t.comparison[id].band===status)).reverse()
@@ -259,10 +332,11 @@ function showHistory(link,w){
   $('#summary').insertAdjacentHTML('beforeend','<p class="fresh"><a href="#earlier" id="jumpStudy">See '+past.length+' weeks from the earlier study ↓</a> · Separate ranks for the same date filter. Only published seven-area editions count above.</p>')
   $('#matrix').insertAdjacentHTML('beforeend','<h2 id="earlier" tabindex="-1">Earlier study</h2><p>Space weather is a separate measure. It cannot fill a gap in disaster declarations.</p>'+table(['Monday',...studyKeys.map(id=>comparisonNames[id])],past.map(t=>'<tr><th scope="row">'+t.d+'</th>'+studyKeys.map(id=>{
    const x=t.comparison[id]
-   return '<td><a class="heat '+(x.band==='high'?'hot':x.band==='watch'?'watch':'')+'" href="'+link('comparison',t,id)+'">'+(x.band==='high'?'H ':x.band==='watch'?'W ':'')+x.rank.toFixed(2)+'</a></td>'
+   return '<td><a class="heat '+(x.band==='high'?'hot':x.band==='watch'?'watch':'')+'" href="'+link('comparison',t,id)+'">'+(x.band==='high'?'H ':x.band==='watch'?'W ':'')+x.rank.toFixed(2)+'</a><br>'+credit(id==='Kp'?'gfz_nowcast':id)+'</td>'
   }).join('')+'</tr>').join(''),'matrix'))
   $('#jumpStudy').onclick=e=>{e.preventDefault();$('#earlier').focus()}
  }
+ $('#pairMode').onchange=update
  for(const key of Object.keys(historyFilters)){
   const el=$('#'+key)
   el.value=historyFilters[key]
@@ -275,6 +349,117 @@ function showHistory(link,w){
  update()
 }
 
+function referencePanel(w){
+ const result=summaries[w.d]
+ if(!result)return '<p class="muted">2023–25 review frequency, joint counts and distribution summaries unavailable. The sample cannot estimate a false alarm rate.</p>'
+ const {histogram,incomplete,pairs,at_least,selected,common,participation,series}=result
+ return '<details><summary>2023–25 · How often did readings reach this count?</summary><p>At least '+selected+' highs · '+at_least.join('–')+' of 156 weeks. Complete weeks with 0, 1, 2, 3+ highs · '+histogram.join(' / ')+'. Incomplete · definite '+incomplete.definite+', possible '+incomplete.possible+', excluded '+incomplete.excluded+'.</p>'+
+ '<p>Participation ratio · '+pct(participation)+' over '+common+' complete weeks. This describes correlation only. It cannot measure independence or false alarms.</p>'+
+ table(['Pair','Joint highs / eligible'],Object.entries(pairs).map(([pair,v])=>'<tr><th>'+pair+'<br>'+pair.split('-').map(credit).join(' · ')+'</th><td>'+v.join(' / ')+'</td></tr>').join(''))+
+ Object.entries(series).map(([k,v])=>'<p>'+credit(k)+' · '+A[k][1]+'</p><div class="legend">'+Object.entries(v.strip||{}).map(([q,x])=>'<span class="flag">'+(isNaN(q)?q:'P'+q)+' '+pct(x)+'</span>').join('')+'</div><p>Scaled distance '+pct(v.distance)+' · multiple '+pct(v.multiple)+' · absolute change rank '+pct(v.absolute_change_rank)+' · seasonal peers '+v.seasonal_n+', rank '+pct(v.seasonal_rank)+', difference '+pct(v.seasonal_delta)+'</p>').join('')+'</details>'
+}
+function slicePanel(w){
+ const rows=slices.filter(row=>row.week===w.d)
+ const descriptions={rsv:'RSV · change per 100,000 and reporting %. No level or rank.',
+  kev:'KEV · known ransomware links among additions. A bulk date has five or more. Unknown is unresolved.',
+  ofr:'OFR · mean contributions in FSI points. Do not add regions to categories.',
+  gpr:'Caldara and Iacoviello (2022) · mean news index points for acts and threats. Coverage can rise without events.'}
+ return '<details><summary>Additional context · '+rows.length+' reviewed slices</summary>'+
+  Object.entries(descriptions).map(([key,text])=>{
+   const row=rows.find(r=>r.series===key)
+   return '<p>'+text+' '+(row?row.credit+' · '+row.license+' · <code>'+JSON.stringify(row.values).replaceAll('<','&lt;')+'</code>':'Withheld pending field and vintage review.')+'</p>'
+  }).join('')+'<p>Carrier, FEMA, product and regional comparisons need separate review.</p></details>'
+}
+const interpretation=k=>{
+ const v=definitions[k==='inpatient'?'HLT':k]
+ return v.meaning+'. '+v.limit+'. '+v.example
+}
+const signed=n=>n==null?'Unavailable':(n>0?'+':'')+n.toFixed(2)
+const interval=pair=>[...new Set(pair.map(pct))].join('–')
+const guidance=latest.brief.guidance
+const escapeText=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const canonical='https://dullroar.github.io/mad-index/'
+function download(doc,fmt){
+ const header=['Week','Through','Edition','Cutoff UTC','Method','Revision','Coverage','High bounds','Watch','Review','Area','Reading','Units','Rank','Band','Status','Receipt or snapshot','Interpretation','Credit','License','Source','Limits','Guidance','Checklist','Notice']
+ const rows=Object.entries(doc.areas).map(([k,a])=>{
+  const c=a.reading
+  return [doc.d,doc.end,doc.kind,doc.cutoff,doc.method,doc.revision,doc.n+'/7',doc.bounds.join('–'),doc.watch.join(' '),doc.review,k,c?.x,a.definition.unit,c?.p,!c?'Missing':c.high?'High rank':c.watch?'Watch':'Below 85',a.status,k==='HLT'?doc.hospital_snapshot:c?.at,interpretation(k),a.credit,a.license,a.source,doc.limits,doc.guidance,doc.checklist,doc.notice]
+ })
+ const csv=x=>{
+  const value=String(x??'')
+  return '"'+(typeof x==='string'&&/^\s*[=+\-@]/.test(value)?"'":'')+value.replaceAll('"','""')+'"'
+ }
+ const md=x=>escapeText(x??'').replace(/[\\|*_`\[\]]/g,'\\$&')
+ let data=JSON.stringify(doc,null,2)
+ if(fmt==='csv')data=[header,...rows].map(row=>row.map(csv).join(',')).join('\r\n')+'\r\n'
+ if(fmt==='md')data='# MAD · '+doc.d+'\n\n'+[header,header.map(()=>'---'),...rows].map(row=>'| '+row.map(md).join(' | ')+' |').join('\n')+'\n\nReview owner role ____  \nDecision time UTC ____\n'
+ const a=document.createElement('a')
+ a.download='mad-'+doc.d+'.'+fmt
+ a.href=URL.createObjectURL(new Blob([data],{type:'text/plain;charset=utf-8'}))
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+function printBrief(doc){
+ const p=$('.paper')
+ document.body.classList.toggle('printBrief',!!doc)
+ p.innerHTML=''
+ if(!doc)return
+ p.innerHTML='<h1>MAD · '+doc.method+' · '+doc.kind+' · '+doc.d+' – '+doc.end+'</h1><p>'+doc.review+' · '+doc.n+'/7 reporting · High '+doc.bounds.join('–')+' · Watch '+(doc.watch.join(', ')||'none')+' · '+doc.notes.join(' · ')+'</p>'+
+ table(['Area','Value','Rank','Status','Interpretation and credit'],Object.entries(doc.areas).map(([k,a])=>'<tr><th>'+names[k]+'</th><td>'+(a.reading?num(a.reading.x,k):'—')+' '+a.definition.unit+'</td><td>'+rank(a.reading)+'</td><td>'+flag(a.reading)+'</td><td>'+interpretation(k)+' '+credit(k)+'</td></tr>').join(''))+
+ '<p>'+doc.guidance+' '+doc.limits+'</p><p>'+doc.checklist+'</p><p>Owner role __________ Decision time UTC __________</p><p>Health snapshot '+doc.hospital_snapshot+' · Cutoff '+(doc.cutoff||'Retrospective')+'</p><code>'+doc.revision+'</code><p>'+escapeText(doc.notice)+'</p>'
+}
+function insights(w){
+ const summary=w.risers.map(k=>names[k]+' '+signed(w.cells[k].changes[0])).join(', ')
+ return '<p class="note">'+guidance+'<br>Fastest rise · '+(summary||'No comparable increase')+
+  (w.notes.length?'<br>'+w.notes.join(' · '):'')+'</p>'+
+  '<details><summary>Movement and persistence · '+w.review+'</summary><p>Descriptive only. Tail Stress (upper-tail concentration) '+interval(w.tail)+' / 100. Top-three mean '+interval(w.top)+'. Bounds use 0 and 100 for gaps. Lower ranks can still matter.</p>'+
+  table(['Area','1 week','4 weeks','Rolling − fixed','High / observed · 13 weeks','Gaps','Context'],ids.map(k=>{
+   const c=w.cells[k],f=w.frequency[k]
+   const notes=c?[c.near?'Near 90':'',c.sensitive?'Reference sensitive':'',c.watchRun?'Watch or higher ×3':'',c.new?'New High':'',c.persistent?'Persistent High':'',c.run?'High run '+c.run:''].filter(Boolean).join(' · '):''
+   return '<tr><th scope="row">'+names[k]+'<br>'+credit(k)+'</th>'+(c?c.changes.map(v=>'<td>'+signed(v)+(v!=null&&Math.abs(v)>=15?' · jump':'')+'</td>').join('')+'<td>'+signed(c.spread)+'</td><td>'+f.join(' / ')+'</td><td>'+(13-f[1])+'</td><td>'+notes+'</td>':'<td colspan="3">Missing</td><td>'+f.join(' / ')+'</td><td>'+(13-f[1])+'</td><td>Run ended</td>')+'</tr>'
+  }).join(''))+'<p>Changes are rank points. Near 90 marks 87.5–92.5 for context only. Rolling sensitivity uses displayed bands or a gap of at least 15. Ties in displayed ranks can reflect rounding. Reference tie counts are unavailable.</p></details>'
+}
+function showDaily(){
+ const now=Date.now(),today=new Date(now).toISOString().slice(0,10)
+ const start=new Date(today+'T00:00:00Z')
+ start.setUTCDate(start.getUTCDate()-(start.getUTCDay()+6)%7)
+ const monday=start.toISOString().slice(0,10)
+ const rows=pulse.items,series=[...new Set(rows.map(r=>r.series))]
+ const age=r=>Math.floor((Date.parse(today)-Date.parse(r.through))/86400000)
+ const fresh=r=>now<Date.parse(r.checked)?'Clock before check':now>=Date.parse(r.expires)?'Expired':now>Date.parse(r.expected)?'Update due':'Within release window'
+ const week=pulse.periods[monday]
+ const latest=series.map(id=>rows.findLast(r=>r.series===id))
+ const active=r=>r.alert&&r.alert!=='Onset unknown'&&fresh(r)==='Within release window'
+ let html=hero('Provisional / Intra-week · '+today+' UTC','Daily Pulse',
+   rows.length?'Only complete comparable windows can have ranks. Check timing before acting. Daily observations never change weekly votes.':'Daily observations unavailable on this copy. No approved hosted release is present. A gap says nothing about conditions.',
+   [[series.length,'Series on this copy'],[rows.length?latest.filter(active).length:'—','Active alerts'],[(week?.complete??0)+' / 7','Complete weekly inputs this week']])
+ html+='<p class="note">No weekly prediction. Overlapping windows share observations. A missed run cannot refresh a static page. <a href="'+canonical+'#daily">Check the canonical page</a> · <a href="https://github.com/dullroar/mad-index/actions">Check run history</a></p>'
+ for(const [day,period] of Object.entries(pulse.periods)){
+  if(period.bounds)html+='<p class="note">Week of '+day+' · '+period.complete+'/7 complete. Conditional High count '+period.bounds.join('–')+' if these inputs hold. No weekly review alert.</p>'
+ }
+ if(pulse.revisions)html+='<p>Build revisions · <code>'+escapeText(JSON.stringify(pulse.revisions))+'</code></p>'
+ html+='<h2>Week of '+monday+' · partial reports only</h2>'+table(['Area','Available context','Weekly input'],ids.map(k=>{
+  const matches=latest.filter(r=>r.definition.area===k&&r.through>=monday&&r.through<=today)
+  return '<tr><th>'+names[k]+'</th><td>'+(matches.map(r=>r.series+' · '+r.state+' · '+r.credit+' · '+r.license).join('<br>')||'Unavailable')+'</td><td>'+(week?.areas[k]==null?'Incomplete':'Complete')+'</td></tr>'
+ }).join(''))
+ for(const r of latest){
+  const spec=r.definition,history=rows.filter(x=>x.series===r.series),good=history.findLast(x=>x.state==='complete')
+  const trend=Array.from({length:14},(_,j)=>{
+   const day=new Date(Date.parse(today)-(13-j)*86400000).toISOString().slice(0,10)
+   const x=history.find(t=>t.through===day)
+   return [day,x?.state==='complete'?x.value:null]
+  })
+  const vals=trend.map(t=>t[1]).filter(v=>v!=null),min=Math.min(...vals),max=Math.max(...vals)
+  html+='<h2>'+r.series+' · '+r.state+'</h2><p><a href="'+spec.url+'">'+r.credit+'</a> · '+r.license+' · '+spec.footprint+' · '+spec.meaning+' · '+spec.limit+'</p>'+
+   '<div class="note">'+fresh(r)+' · through '+r.through+' · '+age(r)+' days old · '+r.window+' · '+(r.value??'Unavailable')+' '+spec.unit+
+   '<br>1 day '+signed(r.changes[0])+' · 7 days '+signed(r.changes[1])+' · rank '+pct(r.rank)+' · '+r.weeks+' reference weeks · ties '+(r.ties??'unknown')+
+   '<br>'+(active(r)?'Active · ':'')+(r.alert||'No confirmed alert')+' · '+spec.mechanism+'</div>'+
+   '<p>Issued '+(r.issued||'unknown')+' · first seen '+r.initial+' · checked '+r.checked+' · reviewed '+r.reviewed+' · expected '+r.expected+' · expires '+r.expires+' · last complete '+(good?.through||'unknown')+'</p>'+
+   '<div class="bars" role="img" aria-label="'+trend.map(([d,v])=>d+' '+(v??'gap')).join(', ')+'">'+trend.map(([d,v])=>'<a title="'+d+' · '+(v??'Gap')+'"><i class="'+(v==null?'absent':'')+'" style="height:'+(v==null?0:5+95*(v-min)/(max-min||1))+'%"></i></a>').join('')+'</div>'+
+   '<details><summary>14-day trend and revision log</summary>'+table(['Through','State','Seen','Value','Rank','Credit'],history.flatMap(x=>[...x.revisions,x]).map(x=>'<tr><th>'+x.through+'</th><td>'+x.state+(x.significant?' · changed':'')+'</td><td>'+x.seen+'</td><td>'+(x.value??'—')+'</td><td>'+pct(x.rank)+'</td><td>'+x.credit+' · '+x.license+'</td></tr>').join(''))+'</details>'
+ }
+ $('main').innerHTML=html
+}
 function render(){
  let [view,d,k,group,index,period]=location.hash.slice(1).split('/')
  if(!Object.hasOwn(titles,view))view='brief'
@@ -293,7 +478,7 @@ function render(){
  const link=(page,t=w,id=k)=>'#'+page+'/'+t.d+'/'+id
  const span=(maritime||care)&&year===w.d.slice(0,4)?year:'all'
  const jump=t=>{location.hash=care?healthLink(t,signal,span):maritime?shippingLink(t,measure,place,span):link(view,t)}
- $('.controls').hidden=view==='trial'||view==='sources'
+ $('.controls').hidden=view==='trial'||view==='sources'||view==='daily'
  $('#feedback').href='https://github.com/dullroar/mad-index/issues/new?title='+encodeURIComponent('Dashboard feedback · '+titles[view]+($('.controls').hidden?'':' · '+w.d))+'&body='+encodeURIComponent('What I expected to see\n\nWhat I saw instead\n\nPlease omit personal or sensitive information.')
  for(const option of $('#week').options){
   option.hidden=study&&!compareWeeks.some(t=>t.d===option.value)
@@ -306,6 +491,8 @@ function render(){
  $('#prev').onclick=()=>jump(weeks[i-1]);$('#next').onclick=()=>jump(weeks[i+1])
  $('nav').innerHTML=Object.entries(titles).map(([v,t])=>'<a '+(v===view?'aria-current="page"':'')+' href="'+link(v)+'">'+t+'</a>').join('')
  document.title=titles[view]+' · '+w.d+' · MAD Index'
+ printBrief(null)
+ if(view==='daily')return showDaily()
  if(care)return showHealth(w,signal,span)
  if(maritime)return showShipping(w,measure,place,span)
  if(view==='sources')return showCatalog(link,group)
@@ -317,6 +504,7 @@ function render(){
  const areaLink=id=>'<a href="'+link('area',w,id)+'">'+names[id]+'</a>'
  const shipping='<a href="'+link('sources')+'/Shipping">Shipping sources</a>'
  const related=id=>'<a href="'+link('sources',w,id)+'/'+id+'">All '+names[id].toLowerCase()+' sources</a>'
+ printBrief(view==='brief'?w.brief:null)
  const noEdition=w.kind==='No edition'
  const label=(w.kind==='Friday edition'?'Seven-area score · Friday inputs plus Health snapshot':w.kind)+' · '+range(w)
  const missing='No seven-area edition was published for this week. Individual source reports can still be available.'
@@ -331,29 +519,31 @@ function render(){
   html+='<p class="note">These 49 historical weeks use a separate roster and never add votes to the weekly monitor. Source · '+(k==='Kp'?'<a href="https://kp.gfz.de/en/">GFZ</a>':source(k))+'</p>'
   html+=table(['Monday',unit,'Rank','Status'],compareWeeks.slice().reverse().map(t=>{
    const v=t.comparison[k]
-   return '<tr class="'+(t===w?'selected':'')+'"><th scope="row"><a href="'+link('comparison',t)+'">'+t.d+'</a></th><td>'+num(v.value,k)+'</td><td>'+v.rank.toFixed(2)+'</td><td>'+flag({high:v.band==='high',watch:v.band==='watch'})+'</td></tr>'
+   return '<tr class="'+(t===w?'selected':'')+'"><th scope="row"><a href="'+link('comparison',t)+'">'+t.d+'</a><br>'+credit(k==='Kp'?'gfz_nowcast':k)+'</th><td>'+num(v.value,k)+'</td><td>'+v.rank.toFixed(2)+'</td><td>'+flag({high:v.band==='high',watch:v.band==='watch'})+'</td></tr>'
   }).join(''))
  }else if(view==='brief'){
   const peak=w.peak[0]
   const heading=!w.n?'No readings available':w.high.length===1?names[w.high[0]]+' was the only observed high':w.high.length?w.high.length+' areas reached the high threshold':'No observed highs'
   const summary=w.high.length>=3?'Review this week. ':uncertain(w)?'Missing readings could change the review decision. ':'Below the three-area review threshold. '
   const readings=w.high.map(id=>id==='HLT'?'Health · Inpatient occupancy ranked '+rank(w.cells[id]):names[id]+' · '+num(w.cells[id].x,id)+' '+A[id][1]).join(' / ')
-  html=noEdition?hero(label,'No published edition',missing):hero(label,heading,summary+readings,[[w.n+' / '+ids.length,'Areas reporting'],[bounds(w),'Possible high count'],[rank(w.cells[peak]),peak?'Peak · '+w.peak.map(id=>names[id]).join(' & '):'Peak rank']])
+  html=noEdition?hero(label,'No published edition',missing):hero(label,heading,summary+readings,[[w.n+' / '+ids.length,'Areas reporting'],[w.high.length,'High rank'],[w.watch.length,'Watch'],[bounds(w),'Possible high count'],[rank(w.cells[peak]),peak?'Peak · '+w.peak.map(id=>names[id]).join(' & '):'Peak rank']])
   html+='<p class="fresh">Latest published week ends <a href="'+link('brief',latest)+'">'+latest.end+'</a> · Calendar through '+W.at(-1).end+' · <a href="'+link('trial')+'">Collection schedule</a> · <a href="'+shippingLink(lastMarine('waiting'))+'">Latest shipping analysis</a> · <a href="'+sourceLink('inpatient')+'">Latest Health analysis</a> · '+shipping+'</p>'
   if(!noEdition){
-   html+='<h2>What changed this week</h2><p class="muted">Select an area or a trend bar for the measurement, source and comparisons.</p>'
+   html+=insights(w)+referencePanel(w)+'<h2>What changed this week</h2><p class="muted">Select an area or a trend bar for the measurement, source and comparisons.</p>'
    html+=table(['Area','Reading','Weekly change','Last 8 weeks','Rank','Status'],ids.slice().sort((l,r)=>(w.cells[r]?.p??-1)-(w.cells[l]?.p??-1)).map(id=>{
     const x=w.cells[id]
-    return '<tr><th scope="row">'+areaLink(id)+'</th><td>'+(x?num(x.x,id)+' <small>'+A[id][1]+'</small>':'—')+'</td><td>'+diff(x,id)+'</td><td>'+trend(id)+'</td><td><b>'+rank(x)+'</b></td><td>'+flag(x)+'</td></tr>'
+    return '<tr><th scope="row"><span title="'+interpretation(id)+'">'+areaLink(id)+'</span><br>'+credit(id)+'</th><td>'+(x?num(x.x,id)+' <small>'+A[id][1]+'</small>':'—')+'</td><td>'+diff(x,id)+'</td><td>'+trend(id)+'</td><td><b>'+rank(x)+'</b></td><td>'+flag(x)+'</td></tr>'
    }).join(''),'brief')
    html+=legend+gap(w)+'<p class="muted">Changes compare consecutive weeks. Energy and Health changes use percentage points (pp).</p>'
   }
-  html+=shippingSummary(w)
+  if(w.kind==='Interim')html+='<p class="note">'+(w.correction?'Correction':'First release')+' · Reviewed '+w.reviewed+' · Cutoff '+w.cutoff+' · Health snapshot '+snapshots.hospital+'<br>'+Object.entries(w.releases.at(-1).provenance).map(([k,p])=>names[k]+' · '+p.timing).join(' / ')+'</p>'
+  if(!noEdition)html+='<div class="filters">'+['csv','json','md'].map(fmt=>'<button data-format="'+fmt+'">Download '+fmt.toUpperCase()+'</button>').join('')+'<button id="board">Print brief</button><a href="'+canonical+'feed.xml">Atom</a><a href="'+canonical+'latest.json">Latest JSON</a></div><p class="fresh">'+w.brief.checklist+'</p><details><summary>Edition details</summary><p>'+w.brief.limits+'</p><code>'+w.brief.revision+'</code>'+ids.map(k=>'<p><b>'+names[k]+'</b> · '+w.brief.areas[k].status+' · '+interpretation(k)+'</p>').join('')+'</details>'
+  html+=shippingSummary(w)+slicePanel(w)
   if(noEdition)html+='<div class="note"><b>Health · US hospital pressure</b><div class="legend">'+Object.keys(HLT.hospital).map(key=>'<a href="'+healthLink(w,key)+'">'+measures[key]+' <b>'+pct(healthPoints(key)[w.d]?.[0])+'</b></a>').join('')+'</div><small>Percentiles for the week ending '+saturday(w)+'. A dash means no eligible reading. <a href="'+healthLink(w,'measles')+'">Explore disease reports</a></small></div>'
   html+='<p class="note"><b>Beyond the seven readings</b> · '+shipping+' include port calls, time at berth and maritime passages. Only US rail dwell counts toward Logistics. <a href="'+link('sources')+'">Explore all '+catalog.length+' sources →</a></p>'+earlier
  }else if(view==='area'){
   html='<div class="tabs">'+ids.map(id=>'<a href="'+link('area',w,id)+'" class="button '+(id===k?'active':'')+'">'+names[id]+'</a>').join('')+'</div>'
-  html+=hero(label,a[0],noEdition?missing:a[3],noEdition?[]:[[c?num(c.x,k):'Missing',a[1]],[rank(c),'Fixed rank'],[diff(c,k),'Weekly change'],[c?c.run:'—','Consecutive high weeks']])
+  html+=hero(label,a[0],noEdition?missing:a[3]+' '+interpretation(k),noEdition?[]:[[c?num(c.x,k):'Missing',a[1]],[rank(c),'Fixed rank'],[diff(c,k),'Weekly change'],[c?c.run:'—','Consecutive high weeks']])
   html+=(k==='LOG'&&!noEdition&&!c?gap(w):'')+'<p class="note">'+source(k)+(k==='HLT'?' · Snapshot '+snapshots.hospital:c?' · Retrieved '+receipt(c)+' UTC':'')+' · '+related(k)+(k==='LOG'?' · '+shipping:'')+'</p>'
   if(k==='LOG')html+=shippingSummary(w)
   if(k==='HLT'){
@@ -364,7 +554,7 @@ function render(){
   html+=legend+table(['Monday',a[1],'Change','Fixed rank',k==='HLT'?'Hospitals reporting':'Rolling rank','Status'],editions.slice().reverse().map(t=>{
    const x=t.cells[k],coverage=healthPoints('inpatient')[t.d]?.[1]
    const extra=k==='HLT'?(coverage==null?'—':coverage.toFixed(2)+'%'):(x?.rolling?.toFixed(2)??'—')
-   return '<tr class="'+(t===w?'selected':'')+'"><th scope="row"><a href="'+link('area',t)+'">'+t.d+'</a></th><td>'+(x?num(x.x,k):'—')+'</td><td>'+diff(x,k)+'</td><td>'+rank(x)+'</td><td>'+extra+'</td><td>'+flag(x)+'</td></tr>'
+   return '<tr class="'+(t===w?'selected':'')+'"><th scope="row"><a href="'+link('area',t)+'">'+t.d+'</a><br>'+credit(k)+'</th><td>'+(x?num(x.x,k):'—')+'</td><td>'+diff(x,k)+'</td><td>'+rank(x)+'</td><td>'+extra+'</td><td>'+flag(x)+'</td></tr>'
   }).join(''))
 }else if(view==='trial'){
 const first=Date.UTC(2027,2,5,18),step=7*86400000
@@ -373,6 +563,11 @@ const early=slots.map(t=>t-9*step)
 const elapsed=arr=>arr.filter(t=>Date.now()>=t).length
 const stamp=t=>new Date(t).toISOString().slice(0,10)
 html='<div class="trial">'+hero('T6/1 reliability study · March 5 – April 23, 2027','Can we report by Friday?', 'The original study requires five of six readings by 18:00 UTC on at least seven Fridays. The seven-area dashboard adds the latest eligible Health reading. Later revisions do not change the study results.',[[elapsed(slots)+' / 8','Deadlines elapsed'],[trial.length+' / 8','Weeks reviewed'],[trial.filter(t=>Object.values(t.areas).filter(Boolean).length>=5).length+' / 8','Weeks with five or more readings']])+'</div>'
+html+='<h2>Interim · independent weekly reviews</h2><p>No Interim week enters the eight trial slots. Health alone cannot create an edition.</p>'
+html+=table(['Monday','Cutoff · 18:00 UTC','Review'],Array.from({length:10},(_,j)=>{
+ const end=Date.UTC(2026,11,25,18)+step*j,d=stamp(end-11*86400000),row=W.find(t=>t.d===d&&t.kind==='Interim')
+ return '<tr><th>'+d+'</th><td>'+stamp(end)+'</td><td>'+(row?'<a href="#brief/'+d+'/CYB">Interim · '+row.reviewed+(row.correction?' · Correction':'')+'</a>':Date.now()<end?'Scheduled':'No edition')+'</td></tr>'
+}).join(''))
 html+='<h2>Scheduled weeks</h2><p>Expand a reviewed week for its readings. A pending week is not a zero. A calendar date alone cannot prove a successful collection.</p>'
 slots.forEach((t,j)=>{
 const row=trial[j],start=stamp(t-11*86400000)
@@ -380,16 +575,18 @@ const state=row?Object.values(row.areas).filter(Boolean).length+' / 6 reporting'
 const caption=stamp(t)+' · '+state
 html+=row?'<details><summary>'+caption+'</summary><a href="#brief/'+start+'/CYB">Open seven-area brief</a><p>Observation week starting '+start+' UTC.</p>'+table(['Area','Reading','Rank','Status','Receipt UTC'],Object.keys(row.areas).map(id=>{
 const x=row.areas[id]
-return '<tr><th scope="row">'+A[id][0]+'</th>'+(x?'<td>'+num(x.value,id)+' '+A[id][1]+'</td><td>'+x.rank.toFixed(2)+'</td><td>'+x.band+'</td><td>'+x.at+'</td>':'<td colspan="4">Missing</td>')+'</tr>'}).join(''))+'</details>':'<p class="note">'+caption+' · Week of '+start+'</p>'
+return '<tr><th scope="row">'+A[id][0]+'<br>'+credit(id)+'</th>'+(x?'<td>'+num(x.value,id)+' '+A[id][1]+'</td><td>'+x.rank.toFixed(2)+'</td><td>'+x.band+'</td><td>'+x.at+'</td>':'<td colspan="4">Missing</td>')+'</tr>'}).join(''))+'</details>':'<p class="note">'+caption+' · Week of '+start+'</p>'
 })
 html+='<h2>Health and Shipping</h2><p>We check weekly reports twice daily. New readings and revisions go through review separately from Friday editions.</p><h2>Earlier studies</h2><p>Two separate comparisons have Friday deadlines from January 1 to February 19, 2027. '+elapsed(early)+' of 8 calendar deadlines have passed for each. Their methods differ, so their results stay separate.</p><h2>Sources</h2><p>'+ids.map(source).join(' · ')+'</p><p class="muted">OpenFEMA v2 dates appear with each reported count. The historical diesel data use the December 15, 2026 release.</p>'
  }else{
   html=hero('Data health · '+range(w),noEdition?'No published edition':w.n+' of '+ids.length+' areas reporting',noEdition?missing:'Receipt times show when we obtained the data. Historical snapshots cannot prove that a reading arrived by its original Friday cutoff.',
    [[editions.filter(t=>t.n===ids.length).length+' / '+editions.length,'Complete editions'],[editions.reduce((n,t)=>n+ids.length-t.n,0),'Missing readings'],[W.length-editions.length,'Weeks without an edition']])
-  html+='<h2>Source checks</h2>'+table(['Area','Selected week','Published coverage','Reference weeks','Receipt UTC or snapshot'],ids.map(id=>'<tr><th scope="row">'+areaLink(id)+'</th><td>'+(noEdition?'No edition':w.cells[id]?'Observed':'Missing')+'</td><td>'+editions.filter(t=>t.cells[id]).length+' / '+editions.length+'</td><td>'+A[id][5]+'</td><td>'+(id==='HLT'&&w.cells[id]?snapshots.hospital+' snapshot':receipt(w.cells[id]))+'</td></tr>').join(''))
+  html+='<h2>Source checks</h2>'+table(['Area','Selected week','Published coverage','Reference weeks','Receipt UTC or snapshot'],ids.map(id=>'<tr><th scope="row">'+areaLink(id)+'<br>'+credit(id)+'</th><td>'+(noEdition?'No edition':w.cells[id]?'Observed':'Missing')+'</td><td>'+editions.filter(t=>t.cells[id]).length+' / '+editions.length+'</td><td>'+A[id][5]+'</td><td>'+(id==='HLT'&&w.cells[id]?snapshots.hospital+' snapshot':receipt(w.cells[id]))+'</td></tr>').join(''))
   html+=(noEdition?'':gap(w))+'<h2>Attribution and receipts</h2><p>Each area gets one vote. Ranks count reference weeks below the current reading plus half of ties. Network remains unscored. <a href="'+link('sources')+'">Read the source directory</a>.</p>'+ids.map(id=>'<details><summary>'+names[id]+' · '+A[id][2]+'</summary><p>'+A[id][3]+' '+source(id)+'</p></details>').join('')+'<p class="muted">Public collector revision · __VERSION__</p>'
  }
  $('main').innerHTML=html
+ for(const button of document.querySelectorAll('[data-format]'))button.onclick=()=>download(w.brief,button.dataset.format)
+ if($('#board'))$('#board').onclick=()=>window.print()
 }
 addEventListener('hashchange',()=>{render();window.scrollTo(0,0)})
 render()

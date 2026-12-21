@@ -21,8 +21,9 @@ a service outage.
 ## What each area measures
 
 Each observation runs from Monday through Sunday in UTC unless the
-source uses the reporting period below. A higher reading has the same
-direction in every row.
+source uses the reporting period below. A higher reading cannot reduce its rank against the same
+reference. Harm depends on the measure and exposure. Diesel fell 13.73%
+over four weeks on December 7. Its zero rank does not imply safety.
 
 | Area | Measurement and source | What to keep in mind |
 | --- | --- | --- |
@@ -210,3 +211,72 @@ The public files supply weekly aggregates and analytical ranks. You can
 rebuild the display from those inputs. Recomputing ranks from the original
 feeds also requires the dated reference observations and permission to use
 them. No provider archive or underlying market feed ships with the page.
+
+## Source scope
+
+The December 21 directory separates publisher jurisdiction, observation
+region and shared inputs. Four votes describe US systems. They measure
+rail, disaster declarations, diesel and hospital occupancy. CISA selects
+known exploited vulnerabilities. That selection can reflect US priorities.
+The catalog gives a review date, use and license evidence or an explicit
+unknown. Retain credit and license with derived rows in each format.
+Directory filters and the code license confer no data rights.
+
+## Weekly context
+
+RSV has no percentile. Compare only adjacent eligible admissions rates. A missing field leaves the four hospital ranks intact.
+
+## History filters
+
+Use the date range for the aligned calendar and choose an anchor area
+(default Finance). Status selects anchor weeks for joint hits. Compare
+with the other area's observation one week before, in the same week,
+or one or two weeks later. Require both readings and both series in
+any intervening week. Report the actual pair denominator. The selected
+sample cannot estimate long-run frequency or causation. Local shipping
+differences of at least 25 rank points use one complete dated panel.
+
+## Review frequency
+
+Count complete weeks separately from definite, possible and excluded
+reviews with gaps. Report joint highs over paired observations. The
+participation ratio is squared trace divided by trace of the squared
+Spearman correlation matrix. Require 104 complete weeks with variation
+in every area. Never weight votes with this diagnostic. No historical
+summary is authorized in this release.
+
+## Review a brief
+
+Check missing reports, common causes, proximity to thresholds,
+persistence, regional exposure and independent confirmation. Record
+the owner role, decision time and leadership message privately.
+Subscribe to [Atom](https://dullroar.github.io/mad-index/feed.xml)
+or read the [latest brief](https://dullroar.github.io/mad-index/latest.json).
+A changed revision under an existing week ID updates that week.
+
+## Optional Interim editions
+
+Use interim.json for ten Monday slots from 2026-12-14 through 2027-02-15.
+Keep missing slots visible on the schedule. Import reviewed aggregates
+only by PR. Match the existing six trial cell fields and append releases
+with increasing UTC review times after Friday 18:00 (Monday plus 11 days).
+Each nonempty projection needs an explicit area grant for its date,
+review, eligible T7/1 reference, snapshot digest and receipt timing.
+Label receipts after cutoff as reconstructed. Keep prior releases,
+show the current Health snapshot separately and leave trial.json intact.
+No Interim input is approved yet.
+
+## Daily Pulse
+
+Read the provisional banner, age, coverage and last good date together.
+A clock before the last check or after expiry cannot confirm an alert.
+An offline copy cannot know a later job outcome. Daily windows can
+overlap. A partial week cannot establish a complete weekly rank.
+
+## Reading a candidate change
+
+More catalog entries can reflect reporting. A yield spread can move
+in either direction as short rates change. Neither predicts default.
+Earthquake counts include separate aftershocks. An impact estimate can
+be withdrawn. A change in daily euro-area stress can mask a local move.
+None of these candidates supplies a live reading here.

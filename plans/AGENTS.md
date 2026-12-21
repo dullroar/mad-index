@@ -21,6 +21,8 @@ Read the list. Open only the plans whose "Read me when" line matches your task.
 
 * [completion/plan.md](./completion/plan.md)
   Read me when: you need to qualify the six MAD domains, validate the method, run private shadow editions or release and maintain the index.
+* [erm-review/plan.md](./erm-review/plan.md)
+  Read me when: reviewing the weekly brief, Interim editions or Daily Pulse. Live activation is pending.
 * [for-each-plan/plan.md](./for-each-plan/plan.md)
   Read me when: you want to see the format of a plan. (Template only. Copy this folder to start a plan.)
 * [provisional-domains/plan.md](./provisional-domains/plan.md)

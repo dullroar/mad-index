@@ -1,0 +1,365 @@
+{
+  "schema": "mad-brief/2",
+  "weekly": {
+    "d": "2026-12-07",
+    "end": "2026-12-13",
+    "kind": "Historical",
+    "n": 7,
+    "high": [
+      "CYB",
+      "HLT"
+    ],
+    "watch": [],
+    "bounds": [
+      2,
+      2
+    ],
+    "review": "Below threshold",
+    "tail": [
+      48.7,
+      48.7
+    ],
+    "top": [
+      81.88,
+      81.88
+    ],
+    "notes": [
+      "Hospital reporting close to 80%"
+    ],
+    "reporting": 80.04,
+    "risers": [
+      "CYB"
+    ],
+    "frequency": {
+      "FIN": [
+        0,
+        8
+      ],
+      "CYB": [
+        5,
+        8
+      ],
+      "LOG": [
+        0,
+        7
+      ],
+      "HAZ": [
+        1,
+        8
+      ],
+      "GEO": [
+        1,
+        8
+      ],
+      "ENE": [
+        0,
+        8
+      ],
+      "HLT": [
+        1,
+        8
+      ]
+    },
+    "schema": "mad-weekly/1",
+    "method": "T7/1",
+    "reference": "2023–25",
+    "guidance": "High means the reading ranks at least 90 against its own history. Three highs prompt a review. Check the measure and your exposure before judging the impact.",
+    "limits": "Experimental. Gaps widen bounds. Later snapshots can revise scores. No loss forecast.",
+    "checklist": "Check common causes, threshold proximity, persistence, regions and independent official reports. Prepare a leadership message. Record owner role and decision time UTC privately.",
+    "notice": "This product uses the Federal Emergency Management Agency’s OpenFEMA API, but is not endorsed by FEMA. The Federal Government or FEMA cannot vouch for the data or analyses derived from these data after the data have been retrieved from the Agency's website(s).",
+    "hospital_snapshot": "2026-12-21",
+    "cutoff": null,
+    "areas": {
+      "FIN": {
+        "reading": {
+          "x": -1.48,
+          "p": 49.03,
+          "rolling": 75.32,
+          "at": "2026-12-19T16:08:43Z",
+          "high": false,
+          "watch": false,
+          "run": 0,
+          "delta": 0.38,
+          "changes": [
+            18.06,
+            15.48
+          ],
+          "watchRun": false,
+          "new": false,
+          "persistent": false,
+          "frequency": [
+            0,
+            8
+          ],
+          "spread": 26.29,
+          "sensitive": true,
+          "near": false
+        },
+        "status": "Below High",
+        "definition": {
+          "unit": "FSI points",
+          "window": "Trading week",
+          "meaning": "Higher mean global stress index",
+          "limit": "Check funding exposure",
+          "example": "A rise from −2 to −1 can mask local relief.",
+          "tail": "upper",
+          "role": "vote",
+          "reference": "2023–25"
+        },
+        "credit": "Office of Financial Research",
+        "source": "https://www.financialresearch.gov/financial-stress-index/",
+        "license": "Unknown"
+      },
+      "CYB": {
+        "reading": {
+          "x": 12.0,
+          "p": 99.04,
+          "rolling": 96.77,
+          "at": "2026-12-19T16:08:42Z",
+          "high": true,
+          "watch": false,
+          "run": 1,
+          "delta": 8.0,
+          "changes": [
+            42.63,
+            0.0
+          ],
+          "watchRun": false,
+          "new": false,
+          "persistent": true,
+          "frequency": [
+            5,
+            8
+          ],
+          "spread": -2.27,
+          "sensitive": false,
+          "near": false
+        },
+        "status": "First crossing",
+        "definition": {
+          "unit": "KEV additions",
+          "window": "Monday–Sunday",
+          "meaning": "More distinct KEV additions",
+          "limit": "Check relevance and timing",
+          "example": "A batch can reflect a reporting change.",
+          "tail": "upper",
+          "role": "vote",
+          "reference": "2023–25"
+        },
+        "credit": "CISA · CC0 1.0",
+        "source": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+        "license": "CC0 1.0"
+      },
+      "LOG": {
+        "reading": {
+          "x": 21.06,
+          "p": 15.38,
+          "rolling": 18.83,
+          "at": "2026-12-20T00:28:34Z",
+          "high": false,
+          "watch": false,
+          "run": 0,
+          "delta": -0.49,
+          "changes": [
+            -8.98,
+            -21.8
+          ],
+          "watchRun": false,
+          "new": false,
+          "persistent": false,
+          "frequency": [
+            0,
+            7
+          ],
+          "spread": 3.45,
+          "sensitive": false,
+          "near": false
+        },
+        "status": "Below High",
+        "definition": {
+          "unit": "hours",
+          "window": "Saturday–Friday",
+          "meaning": "Longer four-carrier mean dwell",
+          "limit": "Check traffic mix",
+          "example": "Short dwell can follow a collapse in traffic.",
+          "tail": "upper",
+          "role": "vote",
+          "reference": "2023–25"
+        },
+        "credit": "Surface Transportation Board · EP 724 · Carrier submissions",
+        "source": "https://www.stb.gov/reports-data/rail-service-data/",
+        "license": "Unknown"
+      },
+      "HAZ": {
+        "reading": {
+          "x": 0.0,
+          "p": 12.34,
+          "rolling": 14.84,
+          "at": "2026-12-20T18:18:07Z",
+          "high": false,
+          "watch": false,
+          "run": 0,
+          "delta": -10.0,
+          "changes": [
+            -85.06,
+            0.0
+          ],
+          "watchRun": false,
+          "new": false,
+          "persistent": false,
+          "frequency": [
+            1,
+            8
+          ],
+          "spread": 2.5,
+          "sensitive": false,
+          "near": false
+        },
+        "status": "Below High",
+        "definition": {
+          "unit": "declarations",
+          "window": "Declaration week",
+          "meaning": "More distinct US declarations",
+          "limit": "Check incident dates",
+          "example": "One severe event may have no declaration yet.",
+          "tail": "upper",
+          "role": "vote",
+          "reference": "2023–25"
+        },
+        "credit": "OpenFEMA v2",
+        "source": "https://www.fema.gov/api/open/v2/DisasterDeclarationsSummaries",
+        "license": "OpenFEMA terms"
+      },
+      "GEO": {
+        "reading": {
+          "x": 131.41,
+          "p": 55.13,
+          "rolling": 35.48,
+          "at": "2026-12-20T01:53:38Z",
+          "high": false,
+          "watch": false,
+          "run": 0,
+          "delta": 10.26,
+          "changes": [
+            13.46,
+            4.49
+          ],
+          "watchRun": false,
+          "new": false,
+          "persistent": false,
+          "frequency": [
+            1,
+            8
+          ],
+          "spread": -19.65,
+          "sensitive": true,
+          "near": false
+        },
+        "status": "Below High",
+        "definition": {
+          "unit": "GPR points",
+          "window": "Seven days",
+          "meaning": "Greater mean press attention",
+          "limit": "Check threats and actual events",
+          "example": "More coverage need not mean more events.",
+          "tail": "upper",
+          "role": "vote",
+          "reference": "2023–25"
+        },
+        "credit": "Dario Caldara and Matteo Iacoviello (2022), Measuring Geopolitical Risk · CC BY 4.0",
+        "source": "https://www.matteoiacoviello.com/gpr.htm",
+        "license": "CC BY 4.0"
+      },
+      "ENE": {
+        "reading": {
+          "x": -13.73,
+          "p": 0.0,
+          "rolling": 0.0,
+          "at": "2026-12-20T18:13:34Z",
+          "high": false,
+          "watch": false,
+          "run": 0,
+          "delta": -0.73,
+          "changes": [
+            0.0,
+            -55.13
+          ],
+          "watchRun": false,
+          "new": false,
+          "persistent": false,
+          "frequency": [
+            0,
+            8
+          ],
+          "spread": 0.0,
+          "sensitive": false,
+          "near": false
+        },
+        "status": "Below High",
+        "definition": {
+          "unit": "% over 4 weeks",
+          "window": "Four Mondays apart",
+          "meaning": "Larger signed diesel change",
+          "limit": "Check buyers and producers separately",
+          "example": "A smaller decline ranks higher. A steep fall can rank zero.",
+          "tail": "either",
+          "role": "vote",
+          "reference": "2023–25"
+        },
+        "credit": "U.S. Energy Information Administration",
+        "source": "https://www.eia.gov/dnav/pet/hist_xls/EMD_EPD2D_PTE_NUS_DPGw.xls",
+        "license": "Unknown"
+      },
+      "HLT": {
+        "reading": {
+          "x": 2.53,
+          "p": 91.47,
+          "rolling": null,
+          "at": null,
+          "high": true,
+          "watch": false,
+          "run": 1,
+          "delta": 0.27,
+          "changes": [
+            2.32,
+            23.25
+          ],
+          "watchRun": false,
+          "new": true,
+          "persistent": false,
+          "frequency": [
+            1,
+            8
+          ],
+          "spread": null,
+          "sensitive": false,
+          "near": true
+        },
+        "status": "First crossing",
+        "definition": {
+          "unit": "pp vs. median occupancy",
+          "window": "Wednesday",
+          "meaning": "Higher occupancy relative to the median",
+          "limit": "Check reporting and spare capacity",
+          "example": "Bed closures can increase occupancy without more patients.",
+          "tail": "upper",
+          "role": "vote",
+          "reference": "2023–25"
+        },
+        "credit": "CDC · NHSN weekly hospital data",
+        "source": "https://data.cdc.gov/d/ua7e-t2fy",
+        "license": "US public domain"
+      }
+    },
+    "gaps": [],
+    "updated": "2026-12-21T00:00:00Z",
+    "revision": "1b7d5eec8c9029aaef3f3d110190e3000df2e3d668635ff8d4386cc1dcf07811"
+  },
+  "daily": {
+    "schema": "mad-pulse/1",
+    "provisional": true,
+    "items": [],
+    "revisions": null,
+    "periods": {}
+  }
+}

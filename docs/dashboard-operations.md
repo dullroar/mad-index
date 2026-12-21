@@ -32,7 +32,7 @@ python -m unittest discover -s tests -p 'test_dashboard*.py'
    digest of collector code, scripts, source contracts, operations and
    methodology files. Any such change invalidates stale output. This
    checks the build. It cannot certify new measurements or source rights.
-5. A merge to main publishes only the verified HTML to GitHub Pages.
+5. A merge to main publishes the verified HTML, latest.json and feed.xml to GitHub Pages.
    The local publisher checks the website default branch against the
    merged page. If the copy differs, it opens a website PR. Website
    deployment follows the normal site process. Leave site navigation alone.
@@ -127,3 +127,91 @@ Keep the collection runtime and its seal unchanged. A changed template,
 unexpected fields, a changed study seal or a failed GitHub request
 requires review. Use the local task history and publisher log.
 Never run unreviewed PR code with access to study files or credentials.
+
+## Weekly context
+
+Keep slices.json empty until an independent field and vintage review authorizes each digest. Remove or re-review a dependent slice before a snapshot change. See [withheld fields](validation/rights/erm-fields.md). Additional endpoints require qualification.
+
+## Upgrade the public publisher
+
+After merge, stage the reviewed public code and inputs separately from
+the sealed trial. Run the three-file check and compare an offline build.
+Run a read-only check with STOP, then test with synthetic trial rows
+in isolation. Keep the previous version available for rollback.
+Only the approved operator can switch jobs. A stale file or an output
+of 500,000 bytes or more stops publication. Recheck size with all
+18 upcoming weeks and daily retention before activation. The site
+mirror still receives HTML alone. Subscription links go to Pages.
+
+## Optional Interim editions
+
+Use interim.json for ten Monday slots from 2026-12-14 through 2027-02-15.
+Keep missing slots visible on the schedule. Import reviewed aggregates
+only by PR. Match the existing six trial cell fields and append releases
+with increasing UTC review times after Friday 18:00 (Monday plus 11 days).
+Each nonempty projection needs an explicit area grant for its date,
+review, eligible T7/1 reference, snapshot digest and receipt timing.
+Label receipts after cutoff as reconstructed. Keep prior releases,
+show the current Health snapshot separately and leave trial.json intact.
+No Interim input is approved yet.
+
+## Provisional data
+
+Keep daily.json empty on main. Only a validated separate payload can
+supply the combined Pages build. Never copy that payload into a weekly
+PR or the website mirror. Verify freshness in run history as well as
+the published observation window. No hosted route is approved.
+
+## Source boundaries
+
+[Hosted decisions](validation/rights/erm-public.md) withhold all new
+requests. Local approved updates still retain replay bytes. For a
+future hosted review use an explicit allowlist, memory-only processing
+and independent terms checks before data. A permission failure stops
+that route. Never publish a failed measurement as zero. SEC, NOAA and
+EPSS need separate approved contracts before adapter work.
+
+## Hosted rehearsal and recovery
+
+The hosted refresh is disabled. No hosted collector is registered.
+Do not change the pinned runtime. Keep the existing local monitor,
+trial, STOP file and website mirror under their present ownership.
+
+1. Obtain separate operator approval for each endpoint, budget, terms
+   digest, units, calendar, scope, allowed derivation and delay. Review
+   a code change to register only those adapters. Check the source matrix.
+   Rehearse in isolation with read-only credentials. Check the empty,
+   data-only daily-data branch and restrict its writers. Its only file
+   is dashboard-src/daily.json. Never check out or run code from it.
+2. Check the repository controls before authorizing activation.
+   MAD_REFRESH_ACTIVE must equal true for collection and data writes.
+   MAD_REFRESH_STOP set to true stops hosted refresh and Pages. Cancel
+   running jobs too. The local STOP file cannot stop a hosted job.
+   The main branch remains the only code owner for manual runs.
+3. Check the 13:30 and 22:30 UTC targets against actual run times.
+   Check the last successful scheduled run independently of a data
+   change. A delayed start, failure and missed run differ. Use Actions
+   history and the last published window. Never backdate a receipt.
+4. Verify the aggregate handoff. Cap each JSON payload at 85,000
+   bytes before base64 encoding. Only the daily writer advances its
+   data ref. Compare the expected parent, exact tree, contents and
+   fast-forward result. A competing update stops the run. Rebuild
+   on the current main and data heads after any conflict. Verify that
+   all three canonical files match. The next run retries a missing or
+   stale deployment without an empty commit.
+5. Review monitor changes in a PR with checks on the exact head.
+   Confirm the first real weekly change and the HTML-only site copy.
+   Only then transfer monitor responsibility. Leave the trial and
+   website under local control. Never have two active monitor writers.
+6. On a rights change, stop the affected publication and review prior
+   output. To roll back, stop hosted jobs, reconcile proposals, restore
+   the reviewed weekly build and last permitted data through review,
+   verify offline replay and resume one approved writer. Record both
+   deployment and collection lag. Do not infer a live check from CI.
+
+## Publication paths
+
+The merged weekly page and website mirror use reviewed inputs only.
+The optional combined Pages build identifies the code and daily data
+revisions. New daily data can never change the weekly brief. Hosted
+refresh remains disabled pending a separately approved rehearsal.

@@ -25,10 +25,18 @@ Read the list. Run only the scripts whose "Run me when" line matches your task.
   Run me when: never directly. Other scripts in this folder import it.
 * [dashboard.py](./dashboard.py)
   Run me when: gatherers, public inputs, or the weekly dashboard change.
+* [dashboard_daily.py](./dashboard_daily.py)
+  Run me when: validating provisional observations and their revision history.
 * [dashboard_monitor.py](./dashboard_monitor.py)
   Run me when: updating or replaying the Health and Shipping dashboard analyses.
 * [dashboard_publish.py](./dashboard_publish.py)
   Run me when: the signed-in publisher checks for reviewed dashboard changes.
+* [dashboard_reference.py](./dashboard_reference.py)
+  Run me when: reducing approved weekly reference inputs offline.
+* [dashboard_refresh.py](./dashboard_refresh.py)
+  Run me when: rehearsing a hosted refresh or packaging reviewed Pages files.
+* [dashboard_slices.py](./dashboard_slices.py)
+  Run me when: testing unscored weekly context from approved snapshots.
 * [dashboard_trial.py](./dashboard_trial.py)
   Run me when: I project elapsed T6 trial weeks for the weekly dashboard.
 * [install_hooks.sh](./install_hooks.sh)
