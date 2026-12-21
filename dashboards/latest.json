@@ -66,7 +66,7 @@
     "guidance": "High means the reading ranks at least 90 against its own history. Three highs prompt a review. Check the measure and your exposure before judging the impact.",
     "limits": "Experimental. Gaps widen bounds. Later snapshots can revise scores. No loss forecast.",
     "checklist": "Check common causes, threshold proximity, persistence, regions and independent official reports. Prepare a leadership message. Record owner role and decision time UTC privately.",
-    "notice": "This product uses the Federal Emergency Management Agency’s OpenFEMA API, but is not endorsed by FEMA. The Federal Government or FEMA cannot vouch for the data or analyses derived from these data after the data have been retrieved from the Agency's website(s).",
+    "notice": "This product uses the Federal Emergency Management Agency’s OpenFEMA API, but is not endorsed by FEMA. The Federal Government or FEMA cannot vouch for the data or analyses derived from these data after the data have been retrieved from the Agency's website(s). Source: CDC. The original NHSN data are available free at https://data.cdc.gov/d/ua7e-t2fy. MAD calculates the comparisons. Use of CDC data and links does not imply endorsement by CDC, ATSDR, HHS or the U.S. Government.",
     "hospital_snapshot": "2026-12-21",
     "cutoff": null,
     "areas": {
@@ -266,7 +266,7 @@
           "role": "vote",
           "reference": "2023–25"
         },
-        "credit": "Dario Caldara and Matteo Iacoviello (2022), Measuring Geopolitical Risk · CC BY 4.0",
+        "credit": "Caldara, Dario and Matteo Iacoviello (2022), “Measuring Geopolitical Risk,” American Economic Review, April, 112(4), pp.1194-1225. MAD weekly means and ranks · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/",
         "source": "https://www.matteoiacoviello.com/gpr.htm",
         "license": "CC BY 4.0"
       },
@@ -346,14 +346,14 @@
           "role": "vote",
           "reference": "2023–25"
         },
-        "credit": "CDC · NHSN weekly hospital data",
+        "credit": "Source: CDC · NHSN weekly hospital data",
         "source": "https://data.cdc.gov/d/ua7e-t2fy",
         "license": "US public domain"
       }
     },
     "gaps": [],
     "updated": "2026-12-21T00:00:00Z",
-    "revision": "1b7d5eec8c9029aaef3f3d110190e3000df2e3d668635ff8d4386cc1dcf07811"
+    "revision": "4a17eee7f8cdfa4fe279598bf9fa8a0a35096104f7fe88f9327882a4b44f2ee8"
   },
   "daily": {
     "schema": "mad-pulse/1",

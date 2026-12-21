@@ -1,7 +1,7 @@
 ---
 id: 12-activation
 status: pending
-depends_on: [11-schedule]
+depends_on: [11b-registration]
 touches:
   - plans/erm-review/records/activation.md
   - docs/dashboard-operations.md
@@ -42,3 +42,14 @@ data ref, automatic deployment rehearsal, real weekly change, external
 mirror check or operator rollback evidence. Keep local jobs intact.
 Use the [operator procedure](../../../docs/dashboard-operations.md#hosted-rehearsal-and-recovery)
 after separate approval. Offline tests do not satisfy this gate.
+
+2026-12-21 · The owner authorized Step 12. See the
+[activation review](../records/activation.md) for the public baseline,
+read-only publisher check, recovery simulations and remaining live gates.
+The website copy differs from the weekly build. Keep the local writer.
+
+2026-12-21 · The owner retired website publication. Use only the
+canonical Pages files. Do not update or remove the old site copy.
+Keep weekly PRs local. Leave hosted weekly verification pending.
+The operator approved the data-only branch and daily activation after
+verification. See the [registration step](11b-registration.md).

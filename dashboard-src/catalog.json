@@ -742,7 +742,7 @@
     "area": "CYB",
     "status": "Weekly",
     "shipping": false,
-    "publisher": "CISA",
+    "publisher": "CISA Known Exploited Vulnerabilities Catalog",
     "measure": "Catalog scope, distinct CVEs by dateAdded",
     "cadence": "Event updates, usually US business hours",
     "review": "Require complete catalog and compare curation/backfills.",
@@ -750,7 +750,7 @@
     "jurisdiction": "US",
     "region": "Provider scope",
     "license": "CC0 1.0",
-    "evidence": "https://github.com/dullroar/mad-index/blob/main/DESIGN.md",
+    "evidence": "https://github.com/cisagov/kev-data/blob/develop/LICENSE",
     "reviewed": "2026-12-21",
     "upstream": "CISA KEV",
     "use": "Reviewed weekly aggregates"
@@ -758,20 +758,20 @@
   {
     "id": "kev_mirror",
     "area": "CYB",
-    "status": "Candidate",
+    "status": "Daily",
     "shipping": false,
     "publisher": "CISA via GitHub",
     "measure": "Same catalog by commit, distinct additions",
     "cadence": "From 2025-01-27, typically minutes behind",
-    "review": "Verify release identity and complete original before using.",
-    "url": "https://github.com/CISAGov/kev-data",
+    "review": "Count distinct catalog additions before the release day. Later issues can change counts.",
+    "url": "https://github.com/cisagov/kev-data",
     "jurisdiction": "US",
     "region": "Provider scope",
     "license": "CC0 1.0",
-    "evidence": "https://github.com/dullroar/mad-index/blob/main/DESIGN.md",
+    "evidence": "https://github.com/cisagov/kev-data/blob/develop/LICENSE",
     "reviewed": "2026-12-21",
-    "upstream": "CISA KEV",
-    "use": "Research only"
+    "upstream": "CISA Known Exploited Vulnerabilities Catalog",
+    "use": "Unranked Daily Pulse only. Same upstream as Cyber."
   },
   {
     "id": "first_epss",
@@ -1236,7 +1236,7 @@
     "jurisdiction": "US",
     "region": "US",
     "license": "US public domain",
-    "evidence": "https://github.com/dullroar/mad-index/blob/main/docs/dashboard-operations.md",
+    "evidence": "https://data.cdc.gov/api/views/ua7e-t2fy",
     "reviewed": "2026-12-21",
     "upstream": "CDC NHSN",
     "use": "Reviewed weekly aggregates"
@@ -1254,7 +1254,7 @@
     "jurisdiction": "US",
     "region": "US",
     "license": "MIT",
-    "evidence": "https://github.com/dullroar/mad-index/blob/main/docs/dashboard-operations.md",
+    "evidence": "https://github.com/USDiseaseTracker/USDT/blob/main/LICENSE",
     "reviewed": "2026-12-21",
     "upstream": "Jurisdictions and CDC NNDSS",
     "use": "Reviewed historical context"

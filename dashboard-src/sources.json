@@ -36,7 +36,7 @@
     "GEO": [
       "Geopolitics",
       "GPR points",
-      "Dario Caldara and Matteo Iacoviello (2022), Measuring Geopolitical Risk · CC BY 4.0",
+      "Caldara, Dario and Matteo Iacoviello (2022), “Measuring Geopolitical Risk,” American Economic Review, April, 112(4), pp.1194-1225. MAD weekly means and ranks · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/",
       "The seven-day mean of the daily Geopolitical Risk Index measures press attention. It cannot establish physical losses.",
       "https://www.matteoiacoviello.com/gpr.htm",
       156
@@ -52,13 +52,13 @@
     "HLT": [
       "Health",
       "pp vs. median occupancy",
-      "CDC · NHSN weekly hospital data",
+      "Source: CDC · NHSN weekly hospital data",
       "Wednesday inpatient bed occupancy in US hospitals. The reading shows percentage points above or below the 2023–25 median. At least 80% of hospitals must report. The occupancy rank sets the Health flag.",
       "https://data.cdc.gov/d/ua7e-t2fy",
       null
     ]
   },
-  "notice": "This product uses the Federal Emergency Management Agency’s OpenFEMA API, but is not endorsed by FEMA. The Federal Government or FEMA cannot vouch for the data or analyses derived from these data after the data have been retrieved from the Agency's website(s).",
+  "notice": "This product uses the Federal Emergency Management Agency’s OpenFEMA API, but is not endorsed by FEMA. The Federal Government or FEMA cannot vouch for the data or analyses derived from these data after the data have been retrieved from the Agency's website(s). Source: CDC. The original NHSN data are available free at https://data.cdc.gov/d/ua7e-t2fy. MAD calculates the comparisons. Use of CDC data and links does not imply endorsement by CDC, ATSDR, HHS or the U.S. Government.",
   "definitions": {
     "FIN": {
       "unit": "FSI points",

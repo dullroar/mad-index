@@ -1,5 +1,62 @@
 # Hosted route dispositions on 2026-12-21
 
+## Approved scope
+
+On 2026-12-21 the operator authorized a read-only rehearsal, one
+verification repeat and daily checks at 13:30 and 22:30 UTC. Each feed
+has one HTTPS terms GET followed by one data GET. Use the exact URLs
+below. No accounts, charges, redirects, retries or pagination.
+Allow 32,000,000 bytes and 25 seconds total per pair. Stop before
+data on a terms mismatch. Keep raw responses out of Git and hosted logs.
+
+### Daily publication
+
+Credit the [CISA Known Exploited Vulnerabilities Catalog](https://github.com/cisagov/kev-data)
+under [CC0 1.0](https://github.com/cisagov/kev-data/blob/develop/LICENSE).
+The grant covers the database only. Exclude external content and
+marks. No endorsement is implied. Use only these mirror requests.
+
+- [Terms](https://raw.githubusercontent.com/cisagov/kev-data/develop/LICENSE) must match SHA-256
+  `8dfcf2d0cba33bede386eb470daf2ac08caf6540fc2516baab10dd546f90938a`.
+- [JSON](https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json)
+  must have a valid UTC issue, matching count, unique IDs and valid
+  addition dates. Process in memory. No linked content or raw replay.
+
+The publisher usually updates on US business days when entries change.
+Use the catalog dateAdded field as a calendar label. Close UTC days
+strictly before the release date. Count distinct IDs in the current
+catalog. A zero requires that complete file. Leave later days blank.
+Treat the next 22:30 UTC check after a window closes as the update
+target. Expire the observation 72 hours after window close.
+Keep 30 completed days in the current payload. Git history retains
+published aggregates. Append changed counts with the original receipt.
+No scores, alerts, geographic claims, trial changes or as-of backfill.
+The mirror shares the weekly upstream.
+
+### Local review
+
+The operator approved the exact pairs in
+[FEEDS](../../../scripts/dashboard_monitor.py) for the rehearsal and
+repeat. Keep the established local review schedule and replay archive.
+No hosted weekly writer. Publish only reviewed derived comparisons.
+
+- Source: CDC. Free [NHSN national data](https://data.cdc.gov/d/ua7e-t2fy).
+  Require USGOV_WORKS. MAD calculates coverage, occupancy and ranks.
+  Use of these data and links implies no endorsement by CDC, ATSDR,
+  HHS or the U.S. Government. Follow [CDC guidance](https://www.cdc.gov/other/agencymaterials.html).
+- [U.S. Disease Tracker](https://github.com/USDiseaseTracker/USDT)
+  and [dataset documentation](https://github.com/USDiseaseTracker/USDT/blob/main/data/README.md).
+  Credit Johns Hopkins and partners and the underlying reporting
+  jurisdictions. Retain the full [MIT notice](https://github.com/USDiseaseTracker/USDT/blob/main/LICENSE)
+  in the offline dashboard. Require SHA-256
+  `a47f60379efa047547438c3735978b345f78152981dcb2465e054136d57dad07`.
+- [BTS Supply Chain and Freight Indicators](https://data.bts.gov/d/y5ut-ibwt)
+  from the Bureau of Transportation Statistics and Maritime Administration.
+  Require USGOV_WORKS. No vessel records.
+
+## Original offline review
+
+The decisions above supersede only the named uses below.
 The source reviewer applied the [queue](../../../plans/erm-review/sources.md)
 to the [existing public uses](erm-fields.md) and the prior
 [inventory](../source-research.md). This is an offline disposition.

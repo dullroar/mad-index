@@ -18,6 +18,16 @@ them into one time series. Network remains unscored until we have a stable
 set of probes, targets and intervals. A lost observation cannot prove
 a service outage.
 
+Margaret Devere put the distinction plainly. **“High doesn’t mean bad.”**
+A high rank tells you where a reading falls in its history. More cargo
+capacity and longer waits can both rank high. Their implications differ.
+
+Joel Luehmann asked how [data revisions](#data-revisions) change the
+picture and what a team should do with a reading. For each concern,
+identify the exposed operation, the evidence that would change your
+decision, the person responsible and the next review time. If the team
+decides to wait, record what would prompt action.
+
 ## What each area measures
 
 Each observation runs from Monday through Sunday in UTC unless the
@@ -74,6 +84,30 @@ ranked 89.74. That stays a watch. **Three high areas trigger a review.**
 The threshold is an experiment. We have no evidence that it predicts a loss.
 Several measures can respond to the same shock. A count cannot establish
 independence, causation or exposure.
+
+## Data revisions
+
+A weekly brief identifies a week and a content revision. Compare the
+same week at two Git revisions to see what changed. Health and Shipping
+recompute on the local schedule. A changed series needs a review PR.
+Revised hospital data can change a weekly vote. A trial edition keeps
+its six original readings. Interim corrections retain earlier releases.
+
+Finance uses reviewed snapshots. MAD does not track corrections to
+the [Office of Financial Research Financial Stress Index](https://www.financialresearch.gov/financial-stress-index/)
+automatically. Its correction for May 15, 18, 21 and 22, 2026 falls
+outside both the 2023–25 reference and the eight October to December
+editions. A correction inside a reference can change ranks for other
+weeks even if their readings stay fixed. Review all affected results.
+
+For Daily Pulse, MAD counts entries in the [CISA Known Exploited
+Vulnerabilities Catalog](https://github.com/cisagov/kev-data)
+under [CC0 1.0](https://github.com/cisagov/kev-data/blob/develop/LICENSE).
+A later catalog can add, remove or redate entries. The revision log
+retains the first receipt and each changed count within the window.
+Equal counts can conceal a change in membership. The count cannot
+tell a lender whether it uses an affected product. Check inventory,
+name a decision owner and set a time to reassess the exposure.
 
 ## Coverage and missing data
 
@@ -144,6 +178,10 @@ Los Angeles and Long Beach ranked 97.95 together. A local queue can be
 unusually large even when the national queue is near its median.
 
 ## Health
+
+Source: CDC. Original [NHSN data](https://data.cdc.gov/d/ua7e-t2fy)
+are free. These links and MAD calculations imply no endorsement by
+CDC, ATSDR, HHS or the U.S. Government.
 
 [Open Health](https://dullroar.github.io/mad-index/#public-health).
 The first release covers weeks ending January 11, 2025 through
