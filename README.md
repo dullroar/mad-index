@@ -13,6 +13,10 @@ interruption or estimate a loss.
 
 ## Explore the monitor
 
+- [Open Daily Pulse](https://dullroar.github.io/mad-index/#daily).
+  It opens on the latest UTC date with a reported value, including zero.
+  Select another date to see that day or a gap. **Latest** resets the
+  date. The seven weekly readings keep their own publication dates.
 - [Browse weekly history](https://dullroar.github.io/mad-index/#history).
   Filter by date, area or status. Choose **All calendar weeks** to see
   each Monday since January 1, 2025. An unpublished week has no score.
