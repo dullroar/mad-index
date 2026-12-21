@@ -87,7 +87,8 @@ review and an update to the implemented specification.
 | [09-pulse](steps/09-pulse.md) | 2 | Build the provisional daily view and measure source freshness | Project | 08-qualification |
 | [10-adapters](steps/10-adapters.md) | 2 | Qualify daily signals independently of the weekly score | Project | 09-pulse |
 | [11-schedule](steps/11-schedule.md) | 2 | Publish checked daily aggregates and route weekly changes to review | Project | 10-adapters |
-| [12-activation](steps/12-activation.md) | 2 | Verify automatic daily publication, reviewed weekly changes and rollback | Operator | 11-schedule |
+| [11b-registration](steps/11b-registration.md) | 2 | Register the daily route and retire website publication | Project | 11-schedule |
+| [12-activation](steps/12-activation.md) | 2 | Verify automatic daily publication, reviewed weekly changes and rollback | Operator | 11b-registration |
 
 ## What follows this plan
 
