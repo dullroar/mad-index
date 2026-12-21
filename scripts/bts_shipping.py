@@ -61,10 +61,14 @@ def observations(rows, indicator, groups, last=LAST):
     return {week: sample for week, sample in weeks.items() if sample is not None}
 
 
-def percentile(value, reference):
+def exact_percentile(value, reference):
     if len(reference) < 104 or len(set(reference)) < 2:
         raise ValueError('insufficient reference')
-    return round(50 * sum((x < value) + (x <= value) for x in reference) / len(reference), 2)
+    return 50 * sum((x < value) + (x <= value) for x in reference) / len(reference)
+
+
+def percentile(value, reference):
+    return round(exact_percentile(value, reference), 2)
 
 
 def project(rows, last=LAST):

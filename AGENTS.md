@@ -1,6 +1,6 @@
 # Agent contract
 
-MAD compares weekly stress readings. The public T6/1 dashboard and the
+MAD compares weekly stress readings. The public T7/1 dashboard and the
 offline experiments use different measures. Read [SPEC.md](SPEC.md) for
 the implemented rules and [DESIGN.md](DESIGN.md) for the public example.
 Use [REVIEW.md](REVIEW.md) for automated review.

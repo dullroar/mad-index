@@ -750,12 +750,12 @@
   {
     "id": "cdc_hrd",
     "area": "HLT",
-    "status": "Historical",
+    "status": "Weekly",
     "shipping": false,
     "publisher": "CDC · NHSN",
-    "measure": "US hospital occupancy and respiratory admissions",
+    "measure": "US inpatient bed occupancy",
     "cadence": "Weekly",
-    "review": "National ranks. Check the reporting share for each measure. CDC can revise recent weeks.",
+    "review": "Wednesday occupancy sets the Health flag when at least 80% of hospitals report. ICU occupancy and respiratory admissions provide context. CDC can revise recent weeks.",
     "url": "https://data.cdc.gov/d/ua7e-t2fy"
   },
   {

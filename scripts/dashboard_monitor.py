@@ -5,12 +5,14 @@ Keep downloads and receipts in the operator archive. Only publish derived series
 import argparse
 import csv
 from datetime import date, datetime, timedelta
+from decimal import Decimal
 from hashlib import sha256
 import io
 import json
 import math
 from pathlib import Path
 import re
+from statistics import median
 from urllib.request import urlopen
 
 if __package__:
@@ -67,10 +69,19 @@ def hospital(raw, last):
     for key, series in samples.items():
         base = {w: v for w, (v, _) in series.items() if w < bts.STOP and v is not None}
         points = {}
+        # A common origin preserves week-to-week changes in percentage points.
+        if key == 'inpatient':
+            center = median(Decimal(str(v)) for v in base.values())
         for week, (value, coverage) in sorted(series.items()):
-            if week >= bts.START:
-                rank = None if value is None else bts.percentile(value, [x for w, x in base.items() if w != week])
-                points[str(week)] = [rank, coverage]
+            if week < bts.START:
+                continue
+            rank = None if value is None else bts.exact_percentile(value, [x for w, x in base.items() if w != week])
+            point = [None if rank is None else round(rank, 2), coverage]
+            if key == 'inpatient':
+                delta = None if value is None else float(round(Decimal(str(value)) - center, 2))
+                band = None if rank is None else 'high' if rank >= 90 else 'watch' if rank >= 85 else 'other'
+                point.extend([delta, band])
+            points[str(week)] = point
         result[key] = dict(reference=len(base), points=points)
     return result
 
@@ -145,7 +156,7 @@ def validate(data):
             continue  # dashboard.validate_shipping checks the combined panels.
         if set(series) != set(HOSPITAL if name == 'hospital' else TRACKER):
             raise ValueError('unexpected health measures')
-        for item in series.values():
+        for measure, item in series.items():
             if name == 'hospital':
                 if (set(item) != {'reference', 'points'} or type(item['reference']) is not int
                         or not 105 <= item['reference'] <= 156):
@@ -157,9 +168,19 @@ def validate(data):
                 week = date.fromisoformat(key)
                 if (str(week) != key or week.weekday() or week < bts.START
                         or week + bts.WEEK > date.fromisoformat(feed['asof'])
-                        or not isinstance(pair, list) or len(pair) != 2):
+                        or not isinstance(pair, list) or len(pair) != (4 if measure == 'inpatient' else 2)):
                     raise ValueError('invalid health week')
-                value, flag = pair
+                value, flag = pair[:2]
+                if measure == 'inpatient':
+                    delta, band = pair[2:]
+                    if value is None:
+                        if delta is not None or band is not None:
+                            raise ValueError('missing inpatient rank')
+                    elif (not valid_percent(value) or type(delta) not in (int, float)
+                          or not -100 <= delta <= 100 or round(delta, 2) != delta
+                          or band != ('high' if value >= 90 else 'watch' if value >= 85 else 'other')):
+                        # With at most 156 half-tie observations no rank can round across 85 or 90.
+                        raise ValueError('invalid inpatient score')
                 if name == 'hospital':
                     if ((flag is not None and not valid_percent(flag)) or
                             (value is not None and (not valid_percent(value) or (flag or 0) < MIN_REPORTING))):

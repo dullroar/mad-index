@@ -51,6 +51,10 @@ class Monitor(unittest.TestCase):
             rows.append(row)
         rows[-2]['pcticubedsoccperchosprep'] = '79.99'
         data = m.project('hospital', json.dumps(rows), date(2026, 1, 5))
+        self.assertEqual(data['inpatient']['points']['2025-12-29'], [100, 80, 78 - 32, 'high'])
+        rows[-2]['pctinptbedsoccperchosprep'] = '79.99'
+        low = m.project('hospital', json.dumps(rows), date(2026, 1, 5))
+        self.assertEqual(low['inpatient']['points']['2025-12-29'], [None, 79.99, None, None])
         self.assertEqual(data['icu']['reference'], 129)
         self.assertEqual(data['icu']['points']['2025-12-29'], [None, 79.99])
         self.assertEqual(data['flu']['points']['2025-12-29'], [100, 80])
@@ -75,6 +79,14 @@ class Monitor(unittest.TestCase):
         data['tracker']['series']['measles']['2025-01-06'] = [0, False]
         with self.assertRaises(ValueError):
             d.render(feeds=data)
+
+    def test_reject_inconsistent_health_vote(self):
+        data = feeds()
+        for point in ([90, 80, 1, 'watch'], [85, 80, 1, 'other'], [99, 79, 1, 'high'],
+                      [None, 75, 1, 'high'], [91, 90, True, 'high'], [91, 90], [91, 90, 1, 'high', 'extra']):
+            data['hospital']['series']['inpatient']['points']['2025-01-06'] = point
+            with self.assertRaises(ValueError):
+                d.render(feeds=data)
 
     def test_keep_last_good_source_and_check_shipping(self):
         old = feeds()

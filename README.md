@@ -6,7 +6,7 @@
 [Download the offline page](https://github.com/dullroar/mad-index/raw/refs/heads/main/dashboards/index.html) ·
 [How we measure stress](DESIGN.md) · [Technical specification](SPEC.md)
 
-MAD compares six weekly readings. Open a week to see the underlying
+MAD compares seven weekly readings. Open a week to see the underlying
 measurements, how they changed and which sources reported. Three high
 readings in the same week call for review. The monitor cannot predict an
 interruption or estimate a loss.
@@ -19,23 +19,28 @@ interruption or estimate a loss.
 - [Explore Health](https://dullroar.github.io/mad-index/#public-health).
   Compare US hospital pressure with its history. Check how many
   hospitals reported. Select a disease to see how many jurisdictions
-  reported positive entries each week. Health has no vote in the score.
+  reported positive entries each week. Inpatient occupancy sets the
+  [Health flag](https://dullroar.github.io/mad-index/#area/2026-12-07/HLT).
 - [Explore US container shipping](https://dullroar.github.io/mad-index/#shipping).
   On December 15, 2026 the national queue ranked 51.71. The
   [Los Angeles–Long Beach queue](https://dullroar.github.io/mad-index/#shipping/2026-12-14/LOG/waiting/1/all)
   ranked 97.95 against its own history. Compare locations, filter by year
   or select a chart bar. Rail dwell still sets the Logistics flag.
 - [Check the October 26 rail gap](https://dullroar.github.io/mad-index/#health/2026-10-26/LOG).
-  Five areas reported. Could the missing reading change the review decision?
+  Six areas reported. Could the missing reading change the review decision?
 - [Compare space weather, Cyber and geopolitical news](https://dullroar.github.io/mad-index/#comparison/2026-01-19/Kp).
   The earlier study has 49 weeks and a different set of measures.
 
-The first public six-area release covers October 19 through December 13,
+The [December 7 brief](https://dullroar.github.io/mad-index/#brief/2026-12-07/CYB)
+shows two highs in the first seven-area release. Cyber ranked 99.04
+and Health ranked 91.47. Three highs would trigger review.
+
+The first seven-area release covers October 19 through December 13,
 2026. The calendar starts earlier so you can see where public evidence
 begins. The [schedule](https://dullroar.github.io/mad-index/#trial)
-shows the next eight Friday deadlines. Reviewed results appear alongside
-the historical readings. Only Friday editions count toward the test of
-reporting reliability.
+shows the next eight Friday deadlines. The separate reliability study
+keeps its original six areas and Friday cutoffs. The public score adds
+the latest reviewed Health observation for the same week.
 
 ## Where did we lose you?
 

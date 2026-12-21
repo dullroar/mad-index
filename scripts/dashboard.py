@@ -17,7 +17,9 @@ else:
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'dashboard-src'
 OUTPUT = ROOT / 'dashboards/index.html'
+# The original six inputs and sealed trial keep their own schema.
 AREAS = ('FIN', 'CYB', 'LOG', 'HAZ', 'GEO', 'ENE')
+PUBLIC_AREAS = (*AREAS, 'HLT')
 
 
 def collector_id(root=ROOT):
@@ -102,11 +104,11 @@ def validate_catalog(entries):
         if item['status'] == 'Weekly':
             weekly[item['id']] = item['area']
     if weekly != {'ofr_fsi': 'FIN', 'cisa_kev': 'CYB', 'stb_rail': 'LOG',
-                  'fema_disasters': 'HAZ', 'gpr': 'GEO', 'eia_diesel': 'ENE'}:
+                  'fema_disasters': 'HAZ', 'gpr': 'GEO', 'eia_diesel': 'ENE', 'cdc_hrd': 'HLT'}:
         raise ValueError('weekly roster changed')
 
 
-def timeline(history, trial, comparison, through):
+def timeline(history, trial, comparison, through, inpatient=None):
     """One record per Monday. No edition differs from a reviewed gap."""
     by_date = {row['week']: row['areas'] for row in history + trial}
     first = date(2025, 1, 6)
@@ -114,17 +116,25 @@ def timeline(history, trial, comparison, through):
         raise ValueError('calendar must cover all historical weeks through Sunday')
     end = max(through - timedelta(days=6), date.fromisoformat(max(by_date)))
     weeks = []
-    streak = dict.fromkeys(AREAS, 0)
+    streak = dict.fromkeys(PUBLIC_AREAS, 0)
     previous = {}
     for offset in range(0, (end - first).days + 1, 7):
         d = first + timedelta(days=offset)
         key = str(d)
         row = by_date.get(key)
+        if row is not None:
+            # Join by week, never by latest release. No invented Friday receipt.
+            point = (inpatient or {}).get(key)
+            health = None
+            if point and point[0] is not None:
+                rank, _, deviation, band = point
+                health = dict(value=deviation, rank=rank, band=band, at=None)
+            row = dict(row, HLT=health)
         kind = 'No edition' if row is None else 'Friday edition' if key >= '2027-02-22' else 'Historical'
         if row is not None and d.year == 2025:
             kind = 'Reference period'
         cells, high = {}, []
-        for area, obs in (row or dict.fromkeys(AREAS)).items():
+        for area, obs in (row or dict.fromkeys(PUBLIC_AREAS)).items():
             if not obs:
                 cells[area] = None
                 streak[area] = 0
@@ -177,7 +187,7 @@ def render(source=SOURCE, version=None, trial=None, feeds=None):
     validate(data)
     validate(trial, True)
     areas = meta['areas']
-    if set(areas) != set(AREAS) or set(meta) != {'areas', 'notice', 'through'}:
+    if set(areas) != set(PUBLIC_AREAS) or set(meta) != {'areas', 'notice', 'through'}:
         raise ValueError('metadata scope')
     for key, info in areas.items():
         if len(info) != 6 or not info[4].startswith('https://') or any(
@@ -207,7 +217,9 @@ def render(source=SOURCE, version=None, trial=None, feeds=None):
     latest = date.fromisoformat(max(dates.values()))
     through = max(through, latest - timedelta(days=latest.weekday() + 1))
     health = dict(hospital=feeds['hospital']['series'], tracker=feeds['tracker']['series'])
-    weeks = timeline(data, trial, comparison, through)
+    inpatient = health['hospital']['inpatient']
+    areas['HLT'][5] = inpatient['reference']
+    weeks = timeline(data, trial, comparison, through, inpatient['points'])
     payload = json.dumps([weeks, areas, meta['notice'], trial, catalog, shipping, health, dates], ensure_ascii=False,
                          separators=(',', ':')).replace('<', r'\u003c')
     page = (source / 'index.html.in').read_text(encoding='utf-8')
