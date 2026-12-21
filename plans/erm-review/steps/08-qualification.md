@@ -1,6 +1,6 @@
 ---
 id: 08-qualification
-status: pending
+status: done
 depends_on: [07b-review]
 touches:
   - docs/validation/rights/erm-public.md
@@ -11,7 +11,7 @@ agent: operator
 gate: "test -s docs/validation/rights/erm-public.md && grep -Fxq 'review: complete' plans/erm-review/records/sources.md && python3 scripts/check_context.py"
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "2026-12-21 · Ran the exact command in gate above. Exit 0. All proposed hosted routes withheld. No provider contacts."
 ---
 
 # Decide which sources can supply each public product
@@ -42,4 +42,4 @@ Record the gate, date and result before marking done.
 
 ## Resume notes
 
-No work has started.
+See the committed changes and gate evidence above.

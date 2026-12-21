@@ -24,3 +24,5 @@ Updated 2026-12-21. Priority is a trusted provider, documented observation, stab
 Keep source-specific use decisions and provisional findings in the rights reviews. Record any new data acquisition bounds, receipt hashes and operator decisions. Do not access 2026 holdout outcomes during qualification. Do not classify a source as retired because a single bounded probe failed.
 
 The [six-domain acceptance record](../../plans/archive/six-domain-expansion/records/s14.md) documents local retrospective implementation and replay. The original basket remains unresolved. This public queue supersedes earlier research priorities only. For the dashboard, link only to WTI, Brent, VIX and Auth0. Defer ENTSO-E. Use HHS breach reports as evidence only. Prefer SEC Item 1.05. For earlier experiments, historical and prospective cutoff evidence, validation and applicable source rights are outstanding.
+
+See the [hosted route decisions](rights/erm-public.md). All new routes remain withheld.
