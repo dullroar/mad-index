@@ -185,11 +185,14 @@ def weekly_summary(weeks, w, point, previous_point):
     cells = w['cells']
     ranks = []
     movement = {}
+    w['frequency'] = {}
     for key, c in cells.items():
+        prior = [t['cells'][key] for t in weeks[-12:]]
+        observed = [x for x in [*prior, c] if x]
+        w['frequency'][key] = [sum(x['high'] for x in observed), len(observed)]
         if not c:
             continue
         ranks.append(c['p'])
-        prior = [t['cells'][key] for t in weeks[-12:]]
         run = []
         for old in reversed(prior):
             if not old:
@@ -201,8 +204,7 @@ def weekly_summary(weeks, w, point, previous_point):
         c['watchRun'] = len(run) >= 2 and all(x['high'] or x['watch'] for x in [c, *run[:2]])
         c['new'] = c['high'] and len(run) >= 4 and not any(x['high'] for x in run[:4])
         c['persistent'] = c['high'] and len(run) >= 5 and sum(x['high'] for x in run[:5]) >= 3
-        observed = [x for x in [*prior, c] if x]
-        c['frequency'] = [sum(x['high'] for x in observed), len(observed)]
+        c['frequency'] = w['frequency'][key]
         r = c['rolling']
         c['spread'] = None if r is None else round(r - c['p'], 2)
         c['sensitive'] = r is not None and (abs(c['spread']) >= 15 or
@@ -347,7 +349,7 @@ CHECKLIST = ('Check common causes, threshold proximity, persistence, regions and
 def brief(week, prior, meta, catalog, snapshot):
     sources = {s['area']: s for s in catalog if s['status'] == 'Weekly'}
     doc = {k: week[k] for k in ('d', 'end', 'kind', 'n', 'high', 'watch', 'bounds', 'review',
-                                'tail', 'top', 'notes', 'reporting', 'risers')}
+                                'tail', 'top', 'notes', 'reporting', 'risers', 'frequency')}
     doc.update(schema='mad-weekly/1', method='T7/1', reference='2023–25', guidance=GUIDE,
                limits='Experimental. Gaps widen bounds. Later snapshots can revise scores. No loss forecast.',
                checklist=CHECKLIST, notice=meta['notice'], hospital_snapshot=snapshot,
@@ -417,7 +419,8 @@ def build(source=SOURCE, version=None, trial=None, feeds=None, interim=None, dai
     if load('daily') != []:
         raise ValueError('main daily history must remain empty')
     items = daily.project([] if daily_rows is None else daily_rows)
-    pulse = dict(schema='mad-pulse/1', provisional=True, items=items, revisions=revisions)
+    pulse = dict(schema='mad-pulse/1', provisional=True, items=items, revisions=revisions,
+                 periods=daily.periods(items))
     data, meta = load('weeks'), load('sources')
     if trial is None:
         trial = load('trial')

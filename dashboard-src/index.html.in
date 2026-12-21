@@ -414,9 +414,9 @@ function insights(w){
   (w.notes.length?'<br>'+w.notes.join(' · '):'')+'</p>'+
   '<details><summary>Movement and persistence · '+w.review+'</summary><p>Descriptive only. Tail Stress (upper-tail concentration) '+interval(w.tail)+' / 100. Top-three mean '+interval(w.top)+'. Bounds use 0 and 100 for gaps. Lower ranks can still matter.</p>'+
   table(['Area','1 week','4 weeks','Rolling − fixed','High / observed · 13 weeks','Gaps','Context'],ids.map(k=>{
-   const c=w.cells[k],f=c?.frequency
+   const c=w.cells[k],f=w.frequency[k]
    const notes=c?[c.near?'Near 90':'',c.sensitive?'Reference sensitive':'',c.watchRun?'Watch or higher ×3':'',c.new?'New High':'',c.persistent?'Persistent High':'',c.run?'High run '+c.run:''].filter(Boolean).join(' · '):''
-   return '<tr><th scope="row">'+names[k]+'<br>'+credit(k)+'</th>'+(c?c.changes.map(v=>'<td>'+signed(v)+(v!=null&&Math.abs(v)>=15?' · jump':'')+'</td>').join('')+'<td>'+signed(c.spread)+'</td><td>'+f.join(' / ')+'</td><td>'+(13-f[1])+'</td><td>'+notes+'</td>':'<td colspan="6">Missing</td>')+'</tr>'
+   return '<tr><th scope="row">'+names[k]+'<br>'+credit(k)+'</th>'+(c?c.changes.map(v=>'<td>'+signed(v)+(v!=null&&Math.abs(v)>=15?' · jump':'')+'</td>').join('')+'<td>'+signed(c.spread)+'</td><td>'+f.join(' / ')+'</td><td>'+(13-f[1])+'</td><td>'+notes+'</td>':'<td colspan="3">Missing</td><td>'+f.join(' / ')+'</td><td>'+(13-f[1])+'</td><td>Run ended</td>')+'</tr>'
   }).join(''))+'<p>Changes are rank points. Near 90 marks 87.5–92.5 for context only. Rolling sensitivity uses displayed bands or a gap of at least 15. Ties in displayed ranks can reflect rounding. Reference tie counts are unavailable.</p></details>'
 }
 function showDaily(){
@@ -427,16 +427,20 @@ function showDaily(){
  const rows=pulse.items,series=[...new Set(rows.map(r=>r.series))]
  const age=r=>Math.floor((Date.parse(today)-Date.parse(r.through))/86400000)
  const fresh=r=>now<Date.parse(r.checked)?'Clock before check':now>=Date.parse(r.expires)?'Expired':now>Date.parse(r.expected)?'Update due':'Within release window'
+ const week=pulse.periods[monday]
  const latest=series.map(id=>rows.findLast(r=>r.series===id))
- const active=r=>r.alert&&r.alert!=='Onset unknown'&&['Within release window','Update due'].includes(fresh(r))
+ const active=r=>r.alert&&r.alert!=='Onset unknown'&&fresh(r)==='Within release window'
  let html=hero('Provisional / Intra-week · '+today+' UTC','Daily Pulse',
    rows.length?'Only complete comparable windows can have ranks. Check timing before acting. Daily observations never change weekly votes.':'Daily observations unavailable on this copy. No approved hosted release is present. A gap says nothing about conditions.',
-   [[series.length,'Series on this copy'],[rows.length?latest.filter(active).length:'—','Active alerts'],['0 / 7','Complete weekly inputs this week']])
+   [[series.length,'Series on this copy'],[rows.length?latest.filter(active).length:'—','Active alerts'],[(week?.complete??0)+' / 7','Complete weekly inputs this week']])
  html+='<p class="note">No weekly prediction. Overlapping windows share observations. A missed run cannot refresh a static page. <a href="'+canonical+'#daily">Check the canonical page</a> · <a href="https://github.com/dullroar/mad-index/actions">Check run history</a></p>'
+ for(const [day,period] of Object.entries(pulse.periods)){
+  if(period.bounds)html+='<p class="note">Week of '+day+' · '+period.complete+'/7 complete. Conditional High count '+period.bounds.join('–')+' if these inputs hold. No weekly review alert.</p>'
+ }
  if(pulse.revisions)html+='<p>Build revisions · <code>'+escapeText(JSON.stringify(pulse.revisions))+'</code></p>'
  html+='<h2>Week of '+monday+' · partial reports only</h2>'+table(['Area','Available context','Weekly input'],ids.map(k=>{
   const matches=latest.filter(r=>r.definition.area===k&&r.through>=monday&&r.through<=today)
-  return '<tr><th>'+names[k]+'</th><td>'+(matches.map(r=>r.series+' · '+r.state+' · '+r.credit+' · '+r.license).join('<br>')||'Unavailable')+'</td><td>Incomplete</td></tr>'
+  return '<tr><th>'+names[k]+'</th><td>'+(matches.map(r=>r.series+' · '+r.state+' · '+r.credit+' · '+r.license).join('<br>')||'Unavailable')+'</td><td>'+(week?.areas[k]==null?'Incomplete':'Complete')+'</td></tr>'
  }).join(''))
  for(const r of latest){
   const spec=r.definition,history=rows.filter(x=>x.series===r.series),good=history.findLast(x=>x.state==='complete')

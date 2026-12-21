@@ -30,6 +30,36 @@
     "risers": [
       "CYB"
     ],
+    "frequency": {
+      "FIN": [
+        0,
+        8
+      ],
+      "CYB": [
+        5,
+        8
+      ],
+      "LOG": [
+        0,
+        7
+      ],
+      "HAZ": [
+        1,
+        8
+      ],
+      "GEO": [
+        1,
+        8
+      ],
+      "ENE": [
+        0,
+        8
+      ],
+      "HLT": [
+        1,
+        8
+      ]
+    },
     "schema": "mad-weekly/1",
     "method": "T7/1",
     "reference": "2023–25",
@@ -323,12 +353,13 @@
     },
     "gaps": [],
     "updated": "2026-12-21T00:00:00Z",
-    "revision": "719f819c98207ddc9324b6102d6239dae9f66e6b9c6c12dc52a8b7f08407a292"
+    "revision": "1b7d5eec8c9029aaef3f3d110190e3000df2e3d668635ff8d4386cc1dcf07811"
   },
   "daily": {
     "schema": "mad-pulse/1",
     "provisional": true,
     "items": [],
-    "revisions": null
+    "revisions": null,
+    "periods": {}
   }
 }
