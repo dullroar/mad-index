@@ -26,14 +26,14 @@ MEASURES = {
 }
 
 
-def observations(rows, indicator, groups):
+def observations(rows, indicator, groups, last=LAST):
     """Require one complete, same-date snapshot per Monday week."""
     daily = {}
     for row in rows:
         if row['INDICATOR'] != indicator:
             continue
         day = date.fromisoformat('-'.join(row['ID'].split('_')[1:4]))
-        if not REFERENCE <= day < LAST + WEEK:
+        if not REFERENCE <= day < last + WEEK:
             continue
         month = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()[day.month - 1]
         unit = 'TEUs' if groups == ('',) else 'Number of vessels'
@@ -63,14 +63,14 @@ def observations(rows, indicator, groups):
 
 def percentile(value, reference):
     if len(reference) < 104 or len(set(reference)) < 2:
-        raise ValueError('insufficient BTS reference')
+        raise ValueError('insufficient reference')
     return round(50 * sum((x < value) + (x <= value) for x in reference) / len(reference), 2)
 
 
-def project(rows):
+def project(rows, last=LAST):
     result = {}
     for name, (indicator, groups) in MEASURES.items():
-        series = observations(rows, indicator, groups)
+        series = observations(rows, indicator, groups, last)
         base = {week: values for week, (_, values) in series.items() if REFERENCE <= week < STOP}
         points = {}
         for week, (day, values) in sorted(series.items()):

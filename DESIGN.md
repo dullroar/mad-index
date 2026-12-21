@@ -94,8 +94,8 @@ with six missing readings has a possible high count of zero through six.
 Only published editions enter the coverage totals.
 
 The [source directory](dashboard-src/catalog.json) lists the original 65 entries and
-three BTS shipping indicators. Weekly sources supply the six measures.
-Historical entries link to shipping analysis or the earlier study. Candidates need more checks.
+three BTS shipping indicators and four Health sources. Weekly sources supply the six measures.
+Historical entries link to Shipping, Health or the earlier study. Candidates need more checks.
 Evidence entries provide context. Link-only entries point to the provider.
 We withhold sources on hold. These labels describe use in this dashboard.
 
@@ -138,6 +138,43 @@ a loss of service.
 For example, the national queue ranked 51.71 on December 15, 2026.
 Los Angeles and Long Beach ranked 97.95 together. A local queue can be
 unusually large even when the national queue is near its median.
+
+## Health
+
+[Open Health](https://dullroar.github.io/mad-index/#public-health).
+The first release covers weeks ending January 11, 2025 through
+December 12, 2026. Each Sunday to Saturday report appears under
+the Monday it contains. A report can change after the week ends.
+These comparisons give context. They have no vote in T6/1.
+
+**US hospital pressure.** MAD calculates ranks from the national
+[CDC NHSN weekly hospital series](https://data.cdc.gov/d/ua7e-t2fy).
+Compare Wednesday occupancy for inpatient and ICU beds separately.
+Compare weekly new admissions per 100,000 for confirmed COVID-19 and flu
+separately. Each measure must have at least 80% hospital reporting.
+We chose this threshold to flag low participation. It cannot correct
+for changes in the mix of hospitals. We show coverage even if we
+withhold the rank. We use the same reference dates and tie rule as
+Shipping. Exclude weeks that overlap voluntary reporting from May
+through October 2024. The initial reference has 129 weeks per measure
+before we remove the week under review. Ranks include all seasons.
+
+**Disease reports.** MAD uses the [U.S. Disease Tracker](https://usdiseasetracker.org/)
+from Johns Hopkins and partners. See the [repository](https://github.com/USDiseaseTracker/USDT),
+[data documentation](https://github.com/USDiseaseTracker/USDT/blob/main/data/README.md)
+and [MIT license](https://github.com/USDiseaseTracker/USDT/blob/main/LICENSE).
+The offline page includes the license. Count each jurisdiction code with
+a positive weekly case entry once per disease. Avoid double counting
+across ages, regions and subtypes. Use confirmed measles entries.
+Include probable cases for pertussis and invasive meningococcal disease.
+Use only uploads after the reporting week. Flag negative corrections
+separately. Leave a gap when no positive entry is available.
+
+Direct reports and CDC NNDSS reports can use different dates. Missing
+jurisdictions, reporting delays and corrections change the count. It
+cannot tell us how many people became ill. WHO and ECDC notices are
+separate links. Check the original authority before treating reports
+as independent evidence.
 
 ## What the prospective test can tell us
 

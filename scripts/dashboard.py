@@ -9,6 +9,11 @@ import json
 import math
 from pathlib import Path
 
+if __package__:
+    from . import dashboard_monitor as monitor
+else:
+    import dashboard_monitor as monitor
+
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'dashboard-src'
 OUTPUT = ROOT / 'dashboards/index.html'
@@ -89,7 +94,7 @@ def validate_catalog(entries):
             if not isinstance(text, str) or not text or any(c in text for c in '<>"'):
                 raise ValueError('invalid catalog text')
         if (item['id'] in seen or not item['url'].startswith('https://')
-                or item['area'] not in (*AREAS, 'NET', 'context')
+                or item['area'] not in (*AREAS, 'HLT', 'NET', 'context')
                 or item['status'] not in ('Weekly', 'Historical', 'Candidate', 'On hold',
                                           'Evidence only', 'Link only')):
             raise ValueError('invalid catalog source')
@@ -162,7 +167,7 @@ def validate_shipping(data, through):
                 raise ValueError('invalid shipping percentile')
 
 
-def render(source=SOURCE, version=None, trial=None):
+def render(source=SOURCE, version=None, trial=None, feeds=None):
     def load(name):
         return json.loads((source / (name + '.json')).read_text(encoding='utf-8'))
 
@@ -193,10 +198,17 @@ def render(source=SOURCE, version=None, trial=None):
                            for f in ('rank', 'value')) or not 0 <= obs['rank'] <= 100):
                 raise ValueError('invalid comparison reading')
     through = date.fromisoformat(meta['through'])
-    shipping = load('shipping')
-    validate_shipping(shipping, through)
+    if feeds is None:
+        feeds = load('monitor')
+    monitor.validate(feeds)
+    shipping = monitor.combine(load('shipping'), feeds['shipping']['series'])
+    validate_shipping(shipping, date.fromisoformat(feeds['shipping']['asof']) - timedelta(days=1))
+    dates = {name: feed['asof'] for name, feed in feeds.items()}
+    latest = date.fromisoformat(max(dates.values()))
+    through = max(through, latest - timedelta(days=latest.weekday() + 1))
+    health = dict(hospital=feeds['hospital']['series'], tracker=feeds['tracker']['series'])
     weeks = timeline(data, trial, comparison, through)
-    payload = json.dumps([weeks, areas, meta['notice'], trial, catalog, shipping], ensure_ascii=False,
+    payload = json.dumps([weeks, areas, meta['notice'], trial, catalog, shipping, health, dates], ensure_ascii=False,
                          separators=(',', ':')).replace('<', r'\u003c')
     page = (source / 'index.html.in').read_text(encoding='utf-8')
     if page.count('__DATA__') != 1 or page.count('__VERSION__') != 1:

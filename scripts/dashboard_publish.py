@@ -23,7 +23,8 @@ SITE = 'dullroar/website'
 PAGE = 'dashboards/index.html'
 MIRROR = 'site/' + PAGE
 ROWS = 'dashboard-src/trial.json'
-ALLOWED = {MAD: {PAGE, ROWS}, SITE: {MIRROR}}
+MONITOR = 'dashboard-src/monitor.json'
+ALLOWED = {MAD: {PAGE, ROWS, MONITOR}, SITE: {MIRROR}}
 
 
 class GitHub:
@@ -55,7 +56,7 @@ class GitHub:
         return b64decode(item['content'])
 
     def propose(self, repo, base, commit, files, title):
-        if set(files) != ALLOWED[repo]:
+        if set(files) != ALLOWED[repo] and not (repo == MAD and set(files) in ({PAGE, ROWS}, {PAGE, MONITOR})):
             raise ValueError('unexpected publication scope')
         print(repo, title)
         if not self.submit:
@@ -92,7 +93,7 @@ class GitHub:
         print(pr['html_url'])
 
 
-def refresh(api, pilot, now):
+def refresh(api, pilot, now, archive=None):
     if (pilot / 'STOP').exists():
         raise PermissionError('operator stop')
     main = api.head(MAD, 'main')
@@ -100,32 +101,43 @@ def refresh(api, pilot, now):
     website = api.head(SITE, 'master')
     if api.read(SITE, website, MIRROR) != page:
         api.propose(SITE, 'master', website, {MIRROR: page}, 'Sync the reviewed MAD dashboard from ' + main[:10])
-    if now.date() < dashboard_trial.FRIDAYS[0]:
+    due = now.date() >= dashboard_trial.FRIDAYS[0]
+    if not due and archive is None:
         return
-    rows = dashboard_trial.public_weeks(pilot, now)
     old = json.loads(api.read(MAD, main, ROWS))
     dashboard.validate(old, True)
+    rows = dashboard_trial.public_weeks(pilot, now) if due else old
     dashboard.validate(rows, True)
     if rows[:len(old)] != old:
         raise ValueError('published weeks changed or disappeared')
-    if len(rows) == len(old):
-        return
+    feeds = json.loads(api.read(MAD, main, MONITOR)) if archive is not None else None
     # Allow new collector revisions. A page redesign requires a reviewed runtime upgrade.
     version = re.search(rb'Public collector revision .{1,4} ([0-9a-f]{16})<', page)
     if not version:
         raise ValueError('unknown public page version')
     build = version[1].decode('ascii')
-    if dashboard.render(version=build, trial=old) != page:
+    if dashboard.render(version=build, trial=old, feeds=feeds) != page:
         raise ValueError('page changed, update the local publisher')
-    files = {ROWS: (json.dumps(rows, indent=2) + '\n').encode(),
-             PAGE: dashboard.render(version=build, trial=rows)}
-    api.propose(MAD, 'main', main, files, 'Update the MAD trial through the week of ' + rows[-1]['week'])
+    files = {}
+    if rows != old:
+        files[ROWS] = (json.dumps(rows, indent=2) + '\n').encode()
+    updated, errors = dashboard.monitor.collect(feeds, now, archive) if feeds is not None else (None, [])
+    if updated != feeds:
+        files[MONITOR] = (json.dumps(updated, indent=2) + '\n').encode()
+    if files:
+        files[PAGE] = dashboard.render(version=build, trial=rows, feeds=updated)
+        if (pilot / 'STOP').exists():
+            raise PermissionError('operator stop')
+        api.propose(MAD, 'main', main, files, 'Refresh MAD dashboard readings for ' + str(now.date()))
+    if errors:
+        raise RuntimeError('review feeds: ' + ', '.join(errors))
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--pilot', type=Path, required=True)
+    parser.add_argument('--archive', type=Path, help='check Health and Shipping and retain files outside Git')
     parser.add_argument('--gh', default='gh')
     parser.add_argument('--submit', action='store_true')
     args = parser.parse_args()
-    refresh(GitHub(args.gh, args.submit), args.pilot, datetime.now(timezone.utc))
+    refresh(GitHub(args.gh, args.submit), args.pilot, datetime.now(timezone.utc), args.archive)

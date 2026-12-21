@@ -16,6 +16,10 @@ interruption or estimate a loss.
 - [Browse weekly history](https://dullroar.github.io/mad-index/#history).
   Filter by date, area or status. Choose **All calendar weeks** to see
   each Monday since January 1, 2025. An unpublished week has no score.
+- [Explore Health](https://dullroar.github.io/mad-index/#public-health).
+  Compare US hospital pressure with its history. Check how many
+  hospitals reported. Select a disease to see how many jurisdictions
+  reported positive entries each week. Health has no vote in the score.
 - [Explore US container shipping](https://dullroar.github.io/mad-index/#shipping).
   On December 15, 2026 the national queue ranked 51.71. The
   [Los Angeles–Long Beach queue](https://dullroar.github.io/mad-index/#shipping/2026-12-14/LOG/waiting/1/all)

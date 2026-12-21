@@ -99,6 +99,15 @@ excluding the observation. Subtract displayed ranks only for consecutive
 weeks. A missing snapshot breaks the comparison. Never add a shipping
 point to T6/1 coverage, high counts, streaks or Friday reliability.
 
+[Monitor updates](dashboard-src/monitor.json) contain a snapshot date,
+a source digest and derived series for each feed. Apply changed or
+new BTS panels over the first release. Require the same reference
+counts and retain all published dates. Use only completed calendar
+weeks. Follow the [Health rules](DESIGN.md#health). A hospital point
+has a percentile or null and a reporting percentage or null. A tracker
+point has a jurisdiction count or null and a correction flag. Keep
+those points separate from the six areas and from Friday editions.
+
 ### Public files and trial
 
 [The builder](scripts/dashboard.py) reads [the template and data](dashboard-src/)
@@ -133,7 +142,7 @@ in at least seven of eight weeks. Count missed weeks in the denominator.
    six nulls. Invalid evidence stops projection. Keep corrections separate.
 4. [The publisher](scripts/dashboard_publish.py) checks the published
    prefix before appending rows. It defaults to read-only. With `--submit`
-   it proposes the trial file and rebuilt page by PR. The website copy
+   it proposes the rebuilt page and changed trial or monitor files by PR. The website copy
    follows the merged MAD page in a separate PR. A study `STOP` file
    stops publication. See [operations](docs/dashboard-operations.md) and
    the [Pages workflow](.github/workflows/dashboard-pages.yml).
