@@ -187,7 +187,7 @@ function showHealth(w,key,year){
   '<p>Recent reports can change. Inpatient occupancy gives Health one vote. The other six Health measures give context. <a href="https://github.com/dullroar/mad-index/blob/main/DESIGN.md#health">Method and limits</a></p></div>'
  html+='<p><b>International notices</b> · <a href="https://www.who.int/emergencies/disease-outbreak-news/">WHO</a> · <a href="https://www.ecdc.europa.eu/en/current-threats">ECDC</a> · These notices can share sources. They do not measure US hospital pressure.</p>'
  html+='<details><summary>U.S. Disease Tracker credit and license</summary><a href="https://github.com/USDiseaseTracker/USDT">USDT repository</a> · <a href="https://github.com/USDiseaseTracker/USDT/blob/main/data/README.md">Data documentation</a><pre style="white-space:pre-wrap">MIT License\n\nCopyright (c) 2026 USDiseaseTracker\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n</pre></details>'
- html+='<h2>Weekly history</h2>'+table(['Monday','Week ending',metric,secondary],weeks.slice().reverse().map(t=>'<tr class="'+(t===w?'selected':'')+'"><th scope="row"><a href="'+healthLink(t,key,year)+'">'+t.d+'</a></th><td>'+saturday(t)+'</td><td>'+display(t)+'</td><td>'+detail(t)+'</td></tr>').join(''))
+ html+='<h2>Weekly history</h2>'+table(['Monday','Week ending',metric,secondary,'Credit'],weeks.slice().reverse().map(t=>'<tr class="'+(t===w?'selected':'')+'"><th scope="row"><a href="'+healthLink(t,key,year)+'">'+t.d+'</a></th><td>'+saturday(t)+'</td><td>'+display(t)+'</td><td>'+detail(t)+'</td><td>'+credit(hospital?'cdc_hrd':'usdt')+'</td></tr>').join(''))
  $('main').innerHTML=html
  $('#measure').value=key
  $('#measure').onchange=e=>{location.hash=healthLink(w,e.target.value,year)}
@@ -254,7 +254,7 @@ function showHistory(link,w){
    if(t.kind==='No edition')return head+'<td colspan="'+(keys.length+1)+'">No edition'+(t.comparison?' · <a href="'+link('comparison',t)+'">Earlier study</a>':'')+'</td></tr>'
    return head+keys.map(id=>{
     const x=t.cells[id]
-    return '<td><a href="'+link('area',t,id)+'" class="heat '+cls(x)+'" aria-label="'+t.d+' '+names[id]+' '+(x?rank(x):'missing')+'">'+(x?(x.high?'H ':x.watch?'W ':'')+rank(x):'Missing')+'</a></td>'
+    return '<td><a href="'+link('area',t,id)+'" class="heat '+cls(x)+'" aria-label="'+t.d+' '+names[id]+' '+(x?rank(x):'missing')+'">'+(x?(x.high?'H ':x.watch?'W ':'')+rank(x):'Missing')+'</a><br>'+credit(id)+'</td>'
    }).join('')+'<td>'+bounds(t)+'</td></tr>'
   }).join(''),'matrix')
   if(!['all','published','high','watch'].includes(status))return
@@ -264,7 +264,7 @@ function showHistory(link,w){
   $('#summary').insertAdjacentHTML('beforeend','<p class="fresh"><a href="#earlier" id="jumpStudy">See '+past.length+' weeks from the earlier study ↓</a> · Separate ranks for the same date filter. Only published seven-area editions count above.</p>')
   $('#matrix').insertAdjacentHTML('beforeend','<h2 id="earlier" tabindex="-1">Earlier study</h2><p>Space weather is a separate measure. It cannot fill a gap in disaster declarations.</p>'+table(['Monday',...studyKeys.map(id=>comparisonNames[id])],past.map(t=>'<tr><th scope="row">'+t.d+'</th>'+studyKeys.map(id=>{
    const x=t.comparison[id]
-   return '<td><a class="heat '+(x.band==='high'?'hot':x.band==='watch'?'watch':'')+'" href="'+link('comparison',t,id)+'">'+(x.band==='high'?'H ':x.band==='watch'?'W ':'')+x.rank.toFixed(2)+'</a></td>'
+   return '<td><a class="heat '+(x.band==='high'?'hot':x.band==='watch'?'watch':'')+'" href="'+link('comparison',t,id)+'">'+(x.band==='high'?'H ':x.band==='watch'?'W ':'')+x.rank.toFixed(2)+'</a><br>'+credit(id==='Kp'?'gfz_nowcast':id)+'</td>'
   }).join('')+'</tr>').join(''),'matrix'))
   $('#jumpStudy').onclick=e=>{e.preventDefault();$('#earlier').focus()}
  }
