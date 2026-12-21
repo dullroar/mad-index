@@ -281,7 +281,7 @@ function showHistory(link,w){
 }
 
 const interpretation=k=>{
- const v=definitions[k]
+ const v=definitions[k==='inpatient'?'HLT':k]
  return v.meaning+'. '+v.limit+'. '+v.example
 }
 const signed=n=>n==null?'Unavailable':(n>0?'+':'')+n.toFixed(2)
