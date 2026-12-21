@@ -1,6 +1,6 @@
 ---
 id: 00-release
-status: pending
+status: done
 depends_on: []
 touches:
   - plans/erm-review/records/release.md
@@ -9,7 +9,7 @@ agent: operator
 gate: "grep -Fxq 'decision: proceed' plans/erm-review/records/release.md && grep -Eq '^approved-on: [0-9]{4}-[0-9]{2}-[0-9]{2}$' plans/erm-review/records/release.md"
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "2026-12-21 · Both grep checks in gate passed on records/release.md."
 ---
 
 # Record the owner decision on the combined plan
@@ -23,4 +23,4 @@ Record source approvals separately. No live actions follow from this step.
 
 ## Resume notes
 
-No work has started.
+Owner requested implementation. Source permissions remain separate.
