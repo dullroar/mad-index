@@ -1,5 +1,6 @@
 """Public aggregate checks and a fake publisher. Never contact a provider or GitHub."""
 from datetime import datetime, timezone
+from fractions import Fraction
 import json
 from pathlib import Path
 import tempfile
@@ -26,12 +27,18 @@ class Fake:
         self.files.update(files)
 
 
+def original_release():
+    rows = json.loads((d.SOURCE / 'weeks.json').read_bytes())
+    return [row for row in rows if '2026-10-19' <= row['week'] <= '2026-12-07']
+
+
 class Publication(unittest.TestCase):
     def test_snapshot(self):
         self.assertEqual(d.render(), d.OUTPUT.read_bytes(),
                          'Rebuild with python scripts/dashboard.py after changing collectors')
         self.assertEqual([d.OUTPUT], list(d.OUTPUT.parent.iterdir()))
-        rows = json.loads((d.SOURCE / 'weeks.json').read_bytes())
+        rows = original_release()
+        self.assertEqual(len(rows), 8)
         obs = [v for row in rows for v in row['areas'].values() if v]
         self.assertEqual(len(obs), 47)
         self.assertEqual(sum(v['band'] == 'high' for v in obs), 7)
@@ -43,6 +50,58 @@ class Publication(unittest.TestCase):
                      b'__DATA__', b'__VERSION__', b'file:', b'localhost'):
             self.assertNotIn(text, d.render())
 
+    def test_calendar_and_reviewed_gaps(self):
+        history = original_release()
+        sample = dict(week='2025-01-06', areas=history[0]['areas'])
+        d.validate([sample, *history])
+        for invalid in ([sample, sample, *history], history[1:],
+                        [dict(sample, week='2025-01-07'), *history]):
+            with self.assertRaises(ValueError):
+                d.validate(invalid)
+        first = dict.fromkeys(d.AREAS)
+        for k in ('FIN', 'LOG', 'CYB'):
+            first[k] = dict(value=9, rank=91, band='high', at='2027-03-05T18:00:00Z')
+        trial = [dict(week='2027-02-22', areas=first),
+                 dict(week='2027-03-01', areas=dict.fromkeys(d.AREAS))]
+        d.validate(trial, True)
+        timeline = d.timeline([sample, *history], trial, {}, d.date(2026, 12, 20))
+        self.assertEqual(timeline[0]['kind'], 'Reference period')
+        self.assertEqual(timeline[1]['kind'], 'No edition')
+        self.assertEqual(timeline[-3]['kind'], 'No edition')
+        self.assertEqual(timeline[-2]['n'], 3)
+        self.assertEqual(len(timeline[-2]['high']), 3)
+        self.assertIsNone(timeline[-2]['cells']['CYB']['delta'])
+        self.assertIsNone(timeline[-2]['cells']['CYB']['rolling'])
+        self.assertEqual(timeline[-2]['cells']['CYB']['run'], 1)
+        self.assertEqual(timeline[-1]['kind'], 'Friday edition')
+        self.assertEqual(timeline[-1]['peak'], [])
+        self.assertEqual(timeline[-1]['n'], 0)
+        with self.assertRaises(ValueError):
+            d.validate(trial[1:], True)
+
+    def test_source_inventory_and_comparison(self):
+        catalog = json.loads((d.SOURCE / 'catalog.json').read_bytes())
+        d.validate_catalog(catalog)
+        by_id = {s['id']: s for s in catalog}
+        self.assertGreaterEqual(len(by_id), 65)
+        self.assertEqual(by_id['bts_container']['status'], 'Link only')
+        self.assertEqual(by_id['imf_ports']['status'], 'On hold')
+        self.assertTrue(by_id['bts_tanker']['shipping'])
+        for bad in (dict(catalog[0], attempts=[]), dict(catalog[0], url='javascript:alert(0)'),
+                    dict(catalog[0], id='bts_container')):
+            with self.assertRaises(ValueError):
+                d.validate_catalog([bad, *catalog[1:]])
+        public = json.loads((d.ROOT / 'docs/validation/sample-series.json').read_bytes())
+        comparison = json.loads((d.SOURCE / 'comparison.json').read_bytes())
+        self.assertEqual(comparison.keys(), public.keys())
+        for week, row in comparison.items():
+            for area, source in [('CYB', 'CYB-01'), ('GEO', 'GEO-GPR-01'), ('Kp', 'HAZ-KP-NOW-01')]:
+                original = public[week][source]
+                rank = Fraction(original['rank'])
+                self.assertEqual(row[area], dict(
+                    rank=round(float(rank), 2), value=round(float(Fraction(original['observed'])), 2),
+                    band='high' if rank >= 90 else 'watch' if rank >= 85 else 'other'))
+
     def test_new_collector(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp)
@@ -52,7 +111,7 @@ class Publication(unittest.TestCase):
             self.assertNotEqual(version, d.collector_id(p))
 
     def test_reject_extra_or_private_fields(self):
-        rows = json.loads((d.SOURCE / 'weeks.json').read_bytes())
+        rows = original_release()
         rows[0]['areas']['CYB']['attempts'] = []
         with self.assertRaises(ValueError):
             d.validate(rows)

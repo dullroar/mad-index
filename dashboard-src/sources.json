@@ -1,4 +1,5 @@
 {
+  "through": "2026-12-20",
   "areas": {
     "FIN": [
       "Finance",
@@ -43,7 +44,7 @@
     "ENE": [
       "Energy",
       "% over 4 weeks",
-      "U.S. Energy Information Administration · December 15, 2026 release",
+      "U.S. Energy Information Administration",
       "Percent change in the US on-highway diesel price from four Mondays earlier. A zero rank can accompany a substantial price decline.",
       "https://www.eia.gov/dnav/pet/hist_xls/EMD_EPD2D_PTE_NUS_DPGw.xls",
       156

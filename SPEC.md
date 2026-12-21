@@ -9,7 +9,7 @@ experimental dashboard. No production v1 index has passed validation.
 
 | Product | What a reader can reproduce | Entry point |
 | --- | --- | --- |
-| T6/1 weekly dashboard | Eight historical weeks and the reviewed trial rows from public aggregates | [Dashboard](dashboards/index.html) · [Design](DESIGN.md) |
+| T6/1 weekly dashboard | Weekly aggregates, a source directory and reviewed Friday editions | [Dashboard](dashboards/index.html) · [Design](DESIGN.md) |
 | MAD-experimental-2, -3 and -6 | Local editions from authorized, pinned inputs | [CLI](docs/operations/cli.md) · [Methods](methodology/) |
 | MAD-resilience-1 sample | Three disclosed domains across 49 weeks from the exploratory study | [Earlier sample](sample-dashboard.html) · [Study](docs/validation/resilience.md) |
 
@@ -64,9 +64,25 @@ week only when both readings exist. Its rolling rank uses the previous
 
 Three highs call for review. With `h` observed highs and `m` missing areas,
 the possible count runs from `h` through `h + m`. If the range straddles
-three, the result is uncertain. The fixed [historical sample](dashboard-src/weeks.json)
+three, the result is uncertain. The initial [historical release](dashboard-src/weeks.json)
 starts 2026-10-19 and ends 2026-12-13. The only gap is LOG on October 26.
 That week has one known high and at most two. No sample week reached three.
+
+### Calendar and source directory
+
+Start with the first Monday on or after 2025-01-01. Show the calendar
+through the later of the reviewed Sunday in [sources.json](dashboard-src/sources.json)
+and the end of the latest reviewed Friday edition. The brief opens on
+the most recent edition. A week without an edition has no coverage
+denominator or high count. It ends every run. Never bridge a gap with
+a weekly change. A reviewed week with no observations still counts.
+
+The [directory](dashboard-src/catalog.json) describes the sources in the
+December 20 review. Only the six weekly sources contribute to T6/1.
+The [comparison](dashboard-src/comparison.json) displays the three
+previously published [study series](docs/validation/sample-series.json)
+in a separate table. The snapshot test verifies all 147 readings, ranks
+and bands. Never fill T6/1 cells from this table.
 
 ### Public files and trial
 
@@ -74,7 +90,10 @@ That week has one known high and at most two. No sample week reached three.
 and writes a self-contained [HTML page](dashboards/index.html). The weekly
 rows have a Monday `week` and six `areas`. Each area is null or contains
 `value`, `rank`, `band` and UTC receipt time `at`. Historical rows also
-include `rolling`. Public numbers have at most two decimal places. The
+include `rolling`. Historical dates must increase and precede the first
+trial observation. For any approved 2025 reference observations, remove
+the observation from its own fixed reference. Leave the rolling rank null
+if fewer than 104 eligible prior observations exist. Public numbers have at most two decimal places. The
 builder checks the supplied rows and stamps the page with a digest of the
 collector files. The public inputs alone cannot reproduce the provider
 observations or the reference distributions.

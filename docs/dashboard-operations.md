@@ -8,8 +8,11 @@ Keep its home page under the site owner's control.
 
 1. Review the source terms, coverage and definition. If observations
    change, regenerate the approved weekly aggregates and review the
-   numbers, captions, highlights and screenshots together. Keep the
-   fixed eight-week example separate from later trial weeks.
+   numbers, captions, highlights and screenshots together. Keep historical
+   rows in `weeks.json` and reviewed Friday editions in
+   `trial.json`. Do not add rows for weeks without an edition. Set `through`
+   in `sources.json` to the last calendar Sunday reviewed. Check each source
+   against `catalog.json`. A directory entry grants no collection rights.
 2. Run the following commands with the website checkout on a work branch.
    Omit the website argument for a MAD-only check.
 
@@ -21,9 +24,9 @@ python -m unittest discover -s tests -p 'test_dashboard*.py'
 
 3. Review the changes to [the public inputs](../dashboard-src/),
    [the output](../dashboards/index.html) and the website copy in
-   `site/dashboards/index.html`. Keep the screenshot files under
-   `docs/validation/` in MAD. Open the page locally. Test the week
-   selector, missing rail reading, ranks, trial calendar and feedback links.
+   `site/dashboards/index.html`. Open the page locally. Test dates across
+   years, rank and status filters, shipping, missing rail, the earlier
+   study, the Friday calendar and feedback links.
 4. Include the rebuilt page in the PR. The context job runs a snapshot
    test on every PR. The page identifies the public source revision with a
    digest of collector code, scripts, source contracts, operations and
@@ -66,7 +69,10 @@ proposals for that repo until a later check.
 
 Stop the job on a rights change. A STOP file in the study directory
 also stops the publisher. After a page redesign, update the reviewed
-local publisher before adding trial results. A changed template,
+local publisher before adding trial results. Include all files under
+`dashboard-src`, including `catalog.json` and `comparison.json`. Check the
+pinned render against the merged HTML before activating the new publisher.
+Keep the collection runtime and its seal unchanged. A changed template,
 unexpected fields, a changed study seal or a failed GitHub request
 requires review. Use the local task history and publisher log.
 Never run unreviewed PR code with access to study files or credentials.

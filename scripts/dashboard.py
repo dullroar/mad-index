@@ -30,16 +30,23 @@ def collector_id(root=ROOT):
 
 
 def validate(rows, trial=False):
-    first = date(2027, 2, 22) if trial else date(2026, 10, 19)
-    if not isinstance(rows, list) or len(rows) > 8 or (not trial and len(rows) != 8):
+    if not isinstance(rows, list) or (trial and len(rows) > 8):
         raise ValueError('unexpected window length')
+    released = {date(2026, 10, 19) + timedelta(weeks=i) for i in range(8)}
+    previous = date(2025, 1, 1)
     for i, row in enumerate(rows):
-        week = first + timedelta(weeks=i)
+        week = date.fromisoformat(row['week'])
+        if trial:
+            if week != date(2027, 2, 22) + timedelta(weeks=i):
+                raise ValueError('unexpected trial date')
+        elif week.weekday() or not previous < week < date(2027, 2, 22):
+            raise ValueError('unexpected historical date')
+        previous = week
         if set(row) != {'week', 'areas'} or row['week'] != str(week) or set(row['areas']) != set(AREAS):
             raise ValueError('unexpected week, key, or area')
         for key, cell in row['areas'].items():
             excluded = week == date(2026, 10, 26) and key == 'LOG'
-            if not trial and (cell is None) != excluded:
+            if week in released and (cell is None) != excluded:
                 raise ValueError('historical gap changed')
             if cell is None:
                 continue
@@ -48,6 +55,8 @@ def validate(rows, trial=False):
                 raise ValueError('unexpected publication field')
             for name in fields - {'at', 'band'}:
                 n = cell[name]
+                if name == 'rolling' and n is None and week.year == 2025:
+                    continue
                 if type(n) not in (float, int) or not math.isfinite(n) or round(n, 2) != n:
                     raise ValueError('invalid public precision')
                 if name != 'value' and not 0 <= n <= 100:
@@ -63,6 +72,73 @@ def validate(rows, trial=False):
             if trial and not datetime.combine(week + timedelta(days=7), datetime.min.time()) <= t <= datetime.combine(
                     week + timedelta(days=11), datetime.min.time()).replace(hour=18):
                 raise ValueError('out-of-window receipt')
+        released.discard(week)
+    if not trial and released:
+        raise ValueError('missing previously published week')
+
+
+def validate_catalog(entries):
+    fields = {'id', 'area', 'status', 'shipping', 'publisher', 'measure', 'cadence', 'review', 'url'}
+    seen = set()
+    weekly = {}
+    for item in entries:
+        if set(item) != fields or type(item['shipping']) is not bool:
+            raise ValueError('unexpected catalog field')
+        for key in fields - {'shipping'}:
+            text = item[key]
+            if not isinstance(text, str) or not text or any(c in text for c in '<>"'):
+                raise ValueError('invalid catalog text')
+        if (item['id'] in seen or not item['url'].startswith('https://')
+                or item['area'] not in (*AREAS, 'NET', 'context')
+                or item['status'] not in ('Weekly', 'Historical', 'Candidate', 'On hold',
+                                          'Evidence only', 'Link only')):
+            raise ValueError('invalid catalog source')
+        seen.add(item['id'])
+        if item['status'] == 'Weekly':
+            weekly[item['id']] = item['area']
+    if weekly != {'ofr_fsi': 'FIN', 'cisa_kev': 'CYB', 'stb_rail': 'LOG',
+                  'fema_disasters': 'HAZ', 'gpr': 'GEO', 'eia_diesel': 'ENE'}:
+        raise ValueError('weekly roster changed')
+
+
+def timeline(history, trial, comparison, through):
+    """One record per Monday. No edition differs from a reviewed gap."""
+    by_date = {row['week']: row['areas'] for row in history + trial}
+    first = date(2025, 1, 6)
+    if through.weekday() != 6 or through < date.fromisoformat(history[-1]['week']) + timedelta(days=6):
+        raise ValueError('calendar must cover all historical weeks through Sunday')
+    end = max(through - timedelta(days=6), date.fromisoformat(max(by_date)))
+    weeks = []
+    streak = dict.fromkeys(AREAS, 0)
+    previous = {}
+    for offset in range(0, (end - first).days + 1, 7):
+        d = first + timedelta(days=offset)
+        key = str(d)
+        row = by_date.get(key)
+        kind = 'No edition' if row is None else 'Friday edition' if key >= '2027-02-22' else 'Historical'
+        if row is not None and d.year == 2025:
+            kind = 'Reference period'
+        cells, high = {}, []
+        for area, obs in (row or dict.fromkeys(AREAS)).items():
+            if not obs:
+                cells[area] = None
+                streak[area] = 0
+                continue
+            old = previous.get(area)
+            if obs['band'] == 'high':
+                high.append(area)
+                streak[area] += 1
+            else:
+                streak[area] = 0
+            cells[area] = dict(x=obs['value'], p=obs['rank'], rolling=obs.get('rolling'),
+                               at=obs['at'], high=obs['band'] == 'high', watch=obs['band'] == 'watch',
+                               run=streak[area], delta=round(obs['value'] - old['value'], 2) if old else None)
+        previous = row or {}
+        ranks = {k: v['p'] for k, v in cells.items() if v}
+        weeks.append(dict(d=key, end=str(d + timedelta(days=6)), cells=cells, high=high,
+                          kind=kind, comparison=comparison.get(key), n=len(ranks),
+                          peak=[k for k, p in ranks.items() if p == max(ranks.values())]))
+    return weeks
 
 
 def render(source=SOURCE, version=None, trial=None):
@@ -75,38 +151,28 @@ def render(source=SOURCE, version=None, trial=None):
     validate(data)
     validate(trial, True)
     areas = meta['areas']
-    if set(areas) != set(AREAS) or set(meta) != {'areas', 'notice'}:
+    if set(areas) != set(AREAS) or set(meta) != {'areas', 'notice', 'through'}:
         raise ValueError('metadata scope')
     for key, info in areas.items():
         if len(info) != 6 or not info[4].startswith('https://') or any(
                 c in str(info[:5]) for c in '<>"'):
             raise ValueError('invalid source')
-        info.insert(5, data[-1]['areas'][key]['at'][:19].replace('T', ' '))
-    weeks = []
-    streak = dict.fromkeys(AREAS, 0)
-    previous = {}
-    for row in data:
-        d = date.fromisoformat(row['week'])
-        cells, high = {}, []
-        for key, obs in row['areas'].items():
-            if not obs:
-                cells[key] = None
-                streak[key] = 0
-                continue
-            old = previous.get(key)
-            if obs['band'] == 'high':
-                high.append(key)
-                streak[key] += 1
-            else:
-                streak[key] = 0
-            cells[key] = dict(x=obs['value'], p=obs['rank'], rolling=obs['rolling'],
-                              high=obs['band'] == 'high', watch=obs['band'] != 'other',
-                              run=streak[key], delta=round(obs['value'] - old['value'], 2) if old else None)
-        previous = row['areas']
-        ranks = {k: v['p'] for k, v in cells.items() if v}
-        weeks.append(dict(d=str(d), end=str(d + timedelta(days=6)), cells=cells, high=high,
-                          n=len(ranks), peak=[k for k, p in ranks.items() if p == max(ranks.values())]))
-    payload = json.dumps([weeks, areas, meta['notice'], trial], ensure_ascii=False,
+    catalog = load('catalog')
+    validate_catalog(catalog)
+    comparison = load('comparison')
+    expected = [str(date(2026, 1, 5) + timedelta(weeks=i)) for i in range(49)]
+    if list(comparison) != expected:
+        raise ValueError('unexpected comparison dates')
+    for row in comparison.values():
+        if set(row) != {'CYB', 'GEO', 'Kp'}:
+            raise ValueError('unexpected comparison roster')
+        for obs in row.values():
+            if (set(obs) != {'rank', 'value', 'band'} or obs['band'] not in ('high', 'watch', 'other')
+                    or any(type(obs[f]) not in (int, float) or not math.isfinite(obs[f])
+                           for f in ('rank', 'value')) or not 0 <= obs['rank'] <= 100):
+                raise ValueError('invalid comparison reading')
+    weeks = timeline(data, trial, comparison, date.fromisoformat(meta['through']))
+    payload = json.dumps([weeks, areas, meta['notice'], trial, catalog], ensure_ascii=False,
                          separators=(',', ':')).replace('<', r'\u003c')
     page = (source / 'index.html.in').read_text(encoding='utf-8')
     if page.count('__DATA__') != 1 or page.count('__VERSION__') != 1:
