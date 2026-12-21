@@ -6,7 +6,7 @@
 *{box-sizing:border-box}body{margin:0;background:#f4f6f4;color:#173442;font:16px/1.5 'Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums}header{background:#103544;color:white}
 .wrap{max-width:1150px;margin:auto;padding:0 4%}.top,.controls,nav,.row,.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.top{justify-content:space-between;padding:18px 0}.brand{font-size:22px;letter-spacing:-.5px;font-weight:650}.brand b{color:#76ded0}.badge,label,.eyebrow{font-size:12px;letter-spacing:1.25px;text-transform:uppercase;font-weight:700}.badge{color:#b8dfdf}a{color:#076760;text-underline-offset:3px}nav{gap:0 24px}nav a{color:#dae9ea;text-decoration:none;padding:10px 0;border-bottom:4px solid transparent;font-weight:600}nav a[aria-current]{color:white;border-color:#6de1c9}
 a:hover{text-decoration:underline}:focus-visible{outline:3px solid #dd8000;outline-offset:2px}button,select,.button{background:white;border:1px solid #adbfbe;border-radius:6px;color:#153849;padding:8px 12px;font:inherit;cursor:pointer;text-decoration:none}button:disabled{opacity:.42;cursor:default}button:hover:not(:disabled),.button:hover{background:#e2eeeb}
-.controls{padding:22px 0;gap:8px}.controls label{margin-right:6px}.push{margin-left:auto}.eyebrow{color:#107269}h1,h2,p{margin:0}h1{font-size:clamp(26px,4vw,40px);line-height:1.15;letter-spacing:-1px;margin:7px 0 10px}h2{font-size:21px;letter-spacing:-.4px;margin:25px 0 10px}p{max-width:78ch}small,.muted{color:#506672;font-size:14px}.hero{padding:22px 25px;border-left:5px solid #138178;background:white;border-radius:0 10px 10px 0}.metric{display:flex;flex-wrap:wrap;gap:14px 36px;margin-top:15px}.metric b{font-size:22px;display:block}.panel{background:white;border:1px solid #d9e2df;border-radius:9px;overflow:auto;margin-top:12px}
+.controls{padding:22px 0;gap:8px}.controls label{margin-right:6px}#pulseDay{font:inherit;padding:7px;border:1px solid #adbfbe;border-radius:6px;color:inherit;background:white}.push{margin-left:auto}.eyebrow{color:#107269}h1,h2,p{margin:0}h1{font-size:clamp(26px,4vw,40px);line-height:1.15;letter-spacing:-1px;margin:7px 0 10px}h2{font-size:21px;letter-spacing:-.4px;margin:25px 0 10px}p{max-width:78ch}small,.muted{color:#506672;font-size:14px}.hero{padding:22px 25px;border-left:5px solid #138178;background:white;border-radius:0 10px 10px 0}.metric{display:flex;flex-wrap:wrap;gap:14px 36px;margin-top:15px}.metric b{font-size:22px;display:block}.panel{background:white;border:1px solid #d9e2df;border-radius:9px;overflow:auto;margin-top:12px}
 table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right}th,td{padding:12px 14px;border-bottom:1px solid #e3eae7}th:first-child,td:first-child{text-align:left}thead th{font-size:13px;font-weight:600;color:#4d6066;background:#eaf0ed}tbody tr:last-child>*{border-bottom:none}tfoot td{font-size:13px}td small{display:block;font-size:12px}
 .trend{display:inline-flex;align-items:flex-end;gap:4px;height:31px;vertical-align:middle}.trend i{display:block;width:10px;min-height:2px;background:#3d8689;border-radius:2px 2px 0 0}.trend i.sel{outline:2px solid #163e52;outline-offset:1px}.trend i.h{background:#c35d25}.trend i.g{background:#93a3a2;height:2px;border-radius:0}.flag{display:inline-block;border-radius:5px;font-size:13px;padding:3px 9px;background:#e8f2ef;color:#275455;font-weight:600}.hot{background:#ffe4ca;color:#873a0a}.watch{background:#fff0bb;color:#6e5307}.gap{background:#e1e6eb;color:#455663}
 .legend{margin-top:12px;font-size:14px}.heat{display:block;padding:9px 5px;background:#e8f1ef;color:#214343;border-radius:4px;text-align:center;text-decoration:none}.heat.hot{color:#873602;background:#ffd7ab;font-weight:700}.heat.watch{background:#fff0bb}.heat.gap{background:#e3e7e9}.matrix td{padding:6px 4px}.selected{box-shadow:inset 4px 0 #147c75;background:#f1f8f6}.note{background:#e3eeeb;padding:14px 18px;margin-top:18px;border-radius:6px}
@@ -444,50 +444,103 @@ function insights(w){
    return '<tr><th scope="row">'+names[k]+'<br>'+credit(k)+'</th>'+(c?c.changes.map(v=>'<td>'+signed(v)+(v!=null&&Math.abs(v)>=15?' · jump':'')+'</td>').join('')+'<td>'+signed(c.spread)+'</td><td>'+f.join(' / ')+'</td><td>'+(13-f[1])+'</td><td>'+notes+'</td>':'<td colspan="3">Missing</td><td>'+f.join(' / ')+'</td><td>'+(13-f[1])+'</td><td>Run ended</td>')+'</tr>'
   }).join(''))+'<p>Changes are rank points. Near 90 marks 87.5–92.5 for context only. Rolling sensitivity uses displayed bands or a gap of at least 15. Ties in displayed ranks can reflect rounding. Reference tie counts are unavailable.</p></details>'
 }
-function showDaily(){
+function weeklyReadings(w,link){
+ const i=W.indexOf(w)
+ const trend=id=>'<span class="trend">'+W.slice(Math.max(0,i-7),i+1).map(t=>{
+  const x=t.cells[id],label=t.d+' · '+(t.kind==='No edition'?t.kind:rank(x))
+  return '<a href="'+link('area',t,id)+'" title="'+label+'" aria-label="'+names[id]+' '+label+'"><i class="'+(x?x.high?'h':'':'g')+(w===t?' sel':'')+'" style="height:'+(x?x.p:0)+'%"></i></a>'
+ }).join('')+'</span>'
+ return table(['Area','Reading','Weekly change','Last 8 weeks','Rank','Status'],ids.slice().sort((l,r)=>(w.cells[r]?.p??-1)-(w.cells[l]?.p??-1)).map(id=>{
+    const x=w.cells[id]
+    return '<tr><th scope="row"><span title="'+interpretation(id)+'"><a href="'+link('area',w,id)+'">'+names[id]+'</a></span><br>'+credit(id)+'</th><td>'+(x?num(x.x,id)+' <small>'+A[id][1]+'</small>':'—')+'</td><td>'+diff(x,id)+'</td><td>'+trend(id)+'</td><td><b>'+rank(x)+'</b></td><td>'+flag(x)+'</td></tr>'
+   }).join(''),'brief')
+}
+function showDaily(link,requested){
  const now=Date.now(),today=new Date(now).toISOString().slice(0,10)
  const start=new Date(today+'T00:00:00Z')
  start.setUTCDate(start.getUTCDate()-(start.getUTCDay()+6)%7)
  const monday=start.toISOString().slice(0,10)
- const rows=pulse.items,series=[...new Set(rows.map(r=>r.series))]
+ const rows=pulse.items
  const age=r=>Math.floor((Date.parse(today)-Date.parse(r.through))/86400000)
+ const change=(days,n)=>n==null?'No comparison '+days+' earlier':(n>0?'+':'')+n+' vs '+days+' earlier'
  const fresh=r=>now<Date.parse(r.checked)?'Clock before check':now>=Date.parse(r.expires)?'Expired':now>Date.parse(r.expected)?'Update due':'Within release window'
  const week=pulse.periods[monday]
- const latest=series.map(id=>rows.findLast(r=>r.series===id))
+ // Projected rows are sorted by observation day. A zero is a reading, a gap is not.
+ const newest=rows.findLast(r=>r.value!=null)?.through
+ const first=rows[0]?.through,last=rows.at(-1)?.through>today?rows.at(-1).through:today
+ const selected=requested>=first&&requested<=last&&/^\d{4}-\d\d-\d\d$/.test(requested)&&
+  Number.isFinite(Date.parse(requested))&&new Date(requested).toISOString().startsWith(requested)?requested:newest
+ const signals=rows.filter(r=>r.through===selected)
+ const bySeries=[...new Map(rows.map(r=>[r.series,r])).values()]
+ const shift=(day,n)=>new Date(Date.parse(day)+n*86400000).toISOString().slice(0,10)
+ const trendEnd=selected&&selected>=shift(today,-13)&&selected<=today?today:selected
  const active=r=>r.alert&&r.alert!=='Onset unknown'&&fresh(r)==='Within release window'
- let html=hero('Provisional / Intra-week · '+today+' UTC','Daily Pulse',
-   rows.length?'Only complete comparable windows can have ranks. Check timing before acting. Daily observations never change weekly votes.':'Daily observations unavailable on this copy. Use the canonical page for the latest release. A gap says nothing about conditions.',
-   [[series.length,'Series on this copy'],[rows.length?latest.filter(active).length:'—','Active alerts'],[(week?.complete??0)+' / 7','Complete weekly inputs this week']])
- html+='<p class="note">No weekly prediction. Overlapping windows share observations. A missed run cannot refresh a static page. <a href="'+canonical+'#daily">Check the canonical page</a> · <a href="https://github.com/dullroar/mad-index/actions">Check run history</a></p>'
- for(const [day,period] of Object.entries(pulse.periods)){
-  if(period.bounds)html+='<p class="note">Week of '+day+' · '+period.complete+'/7 complete. Conditional High count '+period.bounds.join('–')+' if these inputs hold. No weekly review alert.</p>'
+ const brief='<a href="'+link('brief',latest,'CYB')+'">Open the weekly brief for '+range(latest)+'</a>'
+ const intro=newest
+  ? 'Daily updates cover '+[...new Set(rows.map(r=>names[r.definition.area]))].join(', ')+'. Daily values never change the weekly score.'
+  : 'This copy has no daily observations. <a href="'+canonical+'#daily">Check the published Daily Pulse</a>.'
+ let html='<div class="hero"><div class="eyebrow">Provisional · '+today+' UTC</div><h1>Daily Pulse</h1><p>'+intro+'</p><p class="fresh">'+brief+'</p></div>'
+ if(newest){
+  html+='<div class="controls"><label for="pulseDay">Observation date (UTC)</label>'+
+   '<button id="dayBack" aria-label="Previous day" '+(selected===first?'disabled':'')+'>←</button>'+
+   '<input id="pulseDay" type="date" value="'+selected+'" min="'+first+'" max="'+last+'">'+
+   '<button id="dayForward" aria-label="Next day" '+(selected===last?'disabled':'')+'>→</button>'+
+   '<a class="button" href="#daily">Latest · '+newest+'</a></div>'
+  if(!signals.length)html+='<p class="note">No daily observation for '+selected+' UTC. <a href="#daily">Return to '+newest+'</a>.</p>'
  }
- if(pulse.revisions)html+='<p>Build revisions · <code>'+escapeText(JSON.stringify(pulse.revisions))+'</code></p>'
- html+='<h2>Week of '+monday+' · partial reports only</h2>'+table(['Area','Available context','Weekly input'],ids.map(k=>{
-  const matches=latest.filter(r=>r.definition.area===k&&r.through>=monday&&r.through<=today)
-  return '<tr><th>'+names[k]+'</th><td>'+(matches.map(r=>r.series+' · '+r.state+' · '+r.credit+' · '+r.license).join('<br>')||'Unavailable')+'</td><td>'+(week?.areas[k]==null?'Incomplete':'Complete')+'</td></tr>'
- }).join(''))
- for(const r of latest){
+ for(const r of signals){
   const spec=r.definition,history=rows.filter(x=>x.series===r.series),good=history.findLast(x=>x.state==='complete')
   const trend=Array.from({length:14},(_,j)=>{
-   const day=new Date(Date.parse(today)-(13-j)*86400000).toISOString().slice(0,10)
+   const day=shift(trendEnd,j-13)
    const x=history.find(t=>t.through===day)
    return [day,x?.state==='complete'?x.value:null]
   })
   const vals=trend.map(t=>t[1]).filter(v=>v!=null),min=Math.min(...vals),max=Math.max(...vals)
-  html+='<h2>'+r.series+' · '+r.state+'</h2><p><a href="'+spec.url+'">'+r.credit+'</a> · '+r.license+' · '+spec.footprint+' · '+spec.meaning+' · '+spec.limit+'</p>'+
-   '<div class="note">'+fresh(r)+' · through '+r.through+' · '+age(r)+' days old · '+r.window+' · '+(r.value??'Unavailable')+' '+spec.unit+
-   '<br>1 day '+signed(r.changes[0])+' · 7 days '+signed(r.changes[1])+' · rank '+pct(r.rank)+' · '+r.weeks+' reference weeks · ties '+(r.ties??'unknown')+
-   '<br>'+(active(r)?'Active · ':'')+(r.alert||'No confirmed alert')+' · '+spec.mechanism+'</div>'+
-   '<p>Issued '+(r.issued||'unknown')+' · first seen '+r.initial+' · checked for this revision '+r.checked+' · reviewed '+r.reviewed+' · expected '+r.expected+' · expires '+r.expires+' · last complete '+(good?.through||'unknown')+'</p>'+
+  const stale=fresh(r)==='Expired'
+  const alert=r.alert?(active(r)?'Active · ':'')+r.alert:''
+  html+='<section class="note"><div class="row"><b>'+names[spec.area]+' · '+r.through+' UTC'+(r.state==='complete'?'':' · '+r.state)+'</b><span class="flag '+(stale?'watch':'')+'">'+fresh(r)+'</span></div>'+
+   '<div class="metric"><b>'+(r.value==null?'No reading':r.value+' '+(r.value===1&&spec.unit==='catalog additions'?'catalog addition':spec.unit))+'</b></div>'+
+   (r.value==null?'':'<p>'+change('1 day',r.changes[0])+' · '+change('7 days',r.changes[1])+'</p>')+
+   (stale?'<p>Historical reading only.</p>':'')+
+   '<p><a href="'+spec.url+'">'+r.credit+'</a> · '+r.license+' · '+spec.footprint+'</p>'+
+   (r.rank==null?'':'<p>Rank '+pct(r.rank)+' · '+r.weeks+' reference weeks · '+r.ties+' ties</p>')+
+   (alert?'<p>'+alert+'</p>':'')+
+   '<details><summary>14-day trend, timing and revisions</summary><p>'+spec.meaning+' '+spec.limit+' '+spec.mechanism+'</p>'+
+   '<p>Observation age · '+age(r)+' days · Issued '+(r.issued||'unknown')+' · first seen '+r.initial+' · checked for this revision '+r.checked+' · reviewed '+r.reviewed+' · expected '+r.expected+' · expires '+r.expires+' · last complete '+(good?.through||'unknown')+'</p>'+
    '<div class="bars" role="img" aria-label="'+trend.map(([d,v])=>d+' '+(v??'gap')).join(', ')+'">'+trend.map(([d,v])=>'<a title="'+d+' · '+(v??'Gap')+'"><i class="'+(v==null?'absent':'')+'" style="height:'+(v==null?0:5+95*(v-min)/(max-min||1))+'%"></i></a>').join('')+'</div>'+
-   '<details><summary>14-day trend and revision log</summary>'+table(['Through','State','Seen','Value','Rank','Credit'],history.flatMap(x=>[...x.revisions,x]).map(x=>'<tr><th>'+x.through+'</th><td>'+x.state+(x.significant?' · changed':'')+'</td><td>'+x.seen+'</td><td>'+(x.value??'—')+'</td><td>'+pct(x.rank)+'</td><td>'+x.credit+' · '+x.license+'</td></tr>').join(''))+'</details>'
+   '<p>Trend through '+trendEnd+' UTC. Gray marks a gap.</p>'+table(['Through','State','Seen','Value','Rank','Credit'],history.flatMap(x=>[...x.revisions,x]).map(x=>'<tr><th>'+x.through+'</th><td>'+x.state+(x.significant?' · changed':'')+'</td><td>'+x.seen+'</td><td>'+(x.value??'—')+'</td><td>'+pct(x.rank)+'</td><td>'+x.credit+' · '+x.license+'</td></tr>').join(''))+'</details></section>'
  }
+ html+='<h2>Latest published week · '+range(latest)+'</h2>'+
+  '<p>'+latest.kind+' · '+latest.n+' / '+ids.length+' areas reporting · '+latest.high.length+' High · '+latest.review+'</p>'+
+  weeklyReadings(latest,link)+gap(latest)+'<p class="fresh">'+brief+'</p>'
+ html+='<details><summary>Week starting '+monday+' · '+(week?.complete??0)+' / '+ids.length+' complete weekly inputs</summary>'+
+  '<p>Partial daily reports cannot establish a weekly result. No weekly prediction.</p>'+
+  table(['Area','Daily coverage','Weekly input'],ids.map(k=>{
+   const area=bySeries.filter(r=>r.definition.area===k)
+   const coverage=area.map(r=>r.credit+' · '+r.license+' · '+(r.through>=monday&&r.through<=today?r.through+' · '+r.state:'No report this week')).join('<br>')
+   return '<tr><th scope="row">'+names[k]+'</th><td>'+(coverage||(rows.length?'Weekly only':'No daily data on this copy'))+'</td><td>'+(week?.areas[k]==null?'Incomplete':'Complete')+'</td></tr>'
+  }).join(''))
+ for(const [day,period] of Object.entries(pulse.periods)){
+  if(period.bounds)html+='<p>Week of '+day+' · '+period.complete+'/7 complete. Conditional High count '+period.bounds.join('–')+' if these inputs hold. No weekly review alert.</p>'
+ }
+ html+='</details><p class="fresh">A missed run cannot refresh a static page. <a href="https://github.com/dullroar/mad-index/actions">Check run history</a></p>'
+ if(pulse.revisions)html+='<details><summary>Build revisions</summary><code>'+escapeText(JSON.stringify(pulse.revisions))+'</code></details>'
  $('main').innerHTML=html
+ if(newest){
+  const pick=day=>{location.hash='daily/'+day}
+  $('#pulseDay').onchange=e=>{
+   if(e.target.value&&e.target.validity.valid)pick(e.target.value)
+   else e.target.value=selected
+  }
+  $('#dayBack').onclick=()=>pick(shift(selected,-1))
+  $('#dayForward').onclick=()=>pick(shift(selected,1))
+ }
 }
 function render(){
  let [view,d,k,group,index,period]=location.hash.slice(1).split('/')
  if(!Object.hasOwn(titles,view))view='brief'
+ // Old navigation links carried a weekly date and area even on Daily Pulse.
+ const dailyDate=view==='daily'&&!k?d:null
  const study=view==='comparison'
  const maritime=view==='shipping',care=view==='public-health'
  if(care)k='HLT'
@@ -498,7 +551,7 @@ function render(){
  if(maritime)k='LOG'
  if(!(study?Object.hasOwn(comparisonNames,k):ids.includes(k)))k=study?'Kp':'CYB'
  const weeks=study?compareWeeks:W
- const w=weeks.find(t=>t.d===d)||(study?weeks.at(-1):maritime?lastMarine(measure):care?lastHealth(signal):latest)
+ const w=view==='daily'?latest:weeks.find(t=>t.d===d)||(study?weeks.at(-1):maritime?lastMarine(measure):care?lastHealth(signal):latest)
  const i=weeks.indexOf(w), c=w.cells[k], a=A[k]
  const link=(page,t=w,id=k)=>'#'+page+'/'+t.d+'/'+id
  const span=(maritime||care)&&year===w.d.slice(0,4)?year:'all'
@@ -514,18 +567,14 @@ function render(){
  $('#week').onchange=e=>jump(weeks.find(t=>t.d===e.target.value))
  $('#prev').disabled=!i;$('#next').disabled=i===weeks.length-1
  $('#prev').onclick=()=>jump(weeks[i-1]);$('#next').onclick=()=>jump(weeks[i+1])
- $('nav').innerHTML=Object.entries(titles).map(([v,t])=>'<a '+(v===view?'aria-current="page"':'')+' href="'+link(v)+'">'+t+'</a>').join('')
- document.title=titles[view]+' · '+w.d+' · MAD Index'
+ $('nav').innerHTML=Object.entries(titles).map(([v,t])=>'<a '+(v===view?'aria-current="page"':'')+' href="'+(v==='daily'?'#daily':link(v))+'">'+t+'</a>').join('')
+ document.title=titles[view]+(view==='daily'?'':' · '+w.d)+' · MAD Index'
  printBrief(null)
- if(view==='daily')return showDaily()
+ if(view==='daily')return showDaily(link,dailyDate)
  if(care)return showHealth(w,signal,span)
  if(maritime)return showShipping(w,measure,place,span)
  if(view==='sources')return showCatalog(link,group)
  if(view==='history')return showHistory(link,w)
- const trend=id=>'<span class="trend">'+W.slice(Math.max(0,i-7),i+1).map(t=>{
-  const x=t.cells[id],label=t.d+' · '+(t.kind==='No edition'?t.kind:rank(x))
-  return '<a href="'+link('area',t,id)+'" title="'+label+'" aria-label="'+names[id]+' '+label+'"><i class="'+(x?x.high?'h':'':'g')+(w===t?' sel':'')+'" style="height:'+(x?x.p:0)+'%"></i></a>'
- }).join('')+'</span>'
  const areaLink=id=>'<a href="'+link('area',w,id)+'">'+names[id]+'</a>'
  const shipping='<a href="'+link('sources')+'/Shipping">Shipping sources</a>'
  const related=id=>'<a href="'+link('sources',w,id)+'/'+id+'">All '+names[id].toLowerCase()+' sources</a>'
@@ -555,10 +604,7 @@ function render(){
   html+='<p class="fresh">Latest published week ends <a href="'+link('brief',latest)+'">'+latest.end+'</a> · Calendar through '+W.at(-1).end+' · <a href="'+link('trial')+'">Collection schedule</a> · <a href="'+shippingLink(lastMarine('waiting'))+'">Latest shipping analysis</a> · <a href="'+sourceLink('inpatient')+'">Latest Health analysis</a> · '+shipping+'</p>'
   if(!noEdition){
    html+=insights(w)+referencePanel(w)+'<h2>What changed this week</h2><p class="muted">Select an area or a trend bar for the measurement, source and comparisons.</p>'
-   html+=table(['Area','Reading','Weekly change','Last 8 weeks','Rank','Status'],ids.slice().sort((l,r)=>(w.cells[r]?.p??-1)-(w.cells[l]?.p??-1)).map(id=>{
-    const x=w.cells[id]
-    return '<tr><th scope="row"><span title="'+interpretation(id)+'">'+areaLink(id)+'</span><br>'+credit(id)+'</th><td>'+(x?num(x.x,id)+' <small>'+A[id][1]+'</small>':'—')+'</td><td>'+diff(x,id)+'</td><td>'+trend(id)+'</td><td><b>'+rank(x)+'</b></td><td>'+flag(x)+'</td></tr>'
-   }).join(''),'brief')
+   html+=weeklyReadings(w,link)
    html+=legend+gap(w)+'<p class="muted">Changes compare consecutive weeks. Energy and Health changes use percentage points (pp).</p>'
   }
   if(w.kind==='Interim')html+='<p class="note">'+(w.correction?'Correction':'First release')+' · Reviewed '+w.reviewed+' · Cutoff '+w.cutoff+' · Health snapshot '+snapshots.hospital+'<br>'+Object.entries(w.releases.at(-1).provenance).map(([k,p])=>names[k]+' · '+p.timing).join(' / ')+'</p>'
