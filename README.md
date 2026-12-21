@@ -46,6 +46,18 @@ shows the next eight Friday deadlines. The separate reliability study
 keeps its original six areas and Friday cutoffs. The public score adds
 the latest reviewed Health observation for the same week.
 
+## Acknowledgement
+
+Margaret Devere put the distinction plainly. **“High doesn’t mean bad.”**
+A high rank tells you where a reading falls in its history. More cargo
+capacity and longer waits can both rank high. Their implications differ.
+
+Joel Luehmann asked how [data revisions](DESIGN.md#data-revisions) change the
+picture and what a team should do with a reading. For each concern,
+identify the exposed operation, the evidence that would change your
+decision, the person responsible and the next review time. If the team
+decides to wait, record what would prompt action.
+
 ## Where did we lose you?
 
 [Open a public GitHub issue](https://github.com/dullroar/mad-index/issues/new).

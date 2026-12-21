@@ -165,8 +165,11 @@ class Refresh(unittest.TestCase):
         r.weekly(self.api, MAIN, feeds)
         self.api.propose.assert_not_called()
         feeds['hospital']['asof'] = '2026-12-28'
-        with self.assertRaises(PermissionError):
+        with patch.object(r, 'MONITORS', set()), self.assertRaises(PermissionError):
             r.weekly(self.api, MAIN, feeds)
+        with self.assertRaises(ValueError):
+            r.weekly(self.api, MAIN, feeds)
+        feeds['hospital']['series']['icu']['points']['2025-01-06'] = [52.31, 95.0]
         with patch.object(r, 'MONITORS', {'hospital'}):
             r.weekly(self.api, MAIN, feeds)
             self.assertEqual(set(self.api.propose.call_args.args[3]), pub.PUBLIC | {pub.MONITOR})
@@ -174,6 +177,99 @@ class Refresh(unittest.TestCase):
             with self.assertRaises(ValueError):
                 r.weekly(self.api, MAIN, feeds)
         self.assertEqual(self.api.writes, [])
+
+    def test_shipping_changes_preserve_combined_history(self):
+        feeds = json.loads((d.SOURCE / 'monitor.json').read_bytes())
+        series = feeds['shipping']['series']['capacity']
+        series['2025-01-06'] = ['2025-01-07', 56.72]
+        r.weekly(self.api, MAIN, feeds)
+        self.api.propose.assert_called_once()
+        series['2026-12-21'] = ['2026-12-22', 43.05]
+        feeds['shipping']['asof'] = '2026-12-28'
+        # A restored original value is allowed. Losing a later published week is not.
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp)
+            (source / 'monitor.json').write_bytes(r.encode(feeds))
+            (source / 'shipping.json').write_bytes((d.SOURCE / 'shipping.json').read_bytes())
+            with patch.object(d, 'SOURCE', source):
+                revised = json.loads(r.encode(feeds))
+                revised['shipping']['series']['capacity'].pop('2025-01-06')
+                r.checked_monitor(revised)
+                revised['shipping']['series']['capacity'].pop('2026-12-21')
+                with self.assertRaises(ValueError):
+                    r.checked_monitor(revised)
+
+    def test_weekly_permissions_and_aggregate_handoff(self):
+        env = dict(GITHUB_REPOSITORY=pub.MAD, GITHUB_REF='refs/heads/main', GITHUB_SHA=MAIN,
+                   GITHUB_EVENT_NAME='workflow_dispatch', MAD_WEEKLY='preview')
+        with patch.object(r, 'Remote', return_value=self.api) as remote, patch.object(r, 'output') as out:
+            for bad in (dict(MAD_WEEKLY=''), dict(MAD_STOP='true'), dict(GITHUB_EVENT_NAME='schedule'),
+                        dict(GITHUB_REF='refs/heads/topic'), dict(GITHUB_EVENT_NAME='pull_request')):
+                with self.assertRaises(PermissionError):
+                    r.run('monitor', {**env, **bad})
+            with self.assertRaises(PermissionError):
+                r.run('weekly', env)
+            remote.assert_not_called()
+            feeds = json.loads((d.SOURCE / 'monitor.json').read_bytes())
+            feeds['tracker']['series']['measles']['2025-01-13'] = [3, False]
+            with patch.object(r, 'collect_weekly', return_value=(feeds, True, False)):
+                r.run('monitor', env)
+                remote.assert_called_once_with('gh', False)
+                self.assertEqual([entry.args for entry in out.call_args_list],
+                                 [('failed', 'false'), ('changed', 'true')])
+                self.api.propose.assert_not_called()
+                env.update(MAD_WEEKLY='review', GITHUB_EVENT_NAME='schedule')
+                r.run('monitor', env)
+                name, candidate = out.call_args.args
+                self.assertEqual(name, 'monitor')
+                r.run('weekly', dict(env, CANDIDATE=candidate))
+                remote.assert_called_with('gh', True)
+                files = self.api.propose.call_args.args[3]
+                self.assertEqual(files[pub.MONITOR], (json.dumps(feeds, indent=2) + '\n').encode())
+                self.assertEqual(set(files), pub.PUBLIC | {pub.MONITOR})
+                self.assertEqual(self.api.writes, [])
+
+    def test_weekly_source_budgets_and_last_good_series(self):
+        feeds = json.loads((d.SOURCE / 'monitor.json').read_bytes())
+        now = NOW.replace(day=28)
+        terms = b'{"licenseId":"USGOV_WORKS"}'
+        denied = [Mock(return_value=b'changed') for _ in d.monitor.FEEDS]
+        with patch.object(d.daily, 'Reader', side_effect=denied):
+            with self.assertRaises(PermissionError):
+                r.collect_weekly(self.api, MAIN, now)
+            for reader, (license_url, _) in zip(denied, d.monitor.FEEDS.values(), strict=True):
+                reader.assert_called_once_with(license_url)
+        hospital = Mock(side_effect=[terms, b'private-response'])
+        tracker = Mock(side_effect=[b'license', OSError()])
+        shipping = Mock(side_effect=[terms, b'shipping'])
+        panels = json.loads(json.dumps(feeds['shipping']['series']))
+        panels['capacity']['2025-01-06'] = ['2025-01-07', 56.72]
+        with (
+            patch.object(d.daily, 'Reader', side_effect=[hospital, tracker, shipping]) as factory,
+            patch.object(d.monitor, 'sha256', return_value=Mock(hexdigest=Mock(
+                return_value='a47f60379efa047547438c3735978b345f78152981dcb2465e054136d57dad07'))),
+            patch.object(d.monitor, 'project', side_effect=[ValueError(), panels]),
+        ):
+            proposed, changed, failed = r.collect_weekly(self.api, MAIN, now)
+            self.assertTrue(changed and failed)
+            self.assertEqual(proposed['tracker'], feeds['tracker'])
+            self.assertEqual(proposed['hospital'], feeds['hospital'])
+            self.assertEqual(proposed['shipping']['series'], panels)
+            self.assertNotIn(b'private-response', r.encode(proposed))
+            for pair, reader, call in zip(d.monitor.FEEDS.values(), (hospital, tracker, shipping),
+                                          factory.call_args_list, strict=True):
+                self.assertEqual(call.args[0], pair)
+                self.assertEqual([item.args[0] for item in reader.call_args_list], list(pair))
+        self.api.propose.assert_not_called()
+
+    def test_weekly_duplicate_proposal(self):
+        api = r.Remote('gh', True)
+        feeds = json.loads((d.SOURCE / 'monitor.json').read_bytes())
+        feeds['tracker']['series']['measles']['2025-01-13'] = [3, False]
+        pending = dict(head=dict(ref='dashboard/refresh-one', repo=dict(full_name=pub.MAD)), html_url='test')
+        with patch.object(api, 'head', return_value=MAIN), patch.object(api, 'api', return_value=[pending]) as call:
+            r.weekly(api, MAIN, feeds)
+            call.assert_called_once_with(pub.MAD, 'pulls?state=open&per_page=100&base=main')
 
     def test_tree_and_fast_forward(self):
         api = r.Remote('gh', True)
@@ -224,7 +320,17 @@ class Refresh(unittest.TestCase):
         self.assertEqual(refresh.count('contents: write'), 1)
         self.assertNotIn('pull-requests: write', refresh)
         self.assertNotIn('  weekly:', refresh)
-        self.assertFalse(r.MONITORS)
+        self.assertEqual(r.MONITORS, {'hospital', 'shipping', 'tracker'})
+        weekly = (folder / 'dashboard-weekly.yml').read_text()
+        self.assertIn('30 13,22 * * *', weekly)
+        self.assertNotIn('write', weekly.split('  propose:\n')[0])
+        self.assertIn("vars.MAD_WEEKLY_MODE == 'review'", weekly)
+        self.assertIn("vars.MAD_REFRESH_STOP != 'true'", weekly)
+        self.assertIn("github.ref == 'refs/heads/main'", weekly)
+        self.assertNotIn('pull_request_target', weekly)
+        self.assertNotIn('pages: write', weekly)
+        self.assertNotIn('upload-artifact', weekly)
+        self.assertEqual(weekly.count('pull-requests: write'), 1)
         self.assertIn('uses: ./.github/workflows/dashboard-pages.yml', refresh)
         self.assertIn('dashboard_refresh.py verify', pages)
         for workflow in (refresh, pages):

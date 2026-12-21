@@ -73,11 +73,15 @@ share. A missing or withheld observation leaves the Health cell empty.
 Rebuild all seven votes on a revised CDC report. Keep the separate
 T6/1 study seal, original six observations and reliability counts intact.
 
-The dashboard review task checks [Health](../DESIGN.md#health) and
-[Shipping](../DESIGN.md#container-shipping) at both daily runs, including
-before the first Friday. It uses the CDC national series, the U.S.
-Disease Tracker data file and the BTS freight export. The December 21
-review covers derived analysis only. Check the CDC and BTS public domain
+The [weekly workflow](../.github/workflows/dashboard-weekly.yml) checks
+[Health](../DESIGN.md#health) and [Shipping](../DESIGN.md#container-shipping)
+at 13:30 and 22:30 UTC. It runs independently of Daily Pulse. Follow
+the [approved terms, credits and request limits](validation/rights/erm-public.md#hosted-weekly-review).
+It uses the CDC national series, the U.S.
+Disease Tracker data file and the BTS freight export from the Bureau
+of Transportation Statistics and Maritime Administration. The December 21
+review covers derived analysis only. Credit Johns Hopkins, its partners
+and the reporting jurisdictions. Check the CDC and BTS public domain
 identifiers and the tracker license on each run. Keep the MIT notice and cite the [U.S. Disease Tracker repository](https://github.com/USDiseaseTracker/USDT)
 and [dataset documentation](https://github.com/USDiseaseTracker/USDT/blob/main/data/README.md).
 Source: CDC. [NHSN data](https://data.cdc.gov/d/ua7e-t2fy) are free.
@@ -85,8 +89,11 @@ Use of CDC data and links implies no endorsement by CDC, ATSDR, HHS
 or the U.S. Government.
 Do not collect from the international links or other port dashboards.
 
-Keep downloads by SHA-256 and a receipt log in the operator archive.
-Replay all three files without network access with this command.
+Keep the earlier downloads and receipts in the local operator archive.
+To replay an earlier release, use its matching checkout and archive.
+Hosted checks discard the raw responses. A hash can identify a file
+but cannot reconstruct it. Use the aggregate diff to review a later
+change and the tracked inputs to reproduce the render.
 
 ```sh
 python scripts/dashboard_monitor.py /path/to/monitor-archive
@@ -95,8 +102,8 @@ python scripts/dashboard_monitor.py /path/to/monitor-archive
 The [collector](../scripts/dashboard_monitor.py) rebuilds the comparisons
 for complete weeks. Keep the first BTS release for replay. Check revisions
 in the proposed monitor file. Review missing dates, source changes or
-license failures in the operator log. Keep the last reviewed data for
-a failed source. Other valid updates can still go to review. Unchanged
+license failures in Actions. A terms failure blocks the proposal.
+Keep the last reviewed data for a failed source. Other valid updates can still go to review. Unchanged
 results keep their snapshot date.
 
 Stage the reviewed dashboard scripts, including the daily, slices and
@@ -109,11 +116,12 @@ CLI session and the existing local study directory. Do not place tokens
 or personal paths in source control.
 
 ```sh
-python scripts/dashboard_publish.py --pilot /path/to/active-study --archive /path/to/monitor-archive
+python scripts/dashboard_publish.py --pilot /path/to/active-study
 ```
 
-The command writes the local archive. GitHub access is read-only by default. The installed operator job uses
-`--submit` to propose changes for review. It never merges them.
+This command reads GitHub. The local trial publisher uses `--submit`
+to propose changes after the cutoff. Keep `--archive` off while the
+hosted monitor owns collection. Never run both collectors together.
 For the trial, the publisher reads only original editions after the cutoff, verifies
 the sealed dates, reference, selected receipts and rank calculation,
 and permits only the six named aggregates. It marks missing weeks after
@@ -121,7 +129,8 @@ the scheduled check. It refuses changes to published weeks. Review
 corrections separately. No raw records, credentials, machine details,
 private input files or full receipt logs are part of a refresh PR.
 
-The publication check runs daily at 12:45 and 18:15 Mountain time on
+From the first trial Friday the local publication check runs daily
+at 12:45 and 18:15 Mountain time on
 the signed-in host. Daily acquisition and Friday refresh are inputs
 to a single Friday edition. They cannot change the public observation
 before the cutoff. The two earlier studies use other rosters. Their
@@ -172,13 +181,12 @@ Keep daily.json empty on main. Only a validated separate payload can
 supply the combined Pages build. Never copy that payload into a weekly
 PR. Verify freshness in run history and the published window.
 The [source decision](validation/rights/erm-public.md#approved-scope)
-defines the one daily grant and the separate local feeds.
+defines the one daily grant and the separate weekly grants.
 
 ## Hosted rehearsal and recovery
 
-All weekly PRs remain local. The hosted workflow has no PR permission.
-Keep the existing monitor archive, trial, schedule and STOP checks.
-Only the public publisher changes. Do not enable a second monitor.
+Keep the local trial and its STOP checks separate. The two public
+workflows have independent activation controls and a shared stop.
 
 1. Obtain separate operator approval for each endpoint, budget, terms
    digest, units, calendar, scope, allowed derivation and delay. Review
@@ -187,7 +195,7 @@ Only the public publisher changes. Do not enable a second monitor.
    data-only daily-data branch and restrict its writers. Its only file
    is dashboard-src/daily.json. Never check out or run code from it.
 2. Check the repository controls before authorizing activation.
-   MAD_REFRESH_ACTIVE must equal true for collection and data writes.
+   MAD_REFRESH_ACTIVE must equal true for daily pulls and data writes.
    MAD_REFRESH_STOP set to true stops hosted refresh and Pages. Cancel
    running jobs too. The local STOP file cannot stop a hosted job.
    The main branch remains the only code owner for manual runs.
@@ -202,9 +210,18 @@ Only the public publisher changes. Do not enable a second monitor.
    on the current main and data heads after any conflict. Verify that
    all three canonical files match. The next run retries a missing or
    stale deployment without an empty commit.
-5. Review local monitor PRs on the exact head. Confirm a real weekly
-   change and the three Pages files after merge. Hosted weekly
-   verification remains pending by operator decision.
+5. Leave MAD_WEEKLY_MODE unset to disable weekly checks. Set it to
+   `preview` for a manual read-only check on main. Check all sources.
+   Verify that the proposal job skipped. Before scheduling hosted
+   collection, remove the local archive argument and verify the trial launcher.
+   Keep default token permissions read-only. Enable the repository
+   option for Actions to create and approve PRs. Only the proposal job
+   needs write access. Set MAD_WEEKLY_MODE to `review` for scheduled
+   proposals. The workflow never approves or merges. A failed source
+   keeps its reviewed data. Check the health job even if a PR opens.
+   Approve pending CI runs on a bot PR after inspecting the changes.
+   Check the exact head, review the aggregate diff and verify all
+   three Pages files after merge. A preview does not prove this path.
 6. On a rights change, stop the affected publication and review prior
    output. To roll back, stop hosted jobs, reconcile proposals, restore
    the reviewed weekly build and last permitted data through review,
@@ -213,7 +230,7 @@ Only the public publisher changes. Do not enable a second monitor.
 
 ## Publication paths
 
-After a stop, set MAD_REFRESH_ACTIVE to false. Check the reviewed
+After a stop, clear MAD_WEEKLY_MODE and set MAD_REFRESH_ACTIVE to false. Check the reviewed
 weekly build and all pending PRs. Clear MAD_REFRESH_STOP only after
 review. Dispatch the Pages workflow on main to restore the weekly
 files without reading daily-data. Compare all three live responses

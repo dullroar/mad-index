@@ -33,12 +33,15 @@ published aggregates. Append changed counts with the original receipt.
 No scores, alerts, geographic claims, trial changes or as-of backfill.
 The mirror shares the weekly upstream.
 
-### Local review
+### Hosted weekly review
 
-The operator approved the exact pairs in
-[FEEDS](../../../scripts/dashboard_monitor.py) for the rehearsal and
-repeat. Keep the established local review schedule and replay archive.
-No hosted weekly writer. Publish only reviewed derived comparisons.
+On 2026-12-21 the operator authorized standard public GitHub runners
+for the three exact [FEEDS pairs](../../../scripts/dashboard_monitor.py)
+under the same limits above. Check on trusted main. Hold raw bytes in
+memory only. Keep the prior local archive. After a read-only preview,
+transfer collection to one scheduled job. Only propose changes to the
+derived comparisons and their public render. Require human review.
+This grant excludes the private studies.
 
 - Source: CDC. Free [NHSN national data](https://data.cdc.gov/d/ua7e-t2fy).
   Require USGOV_WORKS. MAD calculates coverage, occupancy and ranks.
@@ -96,7 +99,7 @@ KEV, STB EP 724, OpenFEMA v2, daily GPR, EIA diesel and CDC NHSN.
 Each is withheld for Interim until the operator supplies a dated
 comparable public input, evidence for the specific release and a
 reviewed cutoff classification. No trial input may substitute.
-The original local monitor and replay decisions remain in effect.
+Keep the earlier local archive available for replay.
 
 1. Withhold [IMF passage transits](portwatch.md) first. The prior
    [terms review](https://www.imf.org/en/About/copyright-and-terms)

@@ -18,16 +18,6 @@ them into one time series. Network remains unscored until we have a stable
 set of probes, targets and intervals. A lost observation cannot prove
 a service outage.
 
-Margaret Devere put the distinction plainly. **“High doesn’t mean bad.”**
-A high rank tells you where a reading falls in its history. More cargo
-capacity and longer waits can both rank high. Their implications differ.
-
-Joel Luehmann asked how [data revisions](#data-revisions) change the
-picture and what a team should do with a reading. For each concern,
-identify the exposed operation, the evidence that would change your
-decision, the person responsible and the next review time. If the team
-decides to wait, record what would prompt action.
-
 ## What each area measures
 
 Each observation runs from Monday through Sunday in UTC unless the
