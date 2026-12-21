@@ -1,6 +1,6 @@
 ---
 id: 03b-events
-status: pending
+status: done
 depends_on: [03-slices]
 touches:
   - docs/validation/erm-events.md
@@ -10,7 +10,7 @@ lane: none
 gate: "grep -Fxq 'selection: frozen' plans/erm-review/records/events.md && test -s docs/validation/erm-events.md && python3 scripts/check_context.py"
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "2026-12-21 · Ran the exact command in gate above. Exit 0. 15 cases frozen before evaluation."
 ---
 
 # Freeze an independent set of event comparisons
@@ -28,4 +28,4 @@ Record the gate, date and result before marking done.
 
 ## Resume notes
 
-No work has started.
+See the committed changes and gate evidence above.

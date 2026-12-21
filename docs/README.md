@@ -30,3 +30,5 @@ Edit this index by hand. Add one line each time you add a file.
 | [Vintage audit](./validation/vintage-audit.md) | Retained source and calendar limitations. |
 | [2026 holdout](./validation/holdout-2026.md) | Coverage failure and validation limits. |
 | [Shadow operation](./validation/shadow-operation.md) | Private capture windows, recovery and review. |
+
+See the [weekly event comparisons](validation/erm-events.md) and [public field limits](validation/rights/erm-fields.md).
