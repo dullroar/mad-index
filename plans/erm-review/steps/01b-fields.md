@@ -1,6 +1,6 @@
 ---
 id: 01b-fields
-status: pending
+status: done
 depends_on: [01-directory]
 touches:
   - docs/validation/rights/erm-fields.md
@@ -10,7 +10,7 @@ agent: operator
 gate: "grep -Fxq 'review: complete' plans/erm-review/records/fields.md && test -s docs/validation/rights/erm-fields.md && python3 scripts/check_context.py"
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "2026-12-21 · Ran the exact command in gate above. Exit 0. Existing uses inventoried. All extensions withheld."
 ---
 
 # Review the current fields and the seven Interim routes
@@ -28,4 +28,4 @@ Record the gate, date and result before marking done.
 
 ## Resume notes
 
-No work has started.
+See the committed changes and gate evidence above.
