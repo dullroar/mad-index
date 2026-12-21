@@ -28,6 +28,11 @@ details{margin-top:15px}summary{cursor:pointer;font-weight:600;color:#116860}cod
 .matrix .selected th:first-child{background:#e2f3ed}.selected th:first-child{box-shadow:inset 4px 0 #147c75}
 .fresh{margin:10px 0 0;color:#42606c;font-size:14px}
 @media(max-width:740px){.filters{gap:8px}.controls select{max-width:67%;font-size:14px;padding:8px 4px}.controls button{padding:8px}.controls{gap:5px}.tabs{font-size:14px}.tabs a{padding:6px 9px}}
+.plot{padding:18px 16px 10px}.axis{display:flex;flex-direction:column;justify-content:space-between;float:left;height:178px;margin:-9px 9px 0 0;font-size:13px;color:#506672;text-align:right}.plot .row{clear:both;padding-top:6px}.bars{display:flex;overflow:clip;height:160px;border-bottom:1px solid #afc6c1;background:linear-gradient(transparent 49.5%,#dbe7e5 49.5% 50.5%,transparent 50.5%)}
+.bars a{flex:1;display:flex;align-items:end;padding:0 1px}.bars i{display:block;width:100%;min-height:3px;background:#207c78;border-radius:2px 2px 0 0}
+.bars i.absent{background:#9aa6ad}.bars a:hover,.bars a[aria-current]{background:#e4f3ed;outline:2px solid #113c4a;z-index:1}.bars a[aria-current] i:not(.absent){background:#b95722}
+.plot .row{margin-top:6px}.fresh{max-width:none}.filters select{min-width:0}.filters label{max-width:100%}
+@media(max-width:740px){.bars a{padding:0 .4px}.plot{padding:12px 6px}.plot small{font-size:11px}}
 </style></head>
 <body><header><div class="wrap"><div class="top"><div class="brand"><b>MAD</b> Index &nbsp; / &nbsp; Weekly review</div><span class="badge">T6/1 · Weekly monitor</span></div><nav aria-label="Dashboard"></nav></div></header>
 <div class="wrap"><div class="controls"><label for="week">Observation week</label><button aria-label="Previous week" id="prev">←</button><select id="week"></select><button aria-label="Next week" id="next">→</button><button id="print" class="push">Print view</button></div>
@@ -36,8 +41,8 @@ details{margin-top:15px}summary{cursor:pointer;font-weight:600;color:#116860}cod
 <p>Later snapshots show what was reported for those weeks. They cannot establish what was available at a Friday cutoff. Network remains unscored because there is no fixed probe panel. Only reviewed Friday editions count toward the reliability test.</p>
 <p id="notice"></p><p><a href="https://github.com/dullroar/mad-index/blob/main/DESIGN.md">Read the method</a> · <a href="https://github.com/dullroar/mad-index">Source and license</a> · <a href="https://github.com/dullroar/mad-index/issues/new">GitHub Issues</a></p><p>Space weather uses <a href="https://doi.org/10.5880/Kp.0001">GFZ German Research Centre for Geosciences nowcasts</a> (<a href="https://doi.org/10.1029/2020SW002641">Matzka et al., 2021</a>), grouped into weekly hours and ranks under CC BY 4.0. News measure adapted from Dario Caldara and Matteo Iacoviello (2022), <a href="https://www.matteoiacoviello.com/gpr.htm">Measuring Geopolitical Risk</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. MAD calculates weekly means and ranks. Agency names identify the data sources. No endorsement is implied.</p></footer></div>
 <script>
-const [W,A,notice,trial,catalog]=__DATA__, ids=Object.keys(A), $=q=>document.querySelector(q)
-const titles={brief:'Weekly brief',history:'History',area:'Area detail',health:'Data health',sources:'Sources',comparison:'Earlier study',trial:'Schedule'}
+const [W,A,notice,trial,catalog,BTS]=__DATA__, ids=Object.keys(A), $=q=>document.querySelector(q)
+const titles={brief:'Weekly brief',history:'History',area:'Area detail',shipping:'Shipping',health:'Data health',sources:'Sources',comparison:'Earlier study',trial:'Schedule'}
 const editions=W.filter(w=>w.kind!=='No edition')
 const latest=editions.at(-1)
 const day=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})
@@ -66,6 +71,74 @@ $('#week').innerHTML=W.map(w=>'<option value="'+w.d+'">'+range(w)+(w.kind==='No 
 $('#notice').textContent='OpenFEMA Disaster Declarations Summaries v2 · See Data health for receipt times. '+notice
 $('#print').onclick=()=>window.print()
 
+const marine={
+ waiting:{title:'Ships waiting for berths',locations:['All US ports','Los Angeles–Long Beach','Savannah','All other ports'],
+  note:'A larger queue ranks higher. Los Angeles and Long Beach include ships in drift and holding areas. This count cannot tell us how long a ship waited.'},
+ anchored:{title:'Ships at anchor',locations:['Three coasts combined','East Coast','Gulf Coast','West Coast'],
+  note:'We sum inbound container ships at anchor on the three coasts. Some may also be waiting for berths. Adding the two measures could count a ship twice.'},
+ capacity:{title:'Capacity of arriving ships',locations:['All US ports'],
+  note:'A higher rank means more container space on ships calling at US ports. Actual cargo volume and delays can differ. BTS may revise the latest estimate.'}
+}
+const shippingLink=(w,key='waiting',place=0,span='all')=>'#shipping/'+w.d+'/LOG/'+key+'/'+place+'/'+span
+const lastMarine=key=>W.findLast(t=>BTS[key].points[t.d])
+const pct=x=>x==null?'—':x.toFixed(2)
+function shippingSummary(w){
+ const links=Object.entries(marine).map(([key,m])=>{
+  const point=BTS[key].points[w.d]
+  return '<a href="'+shippingLink(w,key)+'">'+m.title+' <b>'+pct(point?.[1])+'</b></a>'
+ })
+ return '<div class="note"><b>Logistics · US container shipping</b><div class="legend">'+links.join('')+'</div><small>National percentile ranks for this week. A dash means no observation. Rail alone sets the Logistics flag.</small></div>'
+}
+
+function showShipping(w,key,place,span){
+ const {title,locations,note}=marine[key]
+ const {points,reference}=BTS[key]
+ const last=lastMarine(key)
+ const row=points[w.d]
+ const value=(t,n=place)=>points[t?.d]?.[n+1]
+ const change=(t,n=place)=>{
+  const x=value(t,n),prev=value(W[W.indexOf(t)-1],n)
+  if(x==null||prev==null)return '—'
+  return (x>prev?'+':'')+(x-prev).toFixed(2)
+ }
+ const current=value(w)
+ const rangeWeeks=span==='all'?W:W.filter(t=>t.d.startsWith(span))
+ const shown=rangeWeeks.filter(t=>value(t)!=null)
+ const n=reference-(row&&w.d<'2025-12-29'?1:0)
+ let explanation=!row?'No observation for this week.':current===50?'This reading is at the middle of its reference.':
+  'This reading falls in the '+(current>=90?'top tenth':current<=10?'bottom tenth':current>50?'upper half':'lower half')+' of its reference.'
+ if(row&&locations.length>1&&place===0){
+  const best=Math.max(...row.slice(2))
+  const leaders=locations.filter((_,j)=>j&&value(w,j)===best)
+  explanation+=' '+leaders.join(' and ')+(leaders.length===1?' has':' have')+' the highest local rank ('+pct(best)+'). Each location uses its own history.'
+ }
+ let html='<div class="tabs">'+Object.entries(marine).map(([id,m])=>'<a class="button '+(id===key?'active':'')+'" href="'+shippingLink(w,id,0,span)+'">'+m.title+'</a>').join('')+'</div>'
+ html+=hero('Logistics · US container shipping · '+range(w),title,explanation+' '+note,
+  [[pct(current),'Percentile · '+locations[place]],[change(w),'Change in rank vs. last week'],[row?.[0]??'—','BTS observation date']])
+ html+='<div class="filters"><label>Location<select id="location">'+options(locations)+'</select></label><label>Chart and table<select id="period">'+options({all:'All weeks',...Object.fromEntries([...new Set(W.map(t=>t.d.slice(0,4)))].map(y=>[y,y]))})+'</select></label><a class="button" href="'+shippingLink(last,key,place)+'">Latest · '+points[last.d][0]+'</a></div>'
+ html+='<h2>'+locations[place]+' · Weekly percentile</h2><p class="muted">Select a bar for that week. The outline marks your selection. Grey dashes show gaps.</p>'
+ html+='<div class="panel plot"><div class="axis"><span>100</span><span>50</span><span>0</span></div><div class="bars">'+rangeWeeks.map(t=>{
+  const v=value(t),label=t.d+' · '+(v==null?'No reading':'Rank '+pct(v))
+  return '<a href="'+shippingLink(t,key,place,span)+'" '+(t===w?'aria-current="date"':'')+' title="'+label+'" aria-label="'+label+'"><i class="'+(v==null?'absent':'')+'" style="height:'+(v??0)+'%"></i></a>'
+ }).join('')+'</div><div class="row"><small>'+rangeWeeks[0].d+'</small><small>'+shown.length+' / '+rangeWeeks.length+' weeks</small><small>'+rangeWeeks.at(-1).d+'</small></div></div>'
+ if(locations.length>1){
+  html+='<h2>Compare locations · '+w.d+'</h2>'+table(['Location','Rank','Weekly change'],locations.map((name,j)=>'<tr class="'+(j===place?'selected':'')+'"><th scope="row"><a href="'+shippingLink(w,key,j,span)+'">'+name+'</a></th><td>'+pct(value(w,j))+'</td><td>'+change(w,j)+'</td></tr>').join(''))
+ }
+ html+='<div class="note"><b>How to read this chart</b><p>We compare each reading with the same measure and location in 2023–25. We count half of ties and exclude the selected week. '+(row?'This rank uses '+n+' reference weeks. ':'')+'Changes are percentile points. Shipping provides context. <a href="#area/'+w.d+'/LOG">Rail dwell sets the Logistics flag</a>.</p>'+
+  '<p>Source · <a href="https://data.bts.gov/d/y5ut-ibwt">BTS Supply Chain and Freight Indicators</a> · December 15, 2026 release. MAD calculated these ranks from US Maritime Administration statistics. <a href="https://github.com/dullroar/mad-index/blob/main/DESIGN.md#container-shipping">Method and credits</a></p></div>'
+ html+='<h2>Weekly history · '+locations[place]+'</h2>'+table(['Monday','BTS date','Percentile','Weekly change'],rangeWeeks.slice().reverse().map(t=>'<tr class="'+(t===w?'selected':'')+'"><th scope="row"><a href="'+shippingLink(t,key,place,span)+'">'+t.d+'</a></th><td>'+(points[t.d]?.[0]??'—')+'</td><td>'+pct(value(t))+'</td><td>'+change(t)+'</td></tr>').join(''))
+ html+='<details><summary>What about tankers and time at berth?</summary><p>The <a href="https://www.bts.gov/ports">weekly port dashboard</a> covers tanker and container ship calls and time at berth. These are separate from the container ship indicators above. We have no verified weekly export of that series.</p><p>In the <a href="https://www.bts.gov/data-spotlight/live-monitoring-tanker-vessel-calls-us-ports">BTS and Trabus Technologies snapshot</a> for April 4, 2025 (Figure 1), Los Angeles and Long Beach had three times as many tankers at anchor as at berth. A single snapshot cannot establish a trend or a wait time.</p></details>'
+ $('main').innerHTML=html
+ $('#location').value=place
+ $('#location').onchange=e=>{location.hash=shippingLink(w,key,+e.target.value,span)}
+ $('#period').value=span
+ $('#period').onchange=e=>{
+  const year=e.target.value
+  const target=year==='all'||w.d.startsWith(year)?w:W.findLast(t=>t.d.startsWith(year)&&points[t.d])||W.findLast(t=>t.d.startsWith(year))
+  location.hash=shippingLink(target,key,place,year)
+ }
+}
+
 function showCatalog(link,group){
  const groups={'':'All areas',Shipping:'Shipping',...names}
  if(Object.hasOwn(groups,group)) Object.assign(sourceFilters,{group,state:'',query:''})
@@ -81,7 +154,7 @@ function showCatalog(link,group){
   hits.sort((a,b)=>states.indexOf(a.status)-states.indexOf(b.status))
   $('#count').textContent=hits.length+' of '+catalog.length+' sources. '+(hits.length?'Expand a card for the source and its limits.':'Try clearing a filter.')
   $('#matches').innerHTML=hits.map(s=>'<details><summary><span class="flag '+(s.status==='Weekly'?'':s.status==='On hold'?'watch':'gap')+'">'+s.status+'</span> '+s.publisher+'<b>'+s.measure+'</b><small>'+names[s.area]+(s.shipping?' · Shipping':'')+' · '+s.cadence+'</small></summary><p>'+s.review+'</p><a href="'+s.url+'" target="_blank" rel="noopener noreferrer">Open source ↗</a>'+
-   (s.status==='Weekly'?' · <a href="'+link('area',undefined,s.area)+'">Weekly readings</a>':s.status==='Historical'?' · <a href="'+link('comparison',compareWeeks.at(-1),'Kp')+'">Historical readings</a>':'')+'</details>').join('')
+   (s.status==='Weekly'?' · <a href="'+link('area',undefined,s.area)+'">Weekly readings</a>':s.status==='Historical'&&s.shipping?' · <a href="'+shippingLink(lastMarine(s.id.slice(4)),s.id.slice(4))+'">Shipping analysis</a>':s.status==='Historical'?' · <a href="'+link('comparison',compareWeeks.at(-1),'Kp')+'">Historical readings</a>':'')+'</details>').join('')
  }
  for(const key of Object.keys(sourceFilters)){
   const el=$('#'+key)
@@ -110,6 +183,7 @@ function showHistory(link,w){
   const count=shown.reduce((n,t)=>n+keys.filter(id=>t.cells[id]).length,0)
   $('#summary').innerHTML=hero('Monday starts · UTC','Weekly history','Choose a date for the brief or a rank for its reading. High counts cover all six areas. A range includes possible highs in missing areas.',
    [[shown.length,'Published weeks'],[count+' / '+(shown.length*keys.length),'Readings shown'],[shown.filter(t=>t.high.length>=3).length,'Weeks for review'],[shown.filter(uncertain).length,'Uncertain weeks']])
+  if(!area||area==='LOG')$('#summary').insertAdjacentHTML('beforeend','<p class="fresh"><a href="'+shippingLink(w)+'">View shipping trends by location</a> · Separate from rail ranks.</p>')
   if(status==='published'&&from<editions[0].d){
    $('#summary').insertAdjacentHTML('beforeend','<p class="fresh">Six-area coverage begins '+editions[0].d+'. Choose All calendar weeks to see gaps from January 2025.</p>')
   }
@@ -145,24 +219,34 @@ function showHistory(link,w){
 }
 
 function render(){
- let [view,d,k,group]=location.hash.slice(1).split('/')
+ let [view,d,k,group,index,period]=location.hash.slice(1).split('/')
  if(!Object.hasOwn(titles,view))view='brief'
  const study=view==='comparison'
+ const maritime=view==='shipping'
+ const measure=maritime&&Object.hasOwn(marine,group)?group:'waiting'
+ const place=marine[measure].locations.some((_,j)=>String(j)===index)?Number(index):0
+ if(maritime)k='LOG'
  if(!(study?Object.hasOwn(comparisonNames,k):ids.includes(k)))k=study?'Kp':'CYB'
  const weeks=study?compareWeeks:W
- const w=weeks.find(t=>t.d===d)||(study?weeks.at(-1):latest)
+ const w=weeks.find(t=>t.d===d)||(study?weeks.at(-1):maritime?lastMarine(measure):latest)
  const i=weeks.indexOf(w), c=w.cells[k], a=A[k]
  const link=(page,t=w,id=k)=>'#'+page+'/'+t.d+'/'+id
- const jump=t=>{location.hash=link(view,t)}
+ const span=maritime&&period===w.d.slice(0,4)?period:'all'
+ const jump=t=>{location.hash=maritime?shippingLink(t,measure,place,span):link(view,t)}
  $('.controls').hidden=view==='trial'||view==='sources'
  $('#feedback').href='https://github.com/dullroar/mad-index/issues/new?title='+encodeURIComponent('Dashboard feedback · '+titles[view]+($('.controls').hidden?'':' · '+w.d))+'&body='+encodeURIComponent('What I expected to see\n\nWhat I saw instead\n\nPlease omit personal or sensitive information.')
- for(const option of $('#week').options)option.hidden=study&&!compareWeeks.some(t=>t.d===option.value)
+ for(const option of $('#week').options){
+  option.hidden=study&&!compareWeeks.some(t=>t.d===option.value)
+  if(!option.dataset.label)option.dataset.label=option.text
+  option.text=maritime?option.dataset.label.split(' · ')[0]:option.dataset.label
+ }
  $('#week').value=w.d
  $('#week').onchange=e=>jump(weeks.find(t=>t.d===e.target.value))
  $('#prev').disabled=!i;$('#next').disabled=i===weeks.length-1
  $('#prev').onclick=()=>jump(weeks[i-1]);$('#next').onclick=()=>jump(weeks[i+1])
  $('nav').innerHTML=Object.entries(titles).map(([v,t])=>'<a '+(v===view?'aria-current="page"':'')+' href="'+link(v)+'">'+t+'</a>').join('')
  document.title=titles[view]+' · '+w.d+' · MAD Index'
+ if(maritime)return showShipping(w,measure,place,span)
  if(view==='sources')return showCatalog(link,group)
  if(view==='history')return showHistory(link,w)
  const trend=id=>'<span class="trend">'+W.slice(Math.max(0,i-7),i+1).map(t=>{
@@ -194,7 +278,7 @@ function render(){
   const summary=w.high.length>=3?'Review this week. ':uncertain(w)?'Missing readings could change the review decision. ':'Below the three-area review threshold. '
   const readings=w.high.map(id=>names[id]+' · '+num(w.cells[id].x,id)+' '+A[id][1]).join(' / ')
   html=noEdition?hero(label,'No published edition',missing):hero(label,heading,summary+readings,[[w.n+' / 6','Areas reporting'],[bounds(w),'Possible high count'],[rank(w.cells[peak]),peak?'Peak · '+w.peak.map(id=>names[id]).join(' & '):'Peak rank']])
-  html+='<p class="fresh">Latest published week ends <a href="'+link('brief',latest)+'">'+latest.end+'</a> · Calendar through '+W.at(-1).end+' · <a href="'+link('trial')+'">Collection schedule</a> · '+shipping+'</p>'
+  html+='<p class="fresh">Latest published week ends <a href="'+link('brief',latest)+'">'+latest.end+'</a> · Calendar through '+W.at(-1).end+' · <a href="'+link('trial')+'">Collection schedule</a> · <a href="'+shippingLink(lastMarine('waiting'))+'">Latest shipping analysis</a> · '+shipping+'</p>'
   if(!noEdition){
    html+='<h2>What changed this week</h2><p class="muted">Select an area or a trend bar for the measurement, source and comparisons.</p>'
    html+=table(['Area','Reading','Weekly change','Last 8 weeks','Rank','Status'],ids.slice().sort((l,r)=>(w.cells[r]?.p??-1)-(w.cells[l]?.p??-1)).map(id=>{
@@ -203,11 +287,13 @@ function render(){
    }).join(''),'brief')
    html+=legend+gap(w)+'<p class="muted">Changes compare consecutive weeks. Energy changes use percentage points (pp).</p>'
   }
+  html+=shippingSummary(w)
   html+='<p class="note"><b>Beyond the six readings</b> · '+shipping+' include port calls, time at berth and maritime passages. Only US rail dwell counts toward Logistics. <a href="'+link('sources')+'">Explore all '+catalog.length+' sources →</a></p>'+earlier
  }else if(view==='area'){
   html='<div class="tabs">'+ids.map(id=>'<a href="'+link('area',w,id)+'" class="button '+(id===k?'active':'')+'">'+names[id]+'</a>').join('')+'</div>'
   html+=hero(label,a[0],noEdition?missing:a[3],noEdition?[]:[[c?num(c.x,k):'Missing',a[1]],[rank(c),'Fixed rank'],[diff(c,k),'Weekly change'],[c?c.run:'—','Consecutive high weeks']])
   html+=(k==='LOG'&&!noEdition&&!c?gap(w):'')+'<p class="note">'+source(k)+(c?' · Retrieved '+receipt(c)+' UTC':'')+' · '+related(k)+(k==='LOG'?' · '+shipping:'')+'</p>'
+  if(k==='LOG')html+=shippingSummary(w)
   html+='<h2>Reading history</h2><p>Fixed ranks use '+a[5]+' eligible weeks in 2023–25. For reference-period readings we exclude the selected week. Rolling ranks use eligible prior observations over 156 weeks when available. Only fixed ranks set the flags.</p>'
   html+=legend+table(['Monday',a[1],'Change','Fixed rank','Rolling rank','Status'],editions.slice().reverse().map(t=>{
    const x=t.cells[k]

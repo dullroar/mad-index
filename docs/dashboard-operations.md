@@ -37,6 +37,28 @@ python -m unittest discover -s tests -p 'test_dashboard*.py'
    merged page. If the copy differs, it opens a website PR. Website
    deployment follows the normal site process. Leave site navigation alone.
 
+## Reproduce the shipping analysis
+
+The December 21, 2026 review covers analysis and publication of derived
+ranks from the December 15 [BTS freight release](https://data.bts.gov/d/y5ut-ibwt).
+BTS identifies the file as a US Government public domain work. The
+[CSV export](https://data.bts.gov/api/v3/views/y5ut-ibwt/export.csv?accessType=DOWNLOAD)
+can change. Use the retained file for an exact replay. Its SHA-256 is
+`9828ea32cb08308a46d0ea5a1aba63817e3021876adac3d820b619dacce4896b`.
+
+```sh
+python3 scripts/bts_shipping.py /path/to/reviewed.csv --check
+python3 scripts/dashboard.py --check
+```
+
+The [offline calculation](../scripts/bts_shipping.py) checks the digest
+before reading the CSV. Omit `--check` to regenerate only the derived
+shipping file. Keep the export outside Git. Review the definitions,
+license, dates, coverage and revisions before changing the pin. Check
+the [method](../DESIGN.md#container-shipping) and rebuild the dashboard.
+This release adds no scheduled acquisition. It excludes vessel records
+and the separate weekly port calls and berth times dashboard.
+
 ## Scheduled publication
 
 Use a reviewed copy of the three dashboard Python modules and
@@ -70,7 +92,7 @@ proposals for that repo until a later check.
 Stop the job on a rights change. A STOP file in the study directory
 also stops the publisher. After a page redesign, update the reviewed
 local publisher before adding trial results. Include all files under
-`dashboard-src`, including `catalog.json` and `comparison.json`. Check the
+`dashboard-src`, including `catalog.json`, `shipping.json` and `comparison.json`. Check the
 pinned render against the merged HTML before activating the new publisher.
 Keep the collection runtime and its seal unchanged. A changed template,
 unexpected fields, a changed study seal or a failed GitHub request

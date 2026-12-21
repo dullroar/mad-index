@@ -16,9 +16,11 @@ interruption or estimate a loss.
 - [Browse weekly history](https://dullroar.github.io/mad-index/#history).
   Filter by date, area or status. Choose **All calendar weeks** to see
   each Monday since January 1, 2025. An unpublished week has no score.
-- [Explore shipping](https://dullroar.github.io/mad-index/#sources/2026-12-07/LOG/Shipping).
-  Find port calls, time at berth and freight measures. Open a card for
-  the provider and limits. US rail dwell is the weekly Logistics reading.
+- [Explore US container shipping](https://dullroar.github.io/mad-index/#shipping).
+  On December 15, 2026 the national queue ranked 51.71. The
+  [Los Angeles–Long Beach queue](https://dullroar.github.io/mad-index/#shipping/2026-12-14/LOG/waiting/1/all)
+  ranked 97.95 against its own history. Compare locations, filter by year
+  or select a chart bar. Rail dwell still sets the Logistics flag.
 - [Check the October 26 rail gap](https://dullroar.github.io/mad-index/#health/2026-10-26/LOG).
   Five areas reported. Could the missing reading change the review decision?
 - [Compare space weather, Cyber and geopolitical news](https://dullroar.github.io/mad-index/#comparison/2026-01-19/Kp).
