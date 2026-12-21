@@ -1,6 +1,6 @@
 ---
 id: 03-slices
-status: pending
+status: done
 depends_on: [02-weekly]
 touches:
   - scripts/dashboard_monitor.py
@@ -21,7 +21,7 @@ lane: none
 gate: "PYTHONPATH=tests python3 -m unittest -v test_dashboard_monitor test_dashboard_public test_dashboard_slices && python3 scripts/dashboard.py --check && python3 scripts/check_context.py"
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "2026-12-21 · Ran the exact command in gate above. Exit 0. Synthetic context only. No new approved breakdowns."
 ---
 
 # Derive context from eligible fields in existing snapshots
@@ -66,4 +66,4 @@ existing tests. Record the gate, date and result before marking done.
 
 ## Resume notes
 
-No work has started.
+See the committed changes and gate evidence above.

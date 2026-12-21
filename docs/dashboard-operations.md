@@ -127,3 +127,7 @@ Keep the collection runtime and its seal unchanged. A changed template,
 unexpected fields, a changed study seal or a failed GitHub request
 requires review. Use the local task history and publisher log.
 Never run unreviewed PR code with access to study files or credentials.
+
+## Weekly context
+
+Keep slices.json empty until an independent field and vintage review authorizes each digest. Remove or re-review a dependent slice before a snapshot change. See [withheld fields](validation/rights/erm-fields.md). Additional endpoints require qualification.

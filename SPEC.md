@@ -265,3 +265,7 @@ open. A dashboard release grants no additional rights to collect or share
 source data. Review rights, method changes and historical comparability
 before changing any roster. See [current plans](plans/AGENTS.md) for
 outstanding work.
+
+## Weekly context
+
+Context requires an exact reviewed Monday, series, snapshot and record digest. RSV needs 80% reporting in both weeks. KEV bulk means at least five additions on one date. Compare OFR contributions separately by category and region against the same session total within 0.00001 index points. Require all seven days for both news splits.

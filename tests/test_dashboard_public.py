@@ -111,7 +111,7 @@ class Publication(unittest.TestCase):
         data['hospital']['asof'] = max('2027-03-06', data['hospital']['asof'])
         data['hospital']['series']['inpatient']['points']['2027-02-22'] = [99, 85, 2.8, 'high']
         html = d.render(trial=trial, feeds=data).decode()
-        weeks, areas, _, original, *_ = json.JSONDecoder().raw_decode(html.split('snapshots,definitions]=', 1)[1])[0]
+        weeks, areas, _, original, *_ = json.JSONDecoder().raw_decode(html.split('snapshots,definitions,slices]=', 1)[1])[0]
         self.assertEqual(original, trial)
         self.assertEqual(len(original[0]['areas']), 6)
         self.assertEqual(set(areas), set(d.PUBLIC_AREAS))

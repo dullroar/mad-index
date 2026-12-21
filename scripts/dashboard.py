@@ -10,9 +10,10 @@ import math
 from pathlib import Path
 
 if __package__:
-    from . import dashboard_monitor as monitor
+    from . import dashboard_monitor as monitor, dashboard_slices as slices
 else:
     import dashboard_monitor as monitor
+    import dashboard_slices as slices
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'dashboard-src'
@@ -292,6 +293,8 @@ def render(source=SOURCE, version=None, trial=None, feeds=None):
     if feeds is None:
         feeds = load('monitor')
     monitor.validate(feeds)
+    context = load('slices')
+    slices.validate(context, {s['id']: s for s in catalog}, feeds['hospital'])
     shipping = monitor.combine(load('shipping'), feeds['shipping']['series'])
     validate_shipping(shipping, date.fromisoformat(feeds['shipping']['asof']) - timedelta(days=1))
     dates = {name: feed['asof'] for name, feed in feeds.items()}
@@ -301,7 +304,7 @@ def render(source=SOURCE, version=None, trial=None, feeds=None):
     inpatient = health['hospital']['inpatient']
     areas['HLT'][5] = inpatient['reference']
     weeks = timeline(data, trial, comparison, through, inpatient['points'])
-    payload = json.dumps([weeks, areas, meta['notice'], trial, catalog, shipping, health, dates, meta['definitions']], ensure_ascii=False,
+    payload = json.dumps([weeks, areas, meta['notice'], trial, catalog, shipping, health, dates, meta['definitions'], context], ensure_ascii=False,
                          separators=(',', ':')).replace('<', r'\u003c')
     page = (source / 'index.html.in').read_text(encoding='utf-8')
     if page.count('__DATA__') != 1 or page.count('__VERSION__') != 1:

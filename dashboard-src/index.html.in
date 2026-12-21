@@ -41,7 +41,7 @@ details{margin-top:15px}summary{cursor:pointer;font-weight:600;color:#116860}cod
 <p>Later snapshots show what was reported for those weeks. They cannot establish what was available at a Friday cutoff. Network remains unscored because there is no fixed probe panel. Only reviewed Friday editions count toward the reliability test.</p>
 <p id="notice"></p><p><a href="https://github.com/dullroar/mad-index/blob/main/DESIGN.md">Read the method</a> · <a href="https://github.com/dullroar/mad-index">Source and license</a> · <a href="https://github.com/dullroar/mad-index/issues/new">GitHub Issues</a></p><p>Space weather uses <a href="https://doi.org/10.5880/Kp.0001">GFZ German Research Centre for Geosciences nowcasts</a> (<a href="https://doi.org/10.1029/2020SW002641">Matzka et al., 2021</a>), grouped into weekly hours and ranks under CC BY 4.0. News measure adapted from Dario Caldara and Matteo Iacoviello (2022), <a href="https://www.matteoiacoviello.com/gpr.htm">Measuring Geopolitical Risk</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. MAD calculates weekly means and ranks. Agency names identify the data sources. No endorsement is implied.</p></footer></div>
 <script>
-const [W,A,notice,trial,catalog,BTS,HLT,snapshots,definitions]=__DATA__, ids=Object.keys(A), $=q=>document.querySelector(q)
+const [W,A,notice,trial,catalog,BTS,HLT,snapshots,definitions,slices]=__DATA__, ids=Object.keys(A), $=q=>document.querySelector(q)
 const titles={brief:'Weekly brief',history:'History',area:'Area detail',shipping:'Shipping','public-health':'Health',health:'Data health',sources:'Sources',comparison:'Earlier study',trial:'Schedule'}
 const editions=W.filter(w=>w.kind!=='No edition')
 const latest=editions.at(-1)
@@ -188,7 +188,7 @@ function showHealth(w,key,year){
  html+='<p><b>International notices</b> · <a href="https://www.who.int/emergencies/disease-outbreak-news/">WHO</a> · <a href="https://www.ecdc.europa.eu/en/current-threats">ECDC</a> · These notices can share sources. They do not measure US hospital pressure.</p>'
  html+='<details><summary>U.S. Disease Tracker credit and license</summary><a href="https://github.com/USDiseaseTracker/USDT">USDT repository</a> · <a href="https://github.com/USDiseaseTracker/USDT/blob/main/data/README.md">Data documentation</a><pre style="white-space:pre-wrap">MIT License\n\nCopyright (c) 2026 USDiseaseTracker\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n</pre></details>'
  html+='<h2>Weekly history</h2>'+table(['Monday','Week ending',metric,secondary,'Credit'],weeks.slice().reverse().map(t=>'<tr class="'+(t===w?'selected':'')+'"><th scope="row"><a href="'+healthLink(t,key,year)+'">'+t.d+'</a></th><td>'+saturday(t)+'</td><td>'+display(t)+'</td><td>'+detail(t)+'</td><td>'+credit(hospital?'cdc_hrd':'usdt')+'</td></tr>').join(''))
- $('main').innerHTML=html
+ $('main').innerHTML=html+slicePanel(w)
  $('#measure').value=key
  $('#measure').onchange=e=>{location.hash=healthLink(w,e.target.value,year)}
  $('#period').value=year
@@ -280,6 +280,18 @@ function showHistory(link,w){
  update()
 }
 
+function slicePanel(w){
+ const rows=slices.filter(row=>row.week===w.d)
+ const descriptions={rsv:'RSV · change per 100,000 and reporting %. No level or rank.',
+  kev:'KEV · known ransomware links among additions. A bulk date has five or more. Unknown is unresolved.',
+  ofr:'OFR · mean contributions in FSI points. Do not add regions to categories.',
+  gpr:'Caldara and Iacoviello (2022) · mean news index points for acts and threats. Coverage can rise without events.'}
+ return '<details><summary>Additional context · '+rows.length+' reviewed slices</summary>'+
+  Object.entries(descriptions).map(([key,text])=>{
+   const row=rows.find(r=>r.series===key)
+   return '<p>'+text+' '+(row?row.credit+' · '+row.license+' · <code>'+JSON.stringify(row.values).replaceAll('<','&lt;')+'</code>':'Withheld pending field and vintage review.')+'</p>'
+  }).join('')+'<p>Carrier, FEMA, product and regional comparisons need separate review.</p></details>'
+}
 const interpretation=k=>{
  const v=definitions[k==='inpatient'?'HLT':k]
  return v.meaning+'. '+v.limit+'. '+v.example
@@ -371,7 +383,7 @@ function render(){
    }).join(''),'brief')
    html+=legend+gap(w)+'<p class="muted">Changes compare consecutive weeks. Energy and Health changes use percentage points (pp).</p>'
   }
-  html+=shippingSummary(w)
+  html+=shippingSummary(w)+slicePanel(w)
   if(noEdition)html+='<div class="note"><b>Health · US hospital pressure</b><div class="legend">'+Object.keys(HLT.hospital).map(key=>'<a href="'+healthLink(w,key)+'">'+measures[key]+' <b>'+pct(healthPoints(key)[w.d]?.[0])+'</b></a>').join('')+'</div><small>Percentiles for the week ending '+saturday(w)+'. A dash means no eligible reading. <a href="'+healthLink(w,'measles')+'">Explore disease reports</a></small></div>'
   html+='<p class="note"><b>Beyond the seven readings</b> · '+shipping+' include port calls, time at berth and maritime passages. Only US rail dwell counts toward Logistics. <a href="'+link('sources')+'">Explore all '+catalog.length+' sources →</a></p>'+earlier
  }else if(view==='area'){

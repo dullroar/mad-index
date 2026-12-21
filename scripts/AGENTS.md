@@ -29,6 +29,8 @@ Read the list. Run only the scripts whose "Run me when" line matches your task.
   Run me when: updating or replaying the Health and Shipping dashboard analyses.
 * [dashboard_publish.py](./dashboard_publish.py)
   Run me when: the signed-in publisher checks for reviewed dashboard changes.
+* [dashboard_slices.py](./dashboard_slices.py)
+  Run me when: testing unscored weekly context from approved snapshots.
 * [dashboard_trial.py](./dashboard_trial.py)
   Run me when: I project elapsed T6 trial weeks for the weekly dashboard.
 * [install_hooks.sh](./install_hooks.sh)

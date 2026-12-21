@@ -221,3 +221,7 @@ known exploited vulnerabilities. That selection can reflect US priorities.
 The catalog gives a review date, use and license evidence or an explicit
 unknown. Retain credit and license with derived rows in each format.
 Directory filters and the code license confer no data rights.
+
+## Weekly context
+
+RSV has no percentile. Compare only adjacent eligible admissions rates. A missing field leaves the four hospital ranks intact.
