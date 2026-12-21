@@ -141,6 +141,27 @@ def timeline(history, trial, comparison, through):
     return weeks
 
 
+def validate_shipping(data, through):
+    widths = {'waiting': 4, 'anchored': 4, 'capacity': 1}
+    if set(data) != widths.keys():
+        raise ValueError('unexpected shipping measures')
+    for key, series in data.items():
+        if (set(series) != {'reference', 'points'} or type(series['reference']) is not int
+                or not 105 <= series['reference'] <= 156 or not series['points']):
+            raise ValueError('invalid shipping reference')
+        for week, row in series['points'].items():
+            monday = date.fromisoformat(week)
+            if (str(monday) != week or monday.weekday() or monday < date(2025, 1, 6)
+                    or monday + timedelta(days=6) > through or not isinstance(row, list)
+                    or len(row) != widths[key] + 1):
+                raise ValueError('invalid shipping week or panel')
+            day = date.fromisoformat(row[0])
+            if str(day) != row[0] or not 0 <= (day - monday).days < 7:
+                raise ValueError('invalid BTS date')
+            if any(type(x) not in (int, float) or not 0 <= x <= 100 or round(x, 2) != x for x in row[1:]):
+                raise ValueError('invalid shipping percentile')
+
+
 def render(source=SOURCE, version=None, trial=None):
     def load(name):
         return json.loads((source / (name + '.json')).read_text(encoding='utf-8'))
@@ -171,8 +192,11 @@ def render(source=SOURCE, version=None, trial=None):
                     or any(type(obs[f]) not in (int, float) or not math.isfinite(obs[f])
                            for f in ('rank', 'value')) or not 0 <= obs['rank'] <= 100):
                 raise ValueError('invalid comparison reading')
-    weeks = timeline(data, trial, comparison, date.fromisoformat(meta['through']))
-    payload = json.dumps([weeks, areas, meta['notice'], trial, catalog], ensure_ascii=False,
+    through = date.fromisoformat(meta['through'])
+    shipping = load('shipping')
+    validate_shipping(shipping, through)
+    weeks = timeline(data, trial, comparison, through)
+    payload = json.dumps([weeks, areas, meta['notice'], trial, catalog, shipping], ensure_ascii=False,
                          separators=(',', ':')).replace('<', r'\u003c')
     page = (source / 'index.html.in').read_text(encoding='utf-8')
     if page.count('__DATA__') != 1 or page.count('__VERSION__') != 1:

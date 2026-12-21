@@ -713,5 +713,38 @@
     "cadence": "Dated public sources, manual revisions",
     "review": "Example provider timeline only. Require evidence for each claim and separate rights.",
     "url": "https://blog.cloudflare.com/cloudflare-outage-february-20-2026/"
+  },
+  {
+    "id": "bts_waiting",
+    "area": "LOG",
+    "status": "Historical",
+    "shipping": true,
+    "publisher": "BTS · MARAD",
+    "measure": "Container ships waiting for berths at US ports",
+    "cadence": "Weekly, subject to revision",
+    "review": "LA and Long Beach include drift and holding areas. A queue count does not measure time at berth.",
+    "url": "https://data.bts.gov/d/y5ut-ibwt"
+  },
+  {
+    "id": "bts_anchored",
+    "area": "LOG",
+    "status": "Historical",
+    "shipping": true,
+    "publisher": "BTS · MARAD",
+    "measure": "Inbound container ships at anchor by US coast",
+    "cadence": "Weekly, subject to revision",
+    "review": "A ship can appear in both the anchorage and queue snapshots. Never add the two counts.",
+    "url": "https://data.bts.gov/d/y5ut-ibwt"
+  },
+  {
+    "id": "bts_capacity",
+    "area": "LOG",
+    "status": "Historical",
+    "shipping": true,
+    "publisher": "BTS · MARAD",
+    "measure": "Container capacity of ships calling at US ports",
+    "cadence": "Weekly, subject to revision",
+    "review": "Capacity in twenty-foot equivalent units measures vessel space. It cannot show how much cargo moved.",
+    "url": "https://data.bts.gov/d/y5ut-ibwt"
   }
 ]

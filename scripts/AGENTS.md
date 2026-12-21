@@ -13,6 +13,8 @@ Read the list. Run only the scripts whose "Run me when" line matches your task.
 
 <!-- BEGIN GENERATED INDEX -->
 
+* [bts_shipping.py](./bts_shipping.py)
+  Run me when: I reproduce shipping percentiles from the reviewed local BTS CSV.
 * [build_indexes.py](./build_indexes.py)
   Run me when: I added, renamed, deleted or changed the gist of a memory, a plan or a script, and before every pull request.
 * [check_context.py](./check_context.py)

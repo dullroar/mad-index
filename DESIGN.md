@@ -93,9 +93,9 @@ no high count. It breaks runs and weekly comparisons. A reviewed edition
 with six missing readings has a possible high count of zero through six.
 Only published editions enter the coverage totals.
 
-The [source directory](dashboard-src/catalog.json) lists 65 entries from
-the December 20 monitor review. Weekly sources supply the six measures.
-Historical entries refer to the earlier study. Candidates need more checks.
+The [source directory](dashboard-src/catalog.json) lists the original 65 entries and
+three BTS shipping indicators. Weekly sources supply the six measures.
+Historical entries link to shipping analysis or the earlier study. Candidates need more checks.
 Evidence entries provide context. Link-only entries point to the provider.
 We withhold sources on hold. These labels describe use in this dashboard.
 
@@ -104,6 +104,40 @@ about container ships and tankers. We link to its port dashboard. PortWatch
 needs [coverage and rights checks](docs/validation/rights/portwatch.md).
 Neither source can replace a missing rail observation. A reported port
 call and a passage transit can describe the same ship.
+
+## Container shipping
+
+[Open Shipping](https://dullroar.github.io/mad-index/#shipping) to see the
+Logistics comparisons. The [Bureau of Transportation Statistics](https://data.bts.gov/d/y5ut-ibwt)
+released these [freight indicators](https://www.bts.gov/freight-indicators)
+on December 15, 2026. MAD publishes its own percentile ranks and changes.
+Only rail contributes a Logistics vote.
+
+| Chart | What a higher rank means | Coverage since January 6, 2025 |
+| --- | --- | --- |
+| Ships waiting for berths | A larger queue of container ships. Los Angeles and Long Beach include drift and holding areas. | 89 snapshots through December 15, 2026 |
+| Ships at anchor | More inbound container ships with anchored status. The total sums the East, Gulf and West coasts. | 89 snapshots through December 15, 2026 |
+| Capacity of arriving ships | More vessel space in twenty-foot equivalent units. Cargo volume can differ. | 98 weeks through November 22, 2026 |
+
+The US Maritime Administration supplies these statistics. Its queue
+source includes the Marine Exchange of Southern California. Anchorage
+uses IHS vessel tracking. Capacity uses the Customs and Border Protection
+Vessel Management System. BTS warns that provisional figures can change.
+The same ship can be in both counts. Never add them. A ship count gives
+no duration. We link to the separate [berthing statistics](https://www.bts.gov/ports)
+for port calls and time at berth.
+
+Use the Monday week containing the BTS date. Compare each series with its
+own eligible observations from January 2, 2023 through December 28, 2025.
+Use the same half-tie formula as the six areas. Omit the selected week
+from its own reference. The reference contains 146 queue weeks, 148
+anchorage weeks and 156 capacity weeks before that exclusion. Ranks
+describe relative activity. They do not indicate the cause of a queue or
+a loss of service.
+
+For example, the national queue ranked 51.71 on December 15, 2026.
+Los Angeles and Long Beach ranked 97.95 together. A local queue can be
+unusually large even when the national queue is near its median.
 
 ## What the prospective test can tell us
 

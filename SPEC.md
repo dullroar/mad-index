@@ -77,12 +77,27 @@ the most recent edition. A week without an edition has no coverage
 denominator or high count. It ends every run. Never bridge a gap with
 a weekly change. A reviewed week with no observations still counts.
 
-The [directory](dashboard-src/catalog.json) describes the sources in the
-December 20 review. Only the six weekly sources contribute to T6/1.
+The [directory](dashboard-src/catalog.json) includes the December 20 review
+and the [shipping analysis](DESIGN.md#container-shipping). Only the six weekly sources contribute to T6/1.
 The [comparison](dashboard-src/comparison.json) displays the three
 previously published [study series](docs/validation/sample-series.json)
 in a separate table. The snapshot test verifies all 147 readings, ranks
 and bands. Never fill T6/1 cells from this table.
+
+[Shipping](dashboard-src/shipping.json) is an independent comparison.
+Keep one complete panel per Monday week. Omit a week with multiple
+snapshot dates or a missing location. Reject duplicate observations and
+queue totals that disagree with the sum of the three local groups.
+A point contains the BTS date and the following percentile ranks in order.
+
+- `waiting` uses the US total, Los Angeles–Long Beach, Savannah and all other ports.
+- `anchored` uses the combined total, East, Gulf and West.
+- `capacity` uses one national series.
+
+Require 104 or more eligible reference weeks with variation after
+excluding the observation. Subtract displayed ranks only for consecutive
+weeks. A missing snapshot breaks the comparison. Never add a shipping
+point to T6/1 coverage, high counts, streaks or Friday reliability.
 
 ### Public files and trial
 
