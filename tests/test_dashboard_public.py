@@ -137,6 +137,30 @@ class Publication(unittest.TestCase):
             with self.assertRaises(PermissionError):
                 pub.refresh(api, p, when)
 
+    def test_refresh_before_first_friday_and_after_merge(self):
+        api = Fake()
+        api.files[pub.MONITOR] = (d.SOURCE / 'monitor.json').read_bytes()
+        api.files[pub.MIRROR] = api.files[pub.PAGE]
+        updated = json.loads(api.files[pub.MONITOR])
+        points = updated['shipping']['series']['capacity']
+        value = 67.25 if points.get('2026-12-21') != ['2026-12-27', 67.25] else 50.25
+        points['2026-12-21'] = ['2026-12-27', value]
+        updated['tracker']['series']['measles']['2026-12-21'] = [7, False]
+        for name in ('shipping', 'tracker'):
+            updated[name]['asof'] = max('2026-12-28', updated[name]['asof'])
+        when = datetime(2026, 12, 28, tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as tmp, patch.object(d.monitor, 'collect', return_value=(updated, [])), \
+                patch.object(pub.dashboard_trial, 'public_weeks', side_effect=AssertionError):
+            p = Path(tmp)
+            pub.refresh(api, p, when, p)
+            self.assertEqual(api.changes, [pub.MAD])
+            self.assertEqual(api.files[pub.ROWS], b'[]')
+            self.assertEqual(json.loads(api.files[pub.MONITOR]), updated)
+            self.assertIn(f'2026-12-27",{value}'.encode(), api.files[pub.PAGE])
+            pub.refresh(api, p, when, p)
+            self.assertEqual(api.changes, [pub.MAD, pub.SITE])
+            self.assertEqual(api.files[pub.PAGE], api.files[pub.MIRROR])
+
     def test_reject_changed_template(self):
         api = Fake()
         api.files[pub.PAGE] += b'unreviewed'

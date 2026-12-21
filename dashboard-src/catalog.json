@@ -746,5 +746,49 @@
     "cadence": "Weekly, subject to revision",
     "review": "Capacity in twenty-foot equivalent units measures vessel space. It cannot show how much cargo moved.",
     "url": "https://data.bts.gov/d/y5ut-ibwt"
+  },
+  {
+    "id": "cdc_hrd",
+    "area": "HLT",
+    "status": "Historical",
+    "shipping": false,
+    "publisher": "CDC · NHSN",
+    "measure": "US hospital occupancy and respiratory admissions",
+    "cadence": "Weekly",
+    "review": "National ranks. Check the reporting share for each measure. CDC can revise recent weeks.",
+    "url": "https://data.cdc.gov/d/ua7e-t2fy"
+  },
+  {
+    "id": "usdt",
+    "area": "HLT",
+    "status": "Historical",
+    "shipping": false,
+    "publisher": "Johns Hopkins and partners · U.S. Disease Tracker",
+    "measure": "Jurisdictions reporting measles, pertussis and invasive meningococcal disease",
+    "cadence": "Weekly",
+    "review": "Reporting dates and coverage vary. One jurisdiction can have several overlapping records.",
+    "url": "https://github.com/USDiseaseTracker/USDT/tree/main/data"
+  },
+  {
+    "id": "who_don",
+    "area": "HLT",
+    "status": "Evidence only",
+    "shipping": false,
+    "publisher": "WHO",
+    "measure": "Disease Outbreak News",
+    "cadence": "Event updates",
+    "review": "Selected notices only. Check the original authority and independent evidence.",
+    "url": "https://www.who.int/emergencies/disease-outbreak-news/"
+  },
+  {
+    "id": "ecdc",
+    "area": "HLT",
+    "status": "Evidence only",
+    "shipping": false,
+    "publisher": "ECDC",
+    "measure": "Current threats",
+    "cadence": "Event updates",
+    "review": "Check whether other notices cite the same authority. No hospital measure.",
+    "url": "https://www.ecdc.europa.eu/en/current-threats"
   }
 ]

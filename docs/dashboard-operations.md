@@ -56,12 +56,35 @@ before reading the CSV. Omit `--check` to regenerate only the derived
 shipping file. Keep the export outside Git. Review the definitions,
 license, dates, coverage and revisions before changing the pin. Check
 the [method](../DESIGN.md#container-shipping) and rebuild the dashboard.
-This release adds no scheduled acquisition. It excludes vessel records
+The scheduled comparison excludes vessel records
 and the separate weekly port calls and berth times dashboard.
 
 ## Scheduled publication
 
-Use a reviewed copy of the three dashboard Python modules and
+The dashboard review task checks [Health](../DESIGN.md#health) and
+[Shipping](../DESIGN.md#container-shipping) at both daily runs, including
+before the first Friday. It uses the CDC national series, the U.S.
+Disease Tracker data file and the BTS freight export. The December 21
+review covers derived analysis only. Check the CDC and BTS public domain
+identifiers and the tracker license on each run. Keep the MIT notice.
+Do not collect from the international links or other port dashboards.
+
+Keep downloads by SHA-256 and a receipt log in the operator archive.
+Replay all three files without network access with this command.
+
+```sh
+python scripts/dashboard_monitor.py /path/to/monitor-archive
+```
+
+The [collector](../scripts/dashboard_monitor.py) rebuilds the comparisons
+for complete weeks. Keep the first BTS release for replay. Check revisions
+in the proposed monitor file. Review missing dates, source changes or
+license failures in the operator log. Keep the last reviewed data for
+a failed source. Other valid updates can still go to review. Unchanged
+results keep their snapshot date.
+
+Use a reviewed copy of `dashboard.py`, `dashboard_publish.py`,
+`dashboard_trial.py`, `dashboard_monitor.py`, `bts_shipping.py` and
 `dashboard-src` outside the study. Set `MAD_TRIAL_SEAL` in the local
 launcher from the previously approved digest. Do not trust a seal taken
 from an unverified file at run time. Use the operator's signed-in GitHub
@@ -69,12 +92,12 @@ CLI session and the existing local study directory. Do not place tokens
 or personal paths in source control.
 
 ```sh
-python scripts/dashboard_publish.py --pilot /path/to/active-study
+python scripts/dashboard_publish.py --pilot /path/to/active-study --archive /path/to/monitor-archive
 ```
 
-The command is read-only by default. The installed operator job uses
+The command writes the local archive. GitHub access is read-only by default. The installed operator job uses
 `--submit` to propose changes for review. It never merges them.
-The publisher reads only original editions after the cutoff, verifies
+For the trial, the publisher reads only original editions after the cutoff, verifies
 the sealed dates, reference, selected receipts and rank calculation,
 and permits only the six named aggregates. It marks missing weeks after
 the scheduled check. It refuses changes to published weeks. Review
@@ -92,7 +115,7 @@ proposals for that repo until a later check.
 Stop the job on a rights change. A STOP file in the study directory
 also stops the publisher. After a page redesign, update the reviewed
 local publisher before adding trial results. Include all files under
-`dashboard-src`, including `catalog.json`, `shipping.json` and `comparison.json`. Check the
+`dashboard-src`, including `catalog.json`, `monitor.json`, `shipping.json` and `comparison.json`. Check the
 pinned render against the merged HTML before activating the new publisher.
 Keep the collection runtime and its seal unchanged. A changed template,
 unexpected fields, a changed study seal or a failed GitHub request
