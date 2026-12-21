@@ -237,6 +237,30 @@ def timeline(history, trial, comparison, through, inpatient=None):
     return weeks
 
 
+def pair_windows(weeks):
+    """Store eligible calendar pairs once. Filters may select anchors, never shift time."""
+    for i, week in enumerate(weeks):
+        if not week['n']:
+            continue
+        windows = {}
+        for lag in (-1, 0, 1, 2):
+            j = i + lag
+            if not 0 <= j < len(weeks):
+                continue
+            # Both series must survive an intervening week.
+            middle = weeks[min(i,j)+1:max(i,j)]
+            valid = [k for k in PUBLIC_AREAS if all(t['cells'][k] for t in middle)]
+            if weeks[j]['n'] and valid:
+                windows[str(lag)] = [j, valid]
+        week['windows'] = windows
+
+
+def local_gaps(point):
+    """Only compare ranks in one validated BTS panel."""
+    return [round(p - point[1], 2) if abs(round(p - point[1], 2)) >= 25 else None
+            for p in point[2:]]
+
+
 def validate_shipping(data, through):
     widths = {'waiting': 4, 'anchored': 4, 'capacity': 1}
     if set(data) != widths.keys():
@@ -304,6 +328,12 @@ def render(source=SOURCE, version=None, trial=None, feeds=None):
     inpatient = health['hospital']['inpatient']
     areas['HLT'][5] = inpatient['reference']
     weeks = timeline(data, trial, comparison, through, inpatient['points'])
+    pair_windows(weeks)
+    for w in weeks:
+        for key in ('waiting', 'anchored'):
+            point = shipping[key]['points'].get(w['d'])
+            if point:
+                w.setdefault('local', {})[key] = local_gaps(point)
     payload = json.dumps([weeks, areas, meta['notice'], trial, catalog, shipping, health, dates, meta['definitions'], context], ensure_ascii=False,
                          separators=(',', ':')).replace('<', r'\u003c')
     page = (source / 'index.html.in').read_text(encoding='utf-8')

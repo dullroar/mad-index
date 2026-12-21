@@ -225,3 +225,13 @@ Directory filters and the code license confer no data rights.
 ## Weekly context
 
 RSV has no percentile. Compare only adjacent eligible admissions rates. A missing field leaves the four hospital ranks intact.
+
+## History filters
+
+Use the date range for the aligned calendar and choose an anchor area
+(default Finance). Status selects anchor weeks for joint hits. Compare
+with the other area's observation one week before, in the same week,
+or one or two weeks later. Require both readings and both series in
+any intervening week. Report the actual pair denominator. The selected
+sample cannot estimate long-run frequency or causation. Local shipping
+differences of at least 25 rank points use one complete dated panel.

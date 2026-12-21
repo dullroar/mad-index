@@ -33,6 +33,10 @@ details{margin-top:15px}summary{cursor:pointer;font-weight:600;color:#116860}cod
 .bars i.absent{background:#9aa6ad}.bars a:hover,.bars a[aria-current]{background:#e4f3ed;outline:2px solid #113c4a;z-index:1}.bars a[aria-current] i:not(.absent){background:#b95722}
 .plot .row{margin-top:6px}.fresh{max-width:none}.filters select{min-width:0}.filters label{max-width:100%}
 @media(max-width:740px){.bars a{padding:0 .4px}.plot{padding:12px 6px}.plot small{font-size:11px}}
+.aligned .bars{height:48px;margin:5px 0 12px}
+.aligned .bars a{min-width:0;padding:0}
+.aligned .bars a:focus-visible,.bars a:focus-visible{outline:3px solid #112f48;z-index:2}
+.aligned .bars i.absent{background:#667780}
 </style></head>
 <body><header><div class="wrap"><div class="top"><div class="brand"><b>MAD</b> Index &nbsp; / &nbsp; Weekly review</div><span class="badge">T7/1 · Seven-area monitor</span></div><nav aria-label="Dashboard"></nav></div></header>
 <div class="wrap"><div class="controls"><label for="week">Observation week</label><button aria-label="Previous week" id="prev">←</button><select id="week"></select><button aria-label="Next week" id="next">→</button><button id="print" class="push">Print view</button></div>
@@ -126,6 +130,9 @@ function showShipping(w,key,place,span){
   return '<a href="'+shippingLink(t,key,place,span)+'" '+(t===w?'aria-current="date"':'')+' title="'+label+'" aria-label="'+label+'"><i class="'+(v==null?'absent':'')+'" style="height:'+(v??0)+'%"></i></a>'
  }).join('')+'</div><div class="row"><small>'+rangeWeeks[0].d+'</small><small>'+shown.length+' / '+rangeWeeks.length+' weeks</small><small>'+rangeWeeks.at(-1).d+'</small></div></div>'
  if(locations.length>1){
+  for(const [j,delta] of (w.local?.[key]||[]).entries()){
+   if(delta!==null)html+='<p class="note">'+locations[j+1]+' minus national rank · '+signed(delta)+' points on '+row[0]+'. '+credit('bts_'+key)+'</p>'
+  }
   html+='<h2>Compare locations · '+w.d+'</h2>'+table(['Location','Rank','Weekly change','Credit'],locations.map((name,j)=>'<tr class="'+(j===place?'selected':'')+'"><th scope="row"><a href="'+shippingLink(w,key,j,span)+'">'+name+'</a></th><td>'+pct(value(w,j))+'</td><td>'+change(w,j)+'</td><td>'+credit('bts_'+key)+'</td></tr>').join(''))
  }
  html+='<div class="note"><b>How to read this chart</b><p>We compare each reading with the same measure and location in 2023–25. We count half of ties and exclude the selected week. '+(row?'This rank uses '+n+' reference weeks. ':'')+'Changes are percentile points. Shipping provides context. <a href="#area/'+w.d+'/LOG">Rail dwell sets the Logistics flag</a>.</p>'+
@@ -226,8 +233,53 @@ function showCatalog(link,group){
  update()
 }
 
+function historyDetail(calendar,rows,w,anchor,mode,link){
+ const hit=c=>c.high||(mode==='elevated'&&c.watch)
+ const included=new Set(calendar)
+ const anchors=new Set(rows)
+ const median=values=>{
+  if(!values.length)return '—'
+  const a=values.sort((a,b)=>a-b),i=Math.floor(a.length/2)
+  return pct((a[i]+a[a.length-1-i])/2)
+ }
+ const stats=ids.map(k=>{
+  const list=calendar.map(t=>anchors.has(t)?t.cells[k]:null)
+  const valid=list.filter(Boolean)
+  let run=0,longest=0
+  for(const c of list){run=c?.high?run+1:0;longest=Math.max(longest,run)}
+  return '<tr><th scope="row">'+names[k]+'<br>'+credit(k)+'</th><td>'+valid.filter(c=>c.high).length+'</td><td>'+valid.filter(c=>c.watch).length+'</td><td>'+valid.length+' / '+calendar.length+'</td><td>'+longest+'</td><td>'+median(valid.map(c=>c.p))+'</td></tr>'
+ }).join('')
+ const offsets=[-1,0,1,2]
+ const pairs=ids.filter(k=>k!==anchor).map(k=>'<tr><th scope="row">'+names[k]+'<br>'+credit(k)+'</th>'+offsets.map(lag=>{
+  let n=0,both=0
+  for(const t of rows){
+   const pair=t.windows?.[lag]
+   if(!pair)continue
+   const [j,valid]=pair,u=W[j],x=t.cells[anchor],y=u.cells[k]
+   if(!included.has(u)||!x||!y||!valid.includes(anchor)||!valid.includes(k))continue
+   n++
+   if(hit(x)&&hit(y))both++
+  }
+  return '<td>'+(n?both+' / '+n:'— / 0')+'</td>'
+ }).join('')+'</tr>').join('')
+ const plots=ids.map(k=>'<div><b>'+names[k]+'</b> · '+credit(k)+'<div class="bars">'+calendar.map(t=>{
+  const c=t.cells[k],label=t.d+' · '+names[k]+' · '+(c?'rank '+rank(c):t.kind==='No edition'?t.kind:'Missing')
+  return '<a href="'+link('area',t,k)+'" aria-label="'+label+'" title="'+label+'" '+(w===t?'aria-current="date"':'')+'><i class="'+(!c?'absent':'')+'" style="height:'+(c?.p||0)+'%"></i></a>'
+ }).join('')+'</div></div>').join('')
+ const moves=ids.map(k=>{
+  const c=w.cells[k],v=c?.changes[0]
+  return '<tr><th scope="row"><a href="'+link('area',w,k)+'">'+names[k]+'</a><br>'+credit(k)+'</th><td>'+rank(c)+'</td><td>'+(c?'<meter min="0" max="100" value="'+c.p+'">'+rank(c)+'</meter>':'')+'</td><td>'+signed(v)+'</td><td>'+(v!=null?'<meter min="-100" max="100" value="'+v+'">'+signed(v)+'</meter>':'')+'</td></tr>'
+ }).join('')
+ return '<h2><a href="'+link('brief',w)+'">'+w.d+' · Rank and movement</a></h2>'+table(['Area','Rank','0 to 100','Weekly change','−100 to +100'],moves)+
+ '<details><summary>Aligned calendar · all readings in date range</summary><p>Rank 0–100. Grey dashes mark gaps. Select a bar for the reading. Use All calendar weeks for the text table.</p><div class="aligned">'+plots+'</div></details>'+
+ '<details><summary>Period totals and joint readings · '+names[anchor]+'</summary><p>Filtered sample only. Partial when weeks are hidden or missing. Coverage uses all weeks in the selected dates.</p>'+
+ table(['Area','High','Watch','Coverage','Longest High run','Median rank'],stats)+
+ '<p>Joint hits / eligible pairs for '+credit(anchor)+' and each other area. '+(mode==='high'?'High only':'Watch or higher')+'. Filters select anchor weeks. Offsets are calendar weeks within range. Gaps break pairs. Timing cannot establish a cause.</p>'+
+ table(['Area',...offsets.map(n=>'Week '+(n>0?'+':'')+n)],pairs)+'</details>'
+}
+
 function showHistory(link,w){
- $('main').innerHTML='<div id="summary"></div><div class="filters"><label>From<input id="from" type="date" min="2025-01-01" max="'+W.at(-1).d+'"></label><label>Through<input id="to" type="date" min="2025-01-01" max="'+W.at(-1).d+'"></label><label>Area<select id="area">'+options({'':'All areas',...Object.fromEntries(ids.map(id=>[id,names[id]]))})+'</select></label><label>Show<select id="status">'+options({published:'Published readings',all:'All calendar weeks',high:'High',watch:'Watch',gap:'Missing readings',review:'Three or more highs',uncertain:'Uncertain',none:'No edition'})+'</select></label><button id="reset">Clear</button></div><div id="matrix"></div>'
+ $('main').innerHTML='<div id="summary"></div><div class="filters"><label>From<input id="from" type="date" min="2025-01-01" max="'+W.at(-1).d+'"></label><label>Through<input id="to" type="date" min="2025-01-01" max="'+W.at(-1).d+'"></label><label>Area<select id="area">'+options({'':'All areas',...Object.fromEntries(ids.map(id=>[id,names[id]]))})+'</select></label><label>Show<select id="status">'+options({published:'Published readings',all:'All calendar weeks',high:'High',watch:'Watch',gap:'Missing readings',review:'Three or more highs',uncertain:'Uncertain',none:'No edition'})+'</select></label><label>Pair threshold<select id="pairMode"><option value="high">High</option><option value="elevated">Watch or higher</option></select></label><button id="reset">Clear</button></div><div id="matrix"></div>'
  function update(){
   const {from,to,area,status}=historyFilters
   const keys=area?[area]:ids
@@ -257,6 +309,8 @@ function showHistory(link,w){
     return '<td><a href="'+link('area',t,id)+'" class="heat '+cls(x)+'" aria-label="'+t.d+' '+names[id]+' '+(x?rank(x):'missing')+'">'+(x?(x.high?'H ':x.watch?'W ':'')+rank(x):'Missing')+'</a><br>'+credit(id)+'</td>'
    }).join('')+'<td>'+bounds(t)+'</td></tr>'
   }).join(''),'matrix')
+  const calendar=W.filter(t=>t.d>=from&&(!to||t.d<=to))
+  if(calendar.length)$('#matrix').insertAdjacentHTML('beforeend',historyDetail(calendar,shown,w,area||'FIN',$('#pairMode').value,link))
   if(!['all','published','high','watch'].includes(status))return
   const studyKeys=Object.keys(comparisonNames).filter(id=>!area||area===id)
   const past=compareWeeks.filter(t=>t.d>=from&&(!to||t.d<=to)&&studyKeys.some(id=>status==='all'||status==='published'||t.comparison[id].band===status)).reverse()
@@ -268,6 +322,7 @@ function showHistory(link,w){
   }).join('')+'</tr>').join(''),'matrix'))
   $('#jumpStudy').onclick=e=>{e.preventDefault();$('#earlier').focus()}
  }
+ $('#pairMode').onchange=update
  for(const key of Object.keys(historyFilters)){
   const el=$('#'+key)
   el.value=historyFilters[key]
