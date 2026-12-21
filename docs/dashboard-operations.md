@@ -170,3 +170,48 @@ future hosted review use an explicit allowlist, memory-only processing
 and independent terms checks before data. A permission failure stops
 that route. Never publish a failed measurement as zero. SEC, NOAA and
 EPSS need separate approved contracts before adapter work.
+
+## Hosted rehearsal and recovery
+
+The hosted refresh is disabled. No hosted collector is registered.
+Do not change the pinned runtime. Keep the existing local monitor,
+trial, STOP file and website mirror under their present ownership.
+
+1. Obtain separate operator approval for each endpoint, budget, terms
+   digest, units, calendar, scope, allowed derivation and delay. Review
+   a code change to register only those adapters. Check the source matrix.
+   Rehearse in isolation with read-only credentials. Check the empty,
+   data-only daily-data branch and restrict its writers. Its only file
+   is dashboard-src/daily.json. Never check out or run code from it.
+2. Check the repository controls before authorizing activation.
+   MAD_REFRESH_ACTIVE must equal true for collection and data writes.
+   MAD_REFRESH_STOP set to true stops hosted refresh and Pages. Cancel
+   running jobs too. The local STOP file cannot stop a hosted job.
+   The main branch remains the only code owner for manual runs.
+3. Check the 13:30 and 22:30 UTC targets against actual run times.
+   Check the last successful scheduled run independently of a data
+   change. A delayed start, failure and missed run differ. Use Actions
+   history and the last published window. Never backdate a receipt.
+4. Verify the aggregate handoff. Cap each JSON payload at 85,000
+   bytes before base64 encoding. Only the daily writer advances its
+   data ref. Compare the expected parent, exact tree, contents and
+   fast-forward result. A competing update stops the run. Rebuild
+   on the current main and data heads after any conflict. Verify that
+   all three canonical files match. The next run retries a missing or
+   stale deployment without an empty commit.
+5. Review monitor changes in a PR with checks on the exact head.
+   Confirm the first real weekly change and the HTML-only site copy.
+   Only then transfer monitor responsibility. Leave the trial and
+   website under local control. Never have two active monitor writers.
+6. On a rights change, stop the affected publication and review prior
+   output. To roll back, stop hosted jobs, reconcile proposals, restore
+   the reviewed weekly build and last permitted data through review,
+   verify offline replay and resume one approved writer. Record both
+   deployment and collection lag. Do not infer a live check from CI.
+
+## Publication paths
+
+The merged weekly page and website mirror use reviewed inputs only.
+The optional combined Pages build identifies the code and daily data
+revisions. New daily data can never change the weekly brief. Hosted
+refresh remains disabled pending a separately approved rehearsal.

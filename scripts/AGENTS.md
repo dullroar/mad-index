@@ -33,6 +33,8 @@ Read the list. Run only the scripts whose "Run me when" line matches your task.
   Run me when: the signed-in publisher checks for reviewed dashboard changes.
 * [dashboard_reference.py](./dashboard_reference.py)
   Run me when: reducing approved weekly reference inputs offline.
+* [dashboard_refresh.py](./dashboard_refresh.py)
+  Run me when: rehearsing a hosted refresh or packaging reviewed Pages files.
 * [dashboard_slices.py](./dashboard_slices.py)
   Run me when: testing unscored weekly context from approved snapshots.
 * [dashboard_trial.py](./dashboard_trial.py)

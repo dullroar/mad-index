@@ -38,12 +38,15 @@ class GitHub:
         self.executable = executable
         self.submit = submit
 
-    def api(self, repo, path, payload=None):
+    def api(self, repo, path, payload=None, *, method='POST'):
+        if method != 'POST' and (method != 'PATCH' or repo != MAD or path != 'git/refs/heads/daily-data'
+                                 or not payload or set(payload) != {'sha', 'force'} or payload['force'] is not False):
+            raise PermissionError('unexpected ref update')
         cmd = [self.executable, 'api', '--hostname', 'github.com', 'repos/' + repo + '/' + path]
         if payload is not None:
             if not self.submit:
                 raise PermissionError('read-only mode')
-            cmd.extend(['--method', 'POST', '--input', '-'])
+            cmd.extend(['--method', method, '--input', '-'])
         proc = subprocess.run(cmd, input=json.dumps(payload).encode() if payload is not None else None,
                               capture_output=True, timeout=40)
         if proc.returncode:

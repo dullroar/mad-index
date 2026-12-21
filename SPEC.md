@@ -323,3 +323,12 @@ The offline checks cover KEV, separate nominal and real curves,
 earthquake counts, PAGER revisions and daily New CISS changes.
 These transformations have synthetic coverage only. No hosted
 transport is approved. The local monitor retains its archive path.
+
+## Hosted publication controls
+
+A disabled refresh workflow separates read-only collection, a single
+data file writer, monitor review and Pages. The combined build identifies
+both revisions. The default build uses the empty daily fixture. Stage
+only the three verified files. Never run data-branch code. A changed
+base, lost history, unexpected file or missing permission stops the
+affected publication. A scheduled run does not establish activation.

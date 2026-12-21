@@ -1,6 +1,6 @@
 ---
 id: 11-schedule
-status: pending
+status: done
 depends_on: [10-adapters]
 touches:
   - .github/workflows/dashboard-refresh.yml
@@ -21,7 +21,7 @@ test_level: full
 gate: "PYTHONPATH=tests python3 -m unittest -v test_dashboard_refresh test_dashboard_public test_dashboard_exports && python3 scripts/dashboard.py --check && python3 scripts/check_context.py"
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "2026-12-21 · Ran the exact command in gate above. Exit 0. Offline publication and isolation passed. Hosted refresh disabled by default."
 ---
 
 # Publish checked daily aggregates and route weekly changes to review
@@ -51,4 +51,4 @@ existing tests. Record the gate, date and result before marking done.
 
 ## Resume notes
 
-No work has started.
+See the committed changes and gate evidence above.
