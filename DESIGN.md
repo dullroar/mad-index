@@ -235,3 +235,12 @@ or one or two weeks later. Require both readings and both series in
 any intervening week. Report the actual pair denominator. The selected
 sample cannot estimate long-run frequency or causation. Local shipping
 differences of at least 25 rank points use one complete dated panel.
+
+## Review frequency
+
+Count complete weeks separately from definite, possible and excluded
+reviews with gaps. Report joint highs over paired observations. The
+participation ratio is squared trace divided by trace of the squared
+Spearman correlation matrix. Require 104 complete weeks with variation
+in every area. Never weight votes with this diagnostic. No historical
+summary is authorized in this release.

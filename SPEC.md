@@ -269,3 +269,13 @@ outstanding work.
 ## Weekly context
 
 Context requires an exact reviewed Monday, series, snapshot and record digest. RSV needs 80% reporting in both weeks. KEV bulk means at least five additions on one date. Compare OFR contributions separately by category and region against the same session total within 0.00001 index points. Require all seven days for both news splits.
+
+## Reference diagnostics
+
+Only approved summaries can leave the offline reducer. Exclude self
+from the 156 weeks. Use linear interpolation at (n−1)p for quantiles.
+Divide distance from median by 1.4826 times median absolute deviation
+only if positive. Release extremes and positive ratio-scale maxima only
+with permission. Compare absolute adjacent changes for Finance and Energy
+with absolute changes. Require ten seasonal peers within two circular
+ISO weeks after folding 53 to 52. Keep these ranks separate from votes.

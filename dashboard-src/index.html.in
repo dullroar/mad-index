@@ -45,7 +45,7 @@ details{margin-top:15px}summary{cursor:pointer;font-weight:600;color:#116860}cod
 <p>Later snapshots show what was reported for those weeks. They cannot establish what was available at a Friday cutoff. Network remains unscored because there is no fixed probe panel. Only reviewed Friday editions count toward the reliability test.</p>
 <p id="notice"></p><p><a href="https://github.com/dullroar/mad-index/blob/main/DESIGN.md">Read the method</a> · <a href="https://github.com/dullroar/mad-index">Source and license</a> · <a href="https://github.com/dullroar/mad-index/issues/new">GitHub Issues</a></p><p>Space weather uses <a href="https://doi.org/10.5880/Kp.0001">GFZ German Research Centre for Geosciences nowcasts</a> (<a href="https://doi.org/10.1029/2020SW002641">Matzka et al., 2021</a>), grouped into weekly hours and ranks under CC BY 4.0. News measure adapted from Dario Caldara and Matteo Iacoviello (2022), <a href="https://www.matteoiacoviello.com/gpr.htm">Measuring Geopolitical Risk</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. MAD calculates weekly means and ranks. Agency names identify the data sources. No endorsement is implied.</p></footer></div>
 <script>
-const [W,A,notice,trial,catalog,BTS,HLT,snapshots,definitions,slices]=__DATA__, ids=Object.keys(A), $=q=>document.querySelector(q)
+const [W,A,notice,trial,catalog,BTS,HLT,snapshots,definitions,slices,summaries]=__DATA__, ids=Object.keys(A), $=q=>document.querySelector(q)
 const titles={brief:'Weekly brief',history:'History',area:'Area detail',shipping:'Shipping','public-health':'Health',health:'Data health',sources:'Sources',comparison:'Earlier study',trial:'Schedule'}
 const editions=W.filter(w=>w.kind!=='No edition')
 const latest=editions.at(-1)
@@ -335,6 +335,15 @@ function showHistory(link,w){
  update()
 }
 
+function referencePanel(w){
+ const result=summaries[w.d]
+ if(!result)return '<p class="muted">2023–25 review frequency, joint counts and distribution summaries unavailable. The sample cannot estimate a false alarm rate.</p>'
+ const {histogram,incomplete,pairs,at_least,selected,common,participation,series}=result
+ return '<details><summary>2023–25 · How often did readings reach this count?</summary><p>At least '+selected+' highs · '+at_least.join('–')+' of 156 weeks. Complete weeks with 0, 1, 2, 3+ highs · '+histogram.join(' / ')+'. Incomplete · definite '+incomplete.definite+', possible '+incomplete.possible+', excluded '+incomplete.excluded+'.</p>'+
+ '<p>Participation ratio · '+pct(participation)+' over '+common+' complete weeks. This describes correlation only. It cannot measure independence or false alarms.</p>'+
+ table(['Pair','Joint highs / eligible'],Object.entries(pairs).map(([pair,v])=>'<tr><th>'+pair+'<br>'+pair.split('-').map(credit).join(' · ')+'</th><td>'+v.join(' / ')+'</td></tr>').join(''))+
+ Object.entries(series).map(([k,v])=>'<p>'+credit(k)+' · '+A[k][1]+'</p><div class="legend">'+Object.entries(v.strip||{}).map(([q,x])=>'<span class="flag">'+(isNaN(q)?q:'P'+q)+' '+pct(x)+'</span>').join('')+'</div><p>Scaled distance '+pct(v.distance)+' · multiple '+pct(v.multiple)+' · absolute change rank '+pct(v.absolute_change_rank)+' · seasonal peers '+v.seasonal_n+', rank '+pct(v.seasonal_rank)+', difference '+pct(v.seasonal_delta)+'</p>').join('')+'</details>'
+}
 function slicePanel(w){
  const rows=slices.filter(row=>row.week===w.d)
  const descriptions={rsv:'RSV · change per 100,000 and reporting %. No level or rank.',
@@ -431,7 +440,7 @@ function render(){
   html=noEdition?hero(label,'No published edition',missing):hero(label,heading,summary+readings,[[w.n+' / '+ids.length,'Areas reporting'],[w.high.length,'High rank'],[w.watch.length,'Watch'],[bounds(w),'Possible high count'],[rank(w.cells[peak]),peak?'Peak · '+w.peak.map(id=>names[id]).join(' & '):'Peak rank']])
   html+='<p class="fresh">Latest published week ends <a href="'+link('brief',latest)+'">'+latest.end+'</a> · Calendar through '+W.at(-1).end+' · <a href="'+link('trial')+'">Collection schedule</a> · <a href="'+shippingLink(lastMarine('waiting'))+'">Latest shipping analysis</a> · <a href="'+sourceLink('inpatient')+'">Latest Health analysis</a> · '+shipping+'</p>'
   if(!noEdition){
-   html+=insights(w)+'<h2>What changed this week</h2><p class="muted">Select an area or a trend bar for the measurement, source and comparisons.</p>'
+   html+=insights(w)+referencePanel(w)+'<h2>What changed this week</h2><p class="muted">Select an area or a trend bar for the measurement, source and comparisons.</p>'
    html+=table(['Area','Reading','Weekly change','Last 8 weeks','Rank','Status'],ids.slice().sort((l,r)=>(w.cells[r]?.p??-1)-(w.cells[l]?.p??-1)).map(id=>{
     const x=w.cells[id]
     return '<tr><th scope="row"><span title="'+interpretation(id)+'">'+areaLink(id)+'</span><br>'+credit(id)+'</th><td>'+(x?num(x.x,id)+' <small>'+A[id][1]+'</small>':'—')+'</td><td>'+diff(x,id)+'</td><td>'+trend(id)+'</td><td><b>'+rank(x)+'</b></td><td>'+flag(x)+'</td></tr>'

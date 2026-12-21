@@ -10,10 +10,11 @@ import math
 from pathlib import Path
 
 if __package__:
-    from . import dashboard_monitor as monitor, dashboard_slices as slices
+    from . import dashboard_monitor as monitor, dashboard_slices as slices, dashboard_reference as reference
 else:
     import dashboard_monitor as monitor
     import dashboard_slices as slices
+    import dashboard_reference as reference
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'dashboard-src'
@@ -317,6 +318,9 @@ def render(source=SOURCE, version=None, trial=None, feeds=None):
     if feeds is None:
         feeds = load('monitor')
     monitor.validate(feeds)
+    summaries = load('reference-summary')
+    if summaries != reference.APPROVED:
+        raise ValueError('unapproved reference summary')
     context = load('slices')
     slices.validate(context, {s['id']: s for s in catalog}, feeds['hospital'])
     shipping = monitor.combine(load('shipping'), feeds['shipping']['series'])
@@ -334,7 +338,7 @@ def render(source=SOURCE, version=None, trial=None, feeds=None):
             point = shipping[key]['points'].get(w['d'])
             if point:
                 w.setdefault('local', {})[key] = local_gaps(point)
-    payload = json.dumps([weeks, areas, meta['notice'], trial, catalog, shipping, health, dates, meta['definitions'], context], ensure_ascii=False,
+    payload = json.dumps([weeks, areas, meta['notice'], trial, catalog, shipping, health, dates, meta['definitions'], context, summaries], ensure_ascii=False,
                          separators=(',', ':')).replace('<', r'\u003c')
     page = (source / 'index.html.in').read_text(encoding='utf-8')
     if page.count('__DATA__') != 1 or page.count('__VERSION__') != 1:
