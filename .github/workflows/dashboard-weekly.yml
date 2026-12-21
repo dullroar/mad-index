@@ -1,0 +1,63 @@
+name: Review weekly MAD dashboard
+on:
+  schedule:
+    - cron: '30 13,22 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: mad-weekly-review
+  cancel-in-progress: false
+
+env:
+  MAD_WEEKLY: ${{ vars.MAD_WEEKLY_MODE }}
+  MAD_STOP: ${{ vars.MAD_REFRESH_STOP }}
+
+jobs:
+  collect:
+    if: >-
+      github.repository == 'dullroar/mad-index' && github.ref == 'refs/heads/main' &&
+      vars.MAD_REFRESH_STOP != 'true' && (vars.MAD_WEEKLY_MODE == 'review' ||
+      (github.event_name == 'workflow_dispatch' && vars.MAD_WEEKLY_MODE == 'preview'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    outputs:
+      changed: ${{ steps.collect.outputs.changed }}
+      monitor: ${{ steps.collect.outputs.monitor }}
+      failed: ${{ steps.collect.outputs.failed }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - id: collect
+        run: python3 -m scripts.dashboard_refresh monitor
+        env:
+          GH_TOKEN: ${{ github.token }}
+  propose:
+    needs: collect
+    if: >-
+      vars.MAD_WEEKLY_MODE == 'review' && vars.MAD_REFRESH_STOP != 'true' &&
+      needs.collect.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - run: python3 -m scripts.dashboard_refresh weekly
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE: ${{ needs.collect.outputs.monitor }}
+  health:
+    needs: collect
+    if: always() && needs.collect.outputs.failed == 'true'
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - run: |
+          echo "A weekly source failed. Check coverage before review."
+          exit 1

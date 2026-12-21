@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import re
 import sys
+from urllib.parse import urlsplit
 
 if __package__:
     from . import dashboard as d, dashboard_publish as pub
@@ -21,12 +22,12 @@ DATA = 'dashboard-src/daily.json'
 BRANCH = 'daily-data'
 LIMIT = 85_000
 # Each new permission requires reviewed code and tests. Never route from catalog.json.
-MONITORS = frozenset()
+MONITORS = frozenset({'hospital', 'tracker', 'shipping'})
 COLLECTORS = {'cisa-kev': d.daily.catalog_days}
 
 
-def encode(value):
-    raw = json.dumps(value, allow_nan=False, separators=(',', ':'), sort_keys=True).encode()
+def encode(value, *, sort_keys=True):
+    raw = json.dumps(value, allow_nan=False, separators=(',', ':'), sort_keys=sort_keys).encode()
     if len(raw) > LIMIT:
         raise ValueError('aggregate limit')
     return raw
@@ -121,17 +122,24 @@ def checked_monitor(new):
             continue
         if name not in MONITORS or new[name]['asof'] < old[name]['asof']:
             raise PermissionError('unapproved monitor change')
-        for key, previous in old[name]['series'].items():
-            after = new[name]['series'][key]
+        before, after = old[name]['series'], new[name]['series']
+        if before == after:
+            raise ValueError('metadata-only monitor change')
+        if name == 'shipping':
+            # Shipping stores differences from a fixed release. A revision can revert.
+            original = json.loads((d.SOURCE / 'shipping.json').read_bytes())
+            before, after = d.monitor.combine(original, before), d.monitor.combine(original, after)
+        for key, previous in before.items():
+            updated = after[key]
             if name != 'tracker':
-                previous, after = previous['points'], after['points']
-            if not previous.keys() <= after.keys():
+                previous, updated = previous['points'], updated['points']
+            if not previous.keys() <= updated.keys():
                 raise ValueError('lost published dates')
     return old
 
 
 def collect(api, main, now, clock=None):
-    if not COLLECTORS and not MONITORS:
+    if not COLLECTORS:
         raise PermissionError('no hosted grants')
     data = revision(api.head(pub.MAD, BRANCH))
     current(api, main, data)
@@ -157,23 +165,38 @@ def collect(api, main, now, clock=None):
             errors[key] = 'content'
     stamp = now.strftime('%Y-%m-%dT%H:%M:%SZ')
     proposed = d.daily.roll(old, additions, stamp)
-    monitor = json.loads((d.SOURCE / 'monitor.json').read_bytes())
-    if MONITORS:
-        readers = {}
-        for name in MONITORS:
-            pair = d.monitor.FEEDS[name]
-            reader = d.daily.Reader(pair, {d.daily.urlsplit(u).netloc for u in pair})
-            readers.update(dict.fromkeys(pair, reader))
-        monitor, _ = d.monitor.collect(
-            monitor, now, None, lambda url: readers[url](url), authorized=MONITORS, failures=errors
-        )
-        if 'permission' in errors.values():
-            raise PermissionError('monitor permission review needed')
-    checked_monitor(monitor)
-    d.build(feeds=monitor, daily_rows=proposed)
-    if errors and not additions and monitor == json.loads((d.SOURCE / 'monitor.json').read_bytes()):
+    d.build(daily_rows=proposed)
+    if errors and not additions:
         raise ValueError('no successful changes after source failure')
-    return dict(data=data, daily=proposed, monitor=monitor, failed=bool(errors))
+    return dict(data=data, daily=proposed, failed=bool(errors))
+
+
+def collect_weekly(api, main, now):
+    """Check only the approved weekly pairs. Start each budget at its terms request."""
+    current(api, main)
+    before = json.loads((d.SOURCE / 'monitor.json').read_bytes())
+    pairs = {d.monitor.FEEDS[name][0]: d.monitor.FEEDS[name] for name in MONITORS}
+    readers = {}
+
+    def read(url):
+        if url in pairs:
+            pair = pairs.pop(url)
+            reader = d.daily.Reader(pair, {urlsplit(u).netloc for u in pair})
+            readers[pair[1]] = reader
+        else:
+            reader = readers.pop(url)
+        return reader(url)
+
+    errors = {}
+    proposed, _ = d.monitor.collect(
+        before, now, None, read, authorized=MONITORS, failures=errors
+    )
+    if 'permission' in errors.values():
+        raise PermissionError('monitor permission review needed')
+    checked_monitor(proposed)
+    d.build(feeds=proposed)
+    current(api, main)
+    return proposed, proposed != before, bool(errors)
 
 
 def promote(api, main, base, rows, now):
@@ -212,7 +235,7 @@ def package(api, main, active, folder):
     d.publish_files(outputs, d.OUTPUT.parent, True)
     sha = None
     if active:
-        if not COLLECTORS and not MONITORS:
+        if not COLLECTORS:
             raise PermissionError('no authorized publication')
         sha = revision(api.head(pub.MAD, BRANCH))
         outputs = d.build(daily_rows=api.data(sha), revisions=dict(main=main, daily=sha))
@@ -233,6 +256,26 @@ def output(name, value):
 
 
 def run(action, env):
+    if action in ('monitor', 'weekly'):
+        main = trusted(env, active=False)
+        mode = env.get('MAD_WEEKLY')
+        event = env.get('GITHUB_EVENT_NAME')
+        if event not in ('schedule', 'workflow_dispatch') or not (
+            mode == 'review' or mode == 'preview' and action == 'monitor' and event == 'workflow_dispatch'
+        ):
+            raise PermissionError('weekly review disabled')
+        api = Remote('gh', action == 'weekly')
+        if action == 'weekly':
+            weekly(api, main, decode(b64decode(env['CANDIDATE'], validate=True)))
+        else:
+            monitor, changed, failed = collect_weekly(api, main, datetime.now(timezone.utc))
+            payload = encode(monitor, sort_keys=False)
+            print('Weekly comparison changed' if changed else 'No weekly change')
+            output('failed', str(failed).lower())
+            output('changed', str(changed).lower())
+            if changed and mode == 'review':
+                output('monitor', b64encode(payload).decode())
+        return
     main = trusted(env, action not in ('package', 'verify'))
     api = Remote('gh', action == 'daily')
     now = datetime.now(timezone.utc)

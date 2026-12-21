@@ -324,7 +324,9 @@ earthquake counts, PAGER revisions and daily New CISS changes.
 Only the [CISA catalog](https://github.com/cisagov/kev-data) under
 [CC0 1.0](https://github.com/cisagov/kev-data/blob/develop/LICENSE)
 has a daily grant. Use the [dated decision](docs/validation/rights/erm-public.md#approved-scope).
-The local weekly monitor retains its archive and PR role.
+The separate weekly workflow checks the three approved pairs. Only
+a change to a derived series can trigger a review PR. The local study
+keeps its original collection, seal and publication cutoffs.
 
 ## Hosted publication controls
 
