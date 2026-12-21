@@ -73,7 +73,7 @@ The threshold is an experiment. We have no evidence that it predicts a loss.
 Several measures can respond to the same shock. A count cannot establish
 independence, causation or exposure.
 
-## Missing data and the eight-week example
+## Coverage and missing data
 
 For October 26 the [CSXT exclusion](docs/decisions/0006-validation-shadow.md)
 leaves the rail mean unknown. Five areas reported and one was high.
@@ -81,11 +81,29 @@ The full count could be one or two. Neither reaches three. With two known
 highs and one gap, the answer would be uncertain. Gaps break runs. Never
 carry forward a value or treat a failed source as zero.
 
-The sample takes the last eight consecutive weeks in a 49-week
+The first public release takes the last eight consecutive weeks in a 49-week
 retrospective review. Seven were complete. Cyber was high five times,
 Hazards once and Geopolitics once. No week reached three highs.
 We selected this window to show recent history. It is too short to
 estimate typical rates. Later revisions can change a reconstructed week.
+
+The [calendar](dashboards/index.html#history) starts on January 6, 2025,
+the first Monday after January 1. A week without a public edition has
+no high count. It breaks runs and weekly comparisons. A reviewed edition
+with six missing readings has a possible high count of zero through six.
+Only published editions enter the coverage totals.
+
+The [source directory](dashboard-src/catalog.json) lists 65 entries from
+the December 20 monitor review. Weekly sources supply the six measures.
+Historical entries refer to the earlier study. Candidates need more checks.
+Evidence entries provide context. Link-only entries point to the provider.
+We withhold sources on hold. These labels describe use in this dashboard.
+
+For example, the Bureau of Transportation Statistics publishes information
+about container ships and tankers. We link to its port dashboard. PortWatch
+needs [coverage and rights checks](docs/validation/rights/portwatch.md).
+Neither source can replace a missing rail observation. A reported port
+call and a passage transit can describe the same ship.
 
 ## What the prospective test can tell us
 
