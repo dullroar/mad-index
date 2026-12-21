@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>MAD Index · Weekly monitor</title>
+<link rel="alternate" type="application/atom+xml" href="https://dullroar.github.io/mad-index/feed.xml"><title>MAD Index · Weekly monitor</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f6f4;color:#173442;font:16px/1.5 'Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums}header{background:#103544;color:white}
 .wrap{max-width:1150px;margin:auto;padding:0 4%}.top,.controls,nav,.row,.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.top{justify-content:space-between;padding:18px 0}.brand{font-size:22px;letter-spacing:-.5px;font-weight:650}.brand b{color:#76ded0}.badge,label,.eyebrow{font-size:12px;letter-spacing:1.25px;text-transform:uppercase;font-weight:700}.badge{color:#b8dfdf}a{color:#076760;text-underline-offset:3px}nav{gap:0 24px}nav a{color:#dae9ea;text-decoration:none;padding:10px 0;border-bottom:4px solid transparent;font-weight:600}nav a[aria-current]{color:white;border-color:#6de1c9}
@@ -37,10 +37,17 @@ details{margin-top:15px}summary{cursor:pointer;font-weight:600;color:#116860}cod
 .aligned .bars a{min-width:0;padding:0}
 .aligned .bars a:focus-visible,.bars a:focus-visible{outline:3px solid #112f48;z-index:2}
 .aligned .bars i.absent{background:#667780}
+.paper{display:none}
+@media print{
+ body.printBrief>header,body.printBrief .wrap>*:not(.paper){display:none}
+ body.printBrief .paper{display:block;font-size:10pt;color:black}
+ .paper h1{font-size:19pt}.paper p{margin:6px 0}.paper table{white-space:normal;font-size:9pt}
+ .paper code{font-size:8pt}.paper .panel{box-shadow:none}
+}
 </style></head>
 <body><header><div class="wrap"><div class="top"><div class="brand"><b>MAD</b> Index &nbsp; / &nbsp; Weekly review</div><span class="badge">T7/1 · Seven-area monitor</span></div><nav aria-label="Dashboard"></nav></div></header>
 <div class="wrap"><div class="controls"><label for="week">Observation week</label><button aria-label="Previous week" id="prev">←</button><select id="week"></select><button aria-label="Next week" id="next">→</button><button id="print" class="push">Print view</button></div>
-<noscript>This dashboard requires JavaScript. The linked methodology describes the measures and their limits.</noscript><main aria-live="polite"></main><aside class="feedback"><b>What took a second look?</b> Tell us which week, label or number was hard to interpret. <a id="feedback" href="https://github.com/dullroar/mad-index/issues/new">Open a public GitHub issue ↗</a></aside>
+<section class="paper"></section><noscript>This dashboard requires JavaScript. The linked methodology describes the measures and their limits.</noscript><main aria-live="polite"></main><aside class="feedback"><b>What took a second look?</b> Tell us which week, label or number was hard to interpret. <a id="feedback" href="https://github.com/dullroar/mad-index/issues/new">Open a public GitHub issue ↗</a></aside>
 <footer><b>Weekly observations · UTC · Since January 2025</b>
 <p>Later snapshots show what was reported for those weeks. They cannot establish what was available at a Friday cutoff. Network remains unscored because there is no fixed probe panel. Only reviewed Friday editions count toward the reliability test.</p>
 <p id="notice"></p><p><a href="https://github.com/dullroar/mad-index/blob/main/DESIGN.md">Read the method</a> · <a href="https://github.com/dullroar/mad-index">Source and license</a> · <a href="https://github.com/dullroar/mad-index/issues/new">GitHub Issues</a></p><p>Space weather uses <a href="https://doi.org/10.5880/Kp.0001">GFZ German Research Centre for Geosciences nowcasts</a> (<a href="https://doi.org/10.1029/2020SW002641">Matzka et al., 2021</a>), grouped into weekly hours and ranks under CC BY 4.0. News measure adapted from Dario Caldara and Matteo Iacoviello (2022), <a href="https://www.matteoiacoviello.com/gpr.htm">Measuring Geopolitical Risk</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. MAD calculates weekly means and ranks. Agency names identify the data sources. No endorsement is implied.</p></footer></div>
@@ -362,7 +369,38 @@ const interpretation=k=>{
 }
 const signed=n=>n==null?'Unavailable':(n>0?'+':'')+n.toFixed(2)
 const interval=pair=>[...new Set(pair.map(pct))].join('–')
-const guidance='High means the reading ranks at least 90 against its own history. Three highs prompt a review. Check the measure and your exposure before judging the impact.'
+const guidance=latest.brief.guidance
+const escapeText=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const canonical='https://dullroar.github.io/mad-index/'
+function download(doc,fmt){
+ const header=['Week','Through','Edition','Cutoff UTC','Method','Revision','Coverage','High bounds','Watch','Review','Area','Reading','Units','Rank','Band','Status','Receipt or snapshot','Interpretation','Credit','License','Source','Limits','Guidance','Checklist','Notice']
+ const rows=Object.entries(doc.areas).map(([k,a])=>{
+  const c=a.reading
+  return [doc.d,doc.end,doc.kind,doc.cutoff,doc.method,doc.revision,doc.n+'/7',doc.bounds.join('–'),doc.watch.join(' '),doc.review,k,c?.x,a.definition.unit,c?.p,!c?'Missing':c.high?'High rank':c.watch?'Watch':'Below 85',a.status,k==='HLT'?doc.hospital_snapshot:c?.at,interpretation(k),a.credit,a.license,a.source,doc.limits,doc.guidance,doc.checklist,doc.notice]
+ })
+ const csv=x=>{
+  const value=String(x??'')
+  return '"'+(typeof x==='string'&&/^\s*[=+\-@]/.test(value)?"'":'')+value.replaceAll('"','""')+'"'
+ }
+ const md=x=>escapeText(x??'').replace(/[\\|*_`\[\]]/g,'\\$&')
+ let data=JSON.stringify(doc,null,2)
+ if(fmt==='csv')data=[header,...rows].map(row=>row.map(csv).join(',')).join('\r\n')+'\r\n'
+ if(fmt==='md')data='# MAD · '+doc.d+'\n\n'+[header,header.map(()=>'---'),...rows].map(row=>'| '+row.map(md).join(' | ')+' |').join('\n')+'\n\nReview owner role ____  \nDecision time UTC ____\n'
+ const a=document.createElement('a')
+ a.download='mad-'+doc.d+'.'+fmt
+ a.href=URL.createObjectURL(new Blob([data],{type:'text/plain;charset=utf-8'}))
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+function printBrief(doc){
+ const p=$('.paper')
+ document.body.classList.toggle('printBrief',!!doc)
+ p.innerHTML=''
+ if(!doc)return
+ p.innerHTML='<h1>MAD · '+doc.method+' · '+doc.kind+' · '+doc.d+' – '+doc.end+'</h1><p>'+doc.review+' · '+doc.n+'/7 reporting · High '+doc.bounds.join('–')+' · Watch '+(doc.watch.join(', ')||'none')+' · '+doc.notes.join(' · ')+'</p>'+
+ table(['Area','Value','Rank','Status','Interpretation and credit'],Object.entries(doc.areas).map(([k,a])=>'<tr><th>'+names[k]+'</th><td>'+(a.reading?num(a.reading.x,k):'—')+' '+a.definition.unit+'</td><td>'+rank(a.reading)+'</td><td>'+flag(a.reading)+'</td><td>'+interpretation(k)+' '+credit(k)+'</td></tr>').join(''))+
+ '<p>'+doc.guidance+' '+doc.limits+'</p><p>'+doc.checklist+'</p><p>Owner role __________ Decision time UTC __________</p><p>Health snapshot '+doc.hospital_snapshot+' · Cutoff '+(doc.cutoff||'Retrospective')+'</p><code>'+doc.revision+'</code><p>'+escapeText(doc.notice)+'</p>'
+}
 function insights(w){
  const summary=w.risers.map(k=>names[k]+' '+signed(w.cells[k].changes[0])).join(', ')
  return '<p class="note">'+guidance+'<br>Fastest rise · '+(summary||'No comparable increase')+
@@ -405,6 +443,7 @@ function render(){
  $('#prev').onclick=()=>jump(weeks[i-1]);$('#next').onclick=()=>jump(weeks[i+1])
  $('nav').innerHTML=Object.entries(titles).map(([v,t])=>'<a '+(v===view?'aria-current="page"':'')+' href="'+link(v)+'">'+t+'</a>').join('')
  document.title=titles[view]+' · '+w.d+' · MAD Index'
+ printBrief(null)
  if(care)return showHealth(w,signal,span)
  if(maritime)return showShipping(w,measure,place,span)
  if(view==='sources')return showCatalog(link,group)
@@ -416,6 +455,7 @@ function render(){
  const areaLink=id=>'<a href="'+link('area',w,id)+'">'+names[id]+'</a>'
  const shipping='<a href="'+link('sources')+'/Shipping">Shipping sources</a>'
  const related=id=>'<a href="'+link('sources',w,id)+'/'+id+'">All '+names[id].toLowerCase()+' sources</a>'
+ printBrief(view==='brief'?w.brief:null)
  const noEdition=w.kind==='No edition'
  const label=(w.kind==='Friday edition'?'Seven-area score · Friday inputs plus Health snapshot':w.kind)+' · '+range(w)
  const missing='No seven-area edition was published for this week. Individual source reports can still be available.'
@@ -447,6 +487,7 @@ function render(){
    }).join(''),'brief')
    html+=legend+gap(w)+'<p class="muted">Changes compare consecutive weeks. Energy and Health changes use percentage points (pp).</p>'
   }
+  if(!noEdition)html+='<div class="filters">'+['csv','json','md'].map(fmt=>'<button data-format="'+fmt+'">Download '+fmt.toUpperCase()+'</button>').join('')+'<button id="board">Print brief</button><a href="'+canonical+'feed.xml">Atom</a><a href="'+canonical+'latest.json">Latest JSON</a></div><p class="fresh">'+w.brief.checklist+'</p><details><summary>Edition details</summary><p>'+w.brief.limits+'</p><code>'+w.brief.revision+'</code>'+ids.map(k=>'<p><b>'+names[k]+'</b> · '+w.brief.areas[k].status+' · '+interpretation(k)+'</p>').join('')+'</details>'
   html+=shippingSummary(w)+slicePanel(w)
   if(noEdition)html+='<div class="note"><b>Health · US hospital pressure</b><div class="legend">'+Object.keys(HLT.hospital).map(key=>'<a href="'+healthLink(w,key)+'">'+measures[key]+' <b>'+pct(healthPoints(key)[w.d]?.[0])+'</b></a>').join('')+'</div><small>Percentiles for the week ending '+saturday(w)+'. A dash means no eligible reading. <a href="'+healthLink(w,'measles')+'">Explore disease reports</a></small></div>'
   html+='<p class="note"><b>Beyond the seven readings</b> · '+shipping+' include port calls, time at berth and maritime passages. Only US rail dwell counts toward Logistics. <a href="'+link('sources')+'">Explore all '+catalog.length+' sources →</a></p>'+earlier
@@ -489,6 +530,8 @@ html+='<h2>Health and Shipping</h2><p>We check weekly reports twice daily. New r
   html+=(noEdition?'':gap(w))+'<h2>Attribution and receipts</h2><p>Each area gets one vote. Ranks count reference weeks below the current reading plus half of ties. Network remains unscored. <a href="'+link('sources')+'">Read the source directory</a>.</p>'+ids.map(id=>'<details><summary>'+names[id]+' · '+A[id][2]+'</summary><p>'+A[id][3]+' '+source(id)+'</p></details>').join('')+'<p class="muted">Public collector revision · __VERSION__</p>'
  }
  $('main').innerHTML=html
+ for(const button of document.querySelectorAll('[data-format]'))button.onclick=()=>download(w.brief,button.dataset.format)
+ if($('#board'))$('#board').onclick=()=>window.print()
 }
 addEventListener('hashchange',()=>{render();window.scrollTo(0,0)})
 render()

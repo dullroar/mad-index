@@ -12,7 +12,8 @@ from scripts import dashboard as d, dashboard_publish as pub
 
 class Fake:
     def __init__(self):
-        self.files = {pub.PAGE: d.render(version='0123456789abcdef', trial=[]),
+        self.files = {**pub.outputs(version='0123456789abcdef', trial=[]),
+                      pub.MONITOR: (d.SOURCE / 'monitor.json').read_bytes(),
                       pub.ROWS: b'[]', pub.MIRROR: b'old'}
         self.changes = []
 
@@ -36,7 +37,8 @@ class Publication(unittest.TestCase):
     def test_snapshot(self):
         self.assertEqual(d.render(), d.OUTPUT.read_bytes(),
                          'Rebuild with python scripts/dashboard.py after changing collectors')
-        self.assertEqual([d.OUTPUT], list(d.OUTPUT.parent.iterdir()))
+        self.assertEqual({'index.html', 'latest.json', 'feed.xml'}, {p.name for p in d.OUTPUT.parent.iterdir()})
+        d.publish_files(d.build(), d.OUTPUT.parent, True)
         rows = original_release()
         self.assertEqual(len(rows), 8)
         obs = [v for row in rows for v in row['areas'].values() if v]

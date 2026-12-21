@@ -22,10 +22,10 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 scripts/dashboard.py --check
-      - name: Stage only the verified page
+      - name: Stage the three verified outputs
         run: |
           mkdir "$RUNNER_TEMP/public"
-          cp dashboards/index.html "$RUNNER_TEMP/public/index.html"
+          cp dashboards/index.html dashboards/latest.json dashboards/feed.xml "$RUNNER_TEMP/public/"
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
           path: ${{ runner.temp }}/public

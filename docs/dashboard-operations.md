@@ -32,7 +32,7 @@ python -m unittest discover -s tests -p 'test_dashboard*.py'
    digest of collector code, scripts, source contracts, operations and
    methodology files. Any such change invalidates stale output. This
    checks the build. It cannot certify new measurements or source rights.
-5. A merge to main publishes only the verified HTML to GitHub Pages.
+5. A merge to main publishes the verified HTML, latest.json and feed.xml to GitHub Pages.
    The local publisher checks the website default branch against the
    merged page. If the copy differs, it opens a website PR. Website
    deployment follows the normal site process. Leave site navigation alone.
@@ -131,3 +131,14 @@ Never run unreviewed PR code with access to study files or credentials.
 ## Weekly context
 
 Keep slices.json empty until an independent field and vintage review authorizes each digest. Remove or re-review a dependent slice before a snapshot change. See [withheld fields](validation/rights/erm-fields.md). Additional endpoints require qualification.
+
+## Upgrade the public publisher
+
+After merge, stage the reviewed public code and inputs separately from
+the sealed trial. Run the three-file check and compare an offline build.
+Run a read-only check with STOP, then test with synthetic trial rows
+in isolation. Keep the previous version available for rollback.
+Only the approved operator can switch jobs. A stale file or an output
+of 500,000 bytes or more stops publication. Recheck size with all
+18 upcoming weeks and daily retention before activation. The site
+mirror still receives HTML alone. Subscription links go to Pages.

@@ -24,7 +24,12 @@ PAGE = 'dashboards/index.html'
 MIRROR = 'site/' + PAGE
 ROWS = 'dashboard-src/trial.json'
 MONITOR = 'dashboard-src/monitor.json'
-ALLOWED = {MAD: {PAGE, ROWS, MONITOR}, SITE: {MIRROR}}
+PUBLIC = {'dashboards/' + name for name in dashboard.OUTPUTS}
+ALLOWED = {MAD: PUBLIC | {ROWS, MONITOR}, SITE: {MIRROR}}
+
+
+def outputs(**options):
+    return {'dashboards/'+k: v for k,v in dashboard.build(**options).items()}
 
 
 class GitHub:
@@ -53,10 +58,15 @@ class GitHub:
         item = self.api(repo, 'contents/' + name + '?ref=' + commit)
         if item['type'] != 'file' or item['encoding'] != 'base64' or not 0 < item['size'] < 500000:
             raise ValueError('unexpected file type or size')
-        return b64decode(item['content'])
+        data = b64decode(item['content'])
+        if len(data) != item['size'] or 'target' in item or 'submodule_git_url' in item:
+            raise ValueError('unexpected content size or type')
+        return data
 
     def propose(self, repo, base, commit, files, title):
-        if set(files) != ALLOWED[repo] and not (repo == MAD and set(files) in ({PAGE, ROWS}, {PAGE, MONITOR})):
+        if (set(files) != ALLOWED[repo] and not (repo == MAD and set(files) in
+                (PUBLIC | {ROWS}, PUBLIC | {MONITOR}))) or any(
+                not 0 < len(data) < dashboard.MAX_BYTES for data in files.values()):
             raise ValueError('unexpected publication scope')
         print(repo, title)
         if not self.submit:
@@ -98,34 +108,36 @@ def refresh(api, pilot, now, archive=None):
         raise PermissionError('operator stop')
     main = api.head(MAD, 'main')
     page = api.read(MAD, main, PAGE)
+    old = json.loads(api.read(MAD, main, ROWS))
+    feeds = json.loads(api.read(MAD, main, MONITOR))
+    version = re.search(rb'Public collector revision .{1,4} ([0-9a-f]{16})<', page)
+    if not version:
+        raise ValueError('unknown public page version')
+    build = version[1].decode('ascii')
+    reviewed = outputs(version=build, trial=old, feeds=feeds)
+    if any(api.read(MAD, main, path) != content for path, content in reviewed.items()):
+        raise ValueError('page changed, update the local publisher')
+    if (pilot / 'STOP').exists():
+        raise PermissionError('operator stop')
     website = api.head(SITE, 'master')
     if api.read(SITE, website, MIRROR) != page:
         api.propose(SITE, 'master', website, {MIRROR: page}, 'Sync the reviewed MAD dashboard from ' + main[:10])
     due = now.date() >= dashboard_trial.FRIDAYS[0]
     if not due and archive is None:
         return
-    old = json.loads(api.read(MAD, main, ROWS))
     dashboard.validate(old, True)
     rows = dashboard_trial.public_weeks(pilot, now) if due else old
     dashboard.validate(rows, True)
     if rows[:len(old)] != old:
         raise ValueError('published weeks changed or disappeared')
-    feeds = json.loads(api.read(MAD, main, MONITOR)) if archive is not None else None
-    # Allow new collector revisions. A page redesign requires a reviewed runtime upgrade.
-    version = re.search(rb'Public collector revision .{1,4} ([0-9a-f]{16})<', page)
-    if not version:
-        raise ValueError('unknown public page version')
-    build = version[1].decode('ascii')
-    if dashboard.render(version=build, trial=old, feeds=feeds) != page:
-        raise ValueError('page changed, update the local publisher')
     files = {}
     if rows != old:
         files[ROWS] = (json.dumps(rows, indent=2) + '\n').encode()
-    updated, errors = dashboard.monitor.collect(feeds, now, archive) if feeds is not None else (None, [])
+    updated, errors = dashboard.monitor.collect(feeds, now, archive) if archive is not None else (feeds, [])
     if updated != feeds:
         files[MONITOR] = (json.dumps(updated, indent=2) + '\n').encode()
     if files:
-        files[PAGE] = dashboard.render(version=build, trial=rows, feeds=updated)
+        files.update(outputs(version=build, trial=rows, feeds=updated))
         if (pilot / 'STOP').exists():
             raise PermissionError('operator stop')
         api.propose(MAD, 'main', main, files, 'Refresh MAD dashboard readings for ' + str(now.date()))

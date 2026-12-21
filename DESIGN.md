@@ -244,3 +244,12 @@ participation ratio is squared trace divided by trace of the squared
 Spearman correlation matrix. Require 104 complete weeks with variation
 in every area. Never weight votes with this diagnostic. No historical
 summary is authorized in this release.
+
+## Review a brief
+
+Check missing reports, common causes, proximity to thresholds,
+persistence, regional exposure and independent confirmation. Record
+the owner role, decision time and leadership message privately.
+Subscribe to [Atom](https://dullroar.github.io/mad-index/feed.xml)
+or read the [latest brief](https://dullroar.github.io/mad-index/latest.json).
+A changed revision under an existing week ID updates that week.

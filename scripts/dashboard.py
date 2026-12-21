@@ -7,6 +7,7 @@ from datetime import date, datetime, timedelta
 import hashlib
 import json
 import math
+from xml.etree import ElementTree as ET
 from pathlib import Path
 
 if __package__:
@@ -283,7 +284,67 @@ def validate_shipping(data, through):
                 raise ValueError('invalid shipping percentile')
 
 
-def render(source=SOURCE, version=None, trial=None, feeds=None):
+URL = 'https://dullroar.github.io/mad-index/'
+OUTPUTS = ('index.html', 'latest.json', 'feed.xml')
+MAX_BYTES = 500_000
+GUIDE = ('High means the reading ranks at least 90 against its own history. Three highs prompt a review. '
+         'Check the measure and your exposure before judging the impact.')
+CHECKLIST = ('Check common causes, threshold proximity, persistence, regions and independent official reports. '
+             'Prepare a leadership message. Record owner role and decision time UTC privately.')
+
+
+def brief(week, prior, meta, catalog, snapshot):
+    sources = {s['area']: s for s in catalog if s['status'] == 'Weekly'}
+    doc = {k: week[k] for k in ('d', 'end', 'kind', 'n', 'high', 'watch', 'bounds', 'review',
+                                'tail', 'top', 'notes', 'reporting', 'risers')}
+    doc.update(schema='mad-weekly/1', method='T7/1', reference='2023–25', guidance=GUIDE,
+               limits='Experimental. Gaps widen bounds. Later snapshots can revise scores. No loss forecast.',
+               checklist=CHECKLIST, notice=meta['notice'], hospital_snapshot=snapshot,
+               cutoff=week.get('cutoff'), areas={})
+    if week['kind'] == 'Friday edition':
+        doc['cutoff'] = str(date.fromisoformat(week['d']) + timedelta(days=11)) + 'T18:00:00Z'
+    # Snapshot dates have day precision. Midnight is a sort key, never a receipt.
+    stamps = [snapshot + 'T00:00:00Z']
+    if doc['cutoff']:
+        stamps.append(doc['cutoff'])
+    for key in PUBLIC_AREAS:
+        c = week['cells'][key]
+        before = prior['cells'][key] if prior else None
+        state = ('Missing' if not c else 'Prior unavailable' if not before else
+                 'First crossing' if c['high'] and not before['high'] else 'Continuing' if c['high'] else 'Below High')
+        if c and c['at']:
+            stamps.append(c['at'])
+        doc['areas'][key] = dict(reading=c, status=state, definition=meta['definitions'][key],
+            credit=meta['areas'][key][2], source=meta['areas'][key][4], license=sources[key]['license'])
+    doc['gaps'] = [k for k,v in doc['areas'].items() if not v['reading']]
+    doc['updated'] = max(stamps)
+    doc['revision'] = hashlib.sha256(json.dumps(doc, sort_keys=True).encode()).hexdigest()
+    return doc
+
+
+def atom(briefs):
+    root = ET.Element('feed', xmlns='http://www.w3.org/2005/Atom')
+    ET.SubElement(root, 'id').text = URL
+    ET.SubElement(root, 'title').text = 'MAD weekly review'
+    ET.SubElement(root, 'updated').text = max(b['updated'] for b in briefs)
+    ET.SubElement(ET.SubElement(root, 'author'), 'name').text = 'MAD Index'
+    ET.SubElement(root, 'link', rel='self', href=URL+'feed.xml')
+    for doc in reversed(briefs):
+        item = ET.SubElement(root, 'entry')
+        url = URL+'#brief/'+doc['d']+'/CYB'
+        ET.SubElement(item, 'id').text = url
+        ET.SubElement(item, 'link', href=url)
+        ET.SubElement(item, 'title').text = f"{doc['kind']} · {doc['d']} · {doc['review']}"
+        ET.SubElement(item, 'updated').text = doc['updated']
+        ET.SubElement(item, 'content', type='text').text = json.dumps(doc, ensure_ascii=False, separators=(',', ':'))
+    return ET.tostring(root, encoding='utf-8', xml_declaration=True) + b'\n'
+
+
+def render(*args, **kwargs):
+    return build(*args, **kwargs)['index.html']
+
+
+def build(source=SOURCE, version=None, trial=None, feeds=None):
     def load(name):
         return json.loads((source / (name + '.json')).read_text(encoding='utf-8'))
 
@@ -338,12 +399,41 @@ def render(source=SOURCE, version=None, trial=None, feeds=None):
             point = shipping[key]['points'].get(w['d'])
             if point:
                 w.setdefault('local', {})[key] = local_gaps(point)
+    briefs = []
+    for i, w in enumerate(weeks):
+        if w['kind'] != 'No edition':
+            doc = brief(w, weeks[i-1] if i else None, meta, catalog, dates['hospital'])
+            briefs.append(doc)
+            w['brief'] = doc
     payload = json.dumps([weeks, areas, meta['notice'], trial, catalog, shipping, health, dates, meta['definitions'], context, summaries], ensure_ascii=False,
                          separators=(',', ':')).replace('<', r'\u003c')
     page = (source / 'index.html.in').read_text(encoding='utf-8')
     if page.count('__DATA__') != 1 or page.count('__VERSION__') != 1:
         raise ValueError('template mismatch')
-    return page.replace('__VERSION__', version or collector_id()).replace('__DATA__', payload).encode()
+    html = page.replace('__VERSION__', version or collector_id()).replace('__DATA__', payload).encode()
+    outputs = {'index.html': html, 'latest.json': (json.dumps(briefs[-1], ensure_ascii=False, indent=2)+'\n').encode(),
+               'feed.xml': atom(briefs)}
+    if any(not 0 < len(v) < MAX_BYTES for v in outputs.values()):
+        raise ValueError('dashboard output size')
+    return outputs
+
+
+def publish_files(outputs, folder, check):
+    if folder.is_symlink() or set(outputs) != set(OUTPUTS):
+        raise ValueError('unexpected output scope')
+    if not check:
+        folder.mkdir(parents=True, exist_ok=True)
+    if set(p.name for p in folder.iterdir()) - set(outputs):
+        raise ValueError('unexpected public files')
+    for name, data in outputs.items():
+        target = folder / name
+        if target.is_symlink() or not 0 < len(data) < MAX_BYTES:
+            raise ValueError('unsafe dashboard output')
+        if check and (not target.is_file() or target.read_bytes() != data):
+            raise ValueError('stale dashboard output: '+name)
+    if not check:
+        for name, data in outputs.items():
+            (folder / name).write_bytes(data)
 
 
 def main():
@@ -351,8 +441,10 @@ def main():
     parser.add_argument('--website', type=Path, help='root of the website checkout')
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
-    expected = render()
-    targets = [OUTPUT]
+    outputs = build()
+    publish_files(outputs, OUTPUT.parent, args.check)
+    expected = outputs['index.html']
+    targets = []
     if args.website:
         site = args.website / 'site'
         if not (site / 'index.md').is_file():

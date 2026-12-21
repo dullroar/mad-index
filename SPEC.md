@@ -279,3 +279,13 @@ only if positive. Release extremes and positive ratio-scale maxima only
 with permission. Compare absolute adjacent changes for Finance and Energy
 with absolute changes. Require ten seasonal peers within two circular
 ISO weeks after folding 53 to 52. Keep these ranks separate from votes.
+
+## Weekly export
+
+Build index.html, latest.json (mad-weekly/1) and feed.xml (Atom) from
+the same validated editions. Use stable week links and content revisions.
+The update key takes the latest receipt, cutoff or Health snapshot date
+at UTC midnight. The latter gives day precision only. A changed revision
+under the same ID replaces the previous result. Compare crossings only
+across adjacent observations. The selected week supports JSON, CSV,
+Markdown and print. Only the HTML goes to the site mirror.
