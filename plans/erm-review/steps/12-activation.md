@@ -35,4 +35,10 @@ Record the gate, date and result before marking done.
 
 ## Resume notes
 
-No work has started.
+2026-12-21 · The owner approved inclusion of the disabled workflows in
+the code PR. Activation remains pending. [All new hosted routes are
+withheld](../records/sources.md). There is no authorized live signal,
+data ref, automatic deployment rehearsal, real weekly change, external
+mirror check or operator rollback evidence. Keep local jobs intact.
+Use the [operator procedure](../../../docs/dashboard-operations.md#hosted-rehearsal-and-recovery)
+after separate approval. Offline tests do not satisfy this gate.

@@ -2,9 +2,9 @@
 
 ## Ralph loop prompt
 
-> Read the repository AGENTS.md and the erm-review plan. Respect the
-> implementation hold in step 00. Only the owner can release that hold.
-> After release, read the assigned step and its dependencies. Change only
+> Read the repository AGENTS.md and the erm-review plan. Check the
+> owner decision in step 00. Keep live activation separate.
+> Read the assigned step and its dependencies. Change only
 > its declared files on the assigned branch. Use synthetic inputs for
 > development. Never contact a provider, use private data, change a live
 > job or publish on the strength of a code step. Preserve the exact gate.

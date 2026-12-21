@@ -1,16 +1,19 @@
 ---
-gist: "Read me when: planning the seven-area weekly brief, Interim editions and automatic Daily Pulse. Implementation is on hold."
+gist: "Read me when: reviewing the weekly brief, Interim editions or Daily Pulse. Live activation is pending."
 ---
 
 # Enterprise risk review of MAD
 
-**Planning only · 2026-12-21 · T7/1 · SPEC 0.5**
+**Offline implementation · 2026-12-21 · T7/1 · SPEC 0.6**
 
 The weekly brief answers “Which systems look unusual together?”
 Daily Pulse answers “What changed since the last observation, and
 what has yet to report?” Give the risk officer both views. Keep one
 vote per weekly area. Make every alert traceable to a period, source
-and rule. Implementation is on hold at [step 00](steps/00-release.md).
+and rule. The [owner released implementation](records/release.md).
+The [weekly review](records/weekly.md) and [source dispositions](records/sources.md)
+leave [live activation](steps/12-activation.md) pending. No new feeds
+are authorized. The original plan below records the delivery decisions.
 
 ## Owner decisions
 
@@ -57,8 +60,7 @@ Require the same interpretation checks before enabling a daily alert.
 
 See the [checks against the current release](evidence.md), the
 [daily contract](daily.md) and the [source queue](sources.md).
-The design choices below are proposals. This plan makes no change to
-[implemented behavior](../../SPEC.md).
+See [implemented behavior](../../SPEC.md) for the shipped scope.
 
 ## Delivery order
 
@@ -124,7 +126,7 @@ to validate a candidate. Do not preselect a version number or a winner.
 
 Use the [runner guide](../../docs/ralph-looper.md). Keep every step
 serial because the public outputs and their tests share inputs. The
-only initial step is the owner decision. A withheld source remains
+initial step recorded the owner decision. A withheld source remains
 disabled. Record actual coverage and outstanding work separately
 from passing synthetic tests.
 
