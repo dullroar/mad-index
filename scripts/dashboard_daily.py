@@ -50,6 +50,11 @@ def validate(row):
     if not isinstance(row,dict) or set(row)!=FIELDS or row['series'] not in ROUTES:
         raise ValueError('unapproved daily route or fields')
     spec = ROUTES[row['series']]
+    if (not re.fullmatch('[a-zA-Z0-9_-]{1,64}',row['series']) or not spec['url'].startswith('https://')
+            or any(not isinstance(spec[k],str) or not spec[k].isprintable() or any(c in spec[k] for c in '<>"')
+                   for k in ('area','url','meaning','limit','mechanism','unit','footprint','tail','window',
+                             'rule','credit','license','method'))):
+        raise ValueError('unsafe daily definition')
     if any(not spec[k] or row[k]!=spec[k] for k in ('license','credit','method','window')):
         raise ValueError('wrong scope or attribution')
     if not all(spec[k] for k in ('meaning','mechanism','footprint','url','unit','limit','tail')):
@@ -150,7 +155,8 @@ def project(rows):
         changed = bool(past and row['rank'] is not None and past[-1]['rank'] is not None and
                        (abs(row['rank']-past[-1]['rank'])>=2 or (row['rank']>=95)!=(past[-1]['rank']>=95)))
         items.append(dict(row, changes=changes, alert=alert, revisions=past, significant=changed,
-                          definition=spec))
+                          definition={k: spec[k] for k in ('area','url','meaning','limit','mechanism',
+                                                         'unit','footprint','tail','window','rule')}))
     return items
 
 
@@ -160,7 +166,7 @@ def calendar(items, week, today):
     areas = dict.fromkeys(('FIN','CYB','LOG','HAZ','GEO','ENE','HLT'))
     for row in items:
         spec = row['definition']
-        if spec.get('weekly') and spec['window']=='week' and row['through']==str(monday+6*DAY) and row['state']=='complete':
+        if spec['window']=='week' and ROUTES[row['series']].get('weekly') and row['through']==str(monday+6*DAY) and row['state']=='complete':
             if row['rank'] is not None and today>monday+6*DAY:
                 areas[spec['area']] = row['rank']>=90
     return areas

@@ -86,3 +86,13 @@ class Adapters(TestCase):
                   [('red',start),('retracted',stop)]]
         self.assertEqual(a.pager(products,['q'],start),1)
         self.assertEqual(a.pager(products,['q'],stop),0)
+
+    def test_route_details_stay_private(self):
+        from test_dashboard_daily import SPEC, sample
+        spec=dict(SPEC,hosts={'example.org'},endpoint='internal-only',terms_hash='internal-only')
+        with patch.dict(a.ROUTES,{'test':spec}):
+            files=d.build(daily_rows=[sample(1)])
+            for data in files.values():
+                self.assertNotIn(b'internal-only',data)
+            with patch.dict(spec,meaning='<bad>'),self.assertRaises(ValueError):
+                d.build(daily_rows=[sample(1)])
