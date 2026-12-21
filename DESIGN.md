@@ -210,3 +210,13 @@ The public files supply weekly aggregates and analytical ranks. You can
 rebuild the display from those inputs. Recomputing ranks from the original
 feeds also requires the dated reference observations and permission to use
 them. No provider archive or underlying market feed ships with the page.
+
+## Source scope
+
+The December 21 directory separates publisher jurisdiction, observation
+region and shared inputs. Four votes describe US systems. They measure
+rail, disaster declarations, diesel and hospital occupancy. CISA selects
+known exploited vulnerabilities. That selection can reflect US priorities.
+The catalog gives a review date, use and license evidence or an explicit
+unknown. Retain credit and license with derived rows in each format.
+Directory filters and the code license confer no data rights.

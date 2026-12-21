@@ -127,9 +127,23 @@ class Publication(unittest.TestCase):
         by_id = {s['id']: s for s in catalog}
         self.assertGreaterEqual(len(by_id), 65)
         self.assertEqual(by_id['bts_container']['status'], 'Link only')
-        self.assertEqual(by_id['imf_ports']['status'], 'On hold')
+        for key in ('eia_wti', 'eia_brent', 'vix', 'identity_incidents'):
+            self.assertEqual(by_id[key]['status'], 'Link only')
+        for key in ('imf_ports', 'imf_passage'):
+            self.assertEqual(by_id[key]['status'], 'Candidate')
+        self.assertLess(list(by_id).index('imf_passage'), list(by_id).index('imf_ports'))
+        self.assertEqual(by_id['hhs_breach']['status'], 'Evidence only')
+        self.assertEqual([s['id'] for s in catalog if s['status'] == 'On hold'], ['entsoe'])
+        self.assertNotIn('acled', by_id)
+        self.assertEqual(by_id['vix']['license'], 'Unknown')
+        self.assertEqual({s['area'] for s in catalog if s['status']=='Weekly' and s['region']=='US'},
+                         {'HAZ', 'ENE', 'LOG', 'HLT'})
+        for field in ('region', 'license'):
+            self.assertIn(f'<label>{"License" if field=="license" else "Observation region"}<select id="{field}"',
+                          d.render().decode())
         self.assertTrue(by_id['bts_tanker']['shipping'])
-        for bad in (dict(catalog[0], attempts=[]), dict(catalog[0], url='javascript:alert(0)'),
+        for bad in (dict(catalog[0], attempts=[]), dict(catalog[0], status='Historical'),
+                    dict(catalog[0], license='<script>'), dict(catalog[0], evidence='https://invalid'), dict(catalog[0], url='javascript:alert(0)'),
                     dict(catalog[0], id='bts_container')):
             with self.assertRaises(ValueError):
                 d.validate_catalog([bad, *catalog[1:]])

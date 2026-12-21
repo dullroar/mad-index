@@ -84,8 +84,14 @@ def validate(rows, trial=False):
         raise ValueError('missing previously published week')
 
 
+def safe_text(value):
+    return isinstance(value, str) and value.strip() == value and value and all(
+        c.isprintable() and c not in '<>"' for c in value)
+
+
 def validate_catalog(entries):
-    fields = {'id', 'area', 'status', 'shipping', 'publisher', 'measure', 'cadence', 'review', 'url'}
+    fields = {'id', 'area', 'status', 'shipping', 'publisher', 'measure', 'cadence', 'review', 'url',
+              'jurisdiction', 'region', 'license', 'evidence', 'reviewed', 'upstream', 'use'}
     seen = set()
     weekly = {}
     for item in entries:
@@ -93,9 +99,12 @@ def validate_catalog(entries):
             raise ValueError('unexpected catalog field')
         for key in fields - {'shipping'}:
             text = item[key]
-            if not isinstance(text, str) or not text or any(c in text for c in '<>"'):
+            if not safe_text(text):
                 raise ValueError('invalid catalog text')
-        if (item['id'] in seen or not item['url'].startswith('https://')
+        if (str(date.fromisoformat(item['reviewed'])) != item['reviewed']
+                or (item['license'] == 'Unknown') != (item['evidence'] == 'Unknown')
+                or item['evidence'] != 'Unknown' and not item['evidence'].startswith('https://')
+                or item['id'] in seen or not item['url'].startswith('https://')
                 or item['area'] not in (*AREAS, 'HLT', 'NET', 'context')
                 or item['status'] not in ('Weekly', 'Historical', 'Candidate', 'On hold',
                                           'Evidence only', 'Link only')):

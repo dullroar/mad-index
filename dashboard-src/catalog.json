@@ -8,7 +8,14 @@
     "measure": "US on-highway diesel USD/gal",
     "cadence": "Monday, current design from 2022-06-13",
     "review": "Freight cost pressure. Check design breaks and missing Mondays.",
-    "url": "https://www.eia.gov/petroleum/gasdiesel/diesel_proc-methods.php"
+    "url": "https://www.eia.gov/petroleum/gasdiesel/diesel_proc-methods.php",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "EIA",
+    "use": "Reviewed weekly aggregates"
   },
   {
     "id": "eia_gasoline",
@@ -19,7 +26,14 @@
     "measure": "US regular gasoline USD/gal",
     "cadence": "Monday, design from 2018-05-14",
     "review": "Different users. Check grade, taxes and survey changes.",
-    "url": "https://www.eia.gov/petroleum/gasdiesel/gas_proc-methods.php"
+    "url": "https://www.eia.gov/petroleum/gasdiesel/gas_proc-methods.php",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "EIA",
+    "use": "Research only"
   },
   {
     "id": "eia_stocks",
@@ -30,7 +44,14 @@
     "measure": "US commercial crude excluding SPR, thousand barrels",
     "cadence": "Friday week end, Wednesday release",
     "review": "Draws test supply. Check seasonal peers and revisions.",
-    "url": "https://www.eia.gov/petroleum/supply/weekly/pdf/wpsr-methodology.pdf"
+    "url": "https://www.eia.gov/petroleum/supply/weekly/pdf/wpsr-methodology.pdf",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "EIA",
+    "use": "Research only"
   },
   {
     "id": "eia_refinery",
@@ -41,7 +62,14 @@
     "measure": "US refinery utilization, percent of operable capacity",
     "cadence": "Friday week end, Wednesday release",
     "review": "Check maintenance season and capacity changes.",
-    "url": "https://www.eia.gov/petroleum/supply/weekly/pdf/wpsr-methodology.pdf"
+    "url": "https://www.eia.gov/petroleum/supply/weekly/pdf/wpsr-methodology.pdf",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "EIA",
+    "use": "Research only"
   },
   {
     "id": "eia_930",
@@ -52,29 +80,50 @@
     "measure": "US balancing authority demand and day-ahead forecast, MWh per hour",
     "cadence": "Hourly, files from 2015 and API from 2019",
     "review": "Test estimates, boundary shifts and hour alignment. Require the original forecast.",
-    "url": "https://www.eia.gov/electricity/930-content/about.html"
+    "url": "https://www.eia.gov/electricity/930-content/about.html",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "EIA",
+    "use": "Research only"
   },
   {
     "id": "eia_wti",
     "area": "ENE",
-    "status": "On hold",
+    "status": "Link only",
     "shipping": false,
     "publisher": "EIA",
     "measure": "Cushing WTI spot USD/barrel",
     "cadence": "Daily trading dates",
-    "review": "Refinitiv credit. Verify ownership by date before price changes.",
-    "url": "https://www.eia.gov/outlooks/steo/archives/OCT24.pdf#page=40"
+    "review": "Third-party spot prices. Use the EIA survey instead.",
+    "url": "https://www.eia.gov/outlooks/steo/archives/OCT24.pdf#page=40",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "EIA",
+    "use": "Link only"
   },
   {
     "id": "eia_brent",
     "area": "ENE",
-    "status": "On hold",
+    "status": "Link only",
     "shipping": false,
     "publisher": "EIA",
     "measure": "Europe Brent spot USD/barrel",
     "cadence": "Daily trading dates",
-    "review": "Confirm vendor terms and overlap with inflation inputs.",
-    "url": "https://www.eia.gov/outlooks/steo/archives/OCT24.pdf#page=40"
+    "review": "Vendor rights remain unresolved. No price reuse.",
+    "url": "https://www.eia.gov/outlooks/steo/archives/OCT24.pdf#page=40",
+    "jurisdiction": "US",
+    "region": "Europe",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "EIA",
+    "use": "Link only"
   },
   {
     "id": "eia_storage",
@@ -85,7 +134,14 @@
     "measure": "Lower 48 working gas, billion cubic feet",
     "cadence": "Weekly, usually Thursday",
     "review": "Seasonal buffer outside oil. Check holiday schedule and revisions.",
-    "url": "https://ir.eia.gov/ngs/schedule.html"
+    "url": "https://ir.eia.gov/ngs/schedule.html",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "EIA",
+    "use": "Evidence only"
   },
   {
     "id": "doe_417",
@@ -96,7 +152,14 @@
     "measure": "US OE-417 disturbance records, incident count",
     "cadence": "Event reports, some due within one hour",
     "review": "Filing time differs from public release. Check public summaries and thresholds.",
-    "url": "https://doe417.energy.gov/files/DOE-417_Form.pdf"
+    "url": "https://doe417.energy.gov/files/DOE-417_Form.pdf",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "DOE",
+    "use": "Evidence only"
   },
   {
     "id": "eagle_i",
@@ -107,7 +170,14 @@
     "measure": "US EAGLE-I county customers out",
     "cadence": "15-minute observations, 2025 archive",
     "review": "Check utility coverage, archive terms and missing counties.",
-    "url": "https://impact.ornl.gov/en/datasets/eagle-i-power-outage-data-2025/"
+    "url": "https://impact.ornl.gov/en/datasets/eagle-i-power-outage-data-2025/",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "ORNL",
+    "use": "Evidence only"
   },
   {
     "id": "entsoe",
@@ -118,7 +188,14 @@
     "measure": "European area actual total load, MW",
     "cadence": "Market intervals",
     "review": "Confirm area-specific resolution, platform token and reusable data list.",
-    "url": "https://transparency.entsoe.eu/"
+    "url": "https://transparency.entsoe.eu/",
+    "jurisdiction": "Europe",
+    "region": "Europe",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "ENTSO-E",
+    "use": "Withheld"
   },
   {
     "id": "ofr_fsi",
@@ -129,7 +206,14 @@
     "measure": "Global OFR FSI, signed index points",
     "cadence": "Daily, two business days",
     "review": "Retest 155 complete reference weeks and closure calendar.",
-    "url": "https://www.financialresearch.gov/financial-stress-index/"
+    "url": "https://www.financialresearch.gov/financial-stress-index/",
+    "jurisdiction": "US",
+    "region": "Global",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "OFR FSI including vendor inputs",
+    "use": "Reviewed weekly aggregates"
   },
   {
     "id": "ofr_equity",
@@ -140,7 +224,14 @@
     "measure": "Global Equity valuation contribution, index points",
     "cadence": "Same daily FSI file",
     "review": "Decompose a move. Check vendor rights and column identity.",
-    "url": "https://www.financialresearch.gov/financial-stress-index/"
+    "url": "https://www.financialresearch.gov/financial-stress-index/",
+    "jurisdiction": "US",
+    "region": "Global",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "OFR FSI including vendor inputs",
+    "use": "Evidence only"
   },
   {
     "id": "ofr_volatility",
@@ -151,7 +242,14 @@
     "measure": "Global Volatility contribution, index points",
     "cadence": "Same daily FSI file",
     "review": "Check contribution definition and VIX overlap.",
-    "url": "https://www.financialresearch.gov/financial-stress-index/"
+    "url": "https://www.financialresearch.gov/financial-stress-index/",
+    "jurisdiction": "US",
+    "region": "Global",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "OFR FSI including vendor inputs",
+    "use": "Evidence only"
   },
   {
     "id": "fed_nfci",
@@ -162,7 +260,14 @@
     "measure": "US NFCI, standard deviations",
     "cadence": "Through Friday, Wednesday or Thursday after early holiday",
     "review": "Track revised history, weekly calendar and common inputs.",
-    "url": "https://www.chicagofed.org/research/data/nfci/current-data"
+    "url": "https://www.chicagofed.org/research/data/nfci/current-data",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "Chicago Fed",
+    "use": "Research only"
   },
   {
     "id": "treasury_nominal",
@@ -173,7 +278,14 @@
     "measure": "US nominal par yields by maturity, percent",
     "cadence": "Daily business dates",
     "review": "Check 10-year tenor, market closures and methodology.",
-    "url": "https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics"
+    "url": "https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "US Treasury",
+    "use": "Research only"
   },
   {
     "id": "treasury_real",
@@ -184,7 +296,14 @@
     "measure": "US real par yields by maturity, percent",
     "cadence": "Daily business dates",
     "review": "Pair only same dates and tenors. Spread includes premia.",
-    "url": "https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics"
+    "url": "https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "US Treasury",
+    "use": "Research only"
   },
   {
     "id": "fed_nowcast",
@@ -195,7 +314,14 @@
     "measure": "US current month CPI estimate, percent change",
     "cadence": "Business day updates",
     "review": "Label target month. Audit oil and gasoline overlap.",
-    "url": "https://www.clevelandfed.org/indicators-and-data/inflation-nowcasting"
+    "url": "https://www.clevelandfed.org/indicators-and-data/inflation-nowcasting",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "Cleveland Fed",
+    "use": "Evidence only"
   },
   {
     "id": "fed_wei",
@@ -206,7 +332,14 @@
     "measure": "US WEI, GDP growth scale in percent",
     "cadence": "Weekly Thursday",
     "review": "Distinguish model revisions and shared claims inputs.",
-    "url": "https://www.dallasfed.org/research/wei/about"
+    "url": "https://www.dallasfed.org/research/wei/about",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "Dallas Fed",
+    "use": "Evidence only"
   },
   {
     "id": "dol_claims",
@@ -217,7 +350,14 @@
     "measure": "US initial claims, seasonally adjusted count",
     "cadence": "Week ending Saturday, usually Thursday",
     "review": "Confirm release calendar and retain advance and revised separately.",
-    "url": "https://www.dol.gov/ui/data.pdf"
+    "url": "https://www.dol.gov/ui/data.pdf",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "US DOL",
+    "use": "Evidence only"
   },
   {
     "id": "fed_h41",
@@ -228,7 +368,14 @@
     "measure": "US H.4.1 total assets, USD millions",
     "cadence": "Wednesday level, Thursday about 16:30 ET",
     "review": "Separate weekly averages. Check holiday postponement.",
-    "url": "https://www.federalreserve.gov/releases/h41/about.htm"
+    "url": "https://www.federalreserve.gov/releases/h41/about.htm",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "Federal Reserve",
+    "use": "Evidence only"
   },
   {
     "id": "sp500",
@@ -239,18 +386,32 @@
     "measure": "US S&P 500 close, index points",
     "cadence": "Daily, ten years on FRED",
     "review": "Prior written permission required for reproduction. Keep external.",
-    "url": "https://fred.stlouisfed.org/series/SP500"
+    "url": "https://fred.stlouisfed.org/series/SP500",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "FRED mirror",
+    "use": "Link only"
   },
   {
     "id": "vix",
     "area": "FIN",
-    "status": "On hold",
+    "status": "Link only",
     "shipping": false,
     "publisher": "Cboe via FRED",
     "measure": "US VIX close, index points",
     "cadence": "Daily trading dates",
-    "review": "Check Cboe license and FRED API terms separately.",
-    "url": "https://fred.stlouisfed.org/series/VIXCLS"
+    "review": "Cboe and mirror terms differ. No reuse of vendor values.",
+    "url": "https://fred.stlouisfed.org/series/VIXCLS",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "FRED mirror",
+    "use": "Link only"
   },
   {
     "id": "stb_rail",
@@ -261,7 +422,14 @@
     "measure": "US EP 724 element 2 system terminal dwell, hours",
     "cadence": "Saturday to Friday, portal from March 2017",
     "review": "Retest four carriers, restatements and year-end portal continuity.",
-    "url": "https://www.stb.gov/reports-data/rail-service-data/"
+    "url": "https://www.stb.gov/reports-data/rail-service-data/",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "Surface Transportation Board",
+    "use": "Reviewed weekly aggregates"
   },
   {
     "id": "usda_barge",
@@ -272,7 +440,14 @@
     "measure": "US grain barge movements, tons",
     "cadence": "Weekly GTR",
     "review": "Match locks and week end. Verify Army Corps rights.",
-    "url": "https://www.ams.usda.gov/services/transportation-analysis/gtr"
+    "url": "https://www.ams.usda.gov/services/transportation-analysis/gtr",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "USDA AMS",
+    "use": "Evidence only"
   },
   {
     "id": "usda_ocean",
@@ -283,7 +458,14 @@
     "measure": "US Gulf to Japan grain freight, USD/metric ton",
     "cadence": "Weekly GTR",
     "review": "Check quote provider, vessel class and staleness.",
-    "url": "https://www.ams.usda.gov/services/transportation-analysis/gtr"
+    "url": "https://www.ams.usda.gov/services/transportation-analysis/gtr",
+    "jurisdiction": "US",
+    "region": "US and Japan",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "USDA AMS",
+    "use": "Evidence only"
   },
   {
     "id": "usda_rail",
@@ -294,7 +476,14 @@
     "measure": "US grain carloads, count",
     "cadence": "Weekly GTR",
     "review": "Check carrier data rights and shared STB reporting.",
-    "url": "https://www.ams.usda.gov/services/transportation-analysis/gtr"
+    "url": "https://www.ams.usda.gov/services/transportation-analysis/gtr",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "USDA AMS",
+    "use": "Evidence only"
   },
   {
     "id": "bts_freight",
@@ -305,7 +494,14 @@
     "measure": "US freight TSI, index points",
     "cadence": "Monthly preliminary, revised",
     "review": "Match months and modes. Never use as weekly dwell.",
-    "url": "https://www.bts.gov/learn-about-bts-and-our-work/statistical-methods-and-policies/technical-note-tsi-documentation"
+    "url": "https://www.bts.gov/learn-about-bts-and-our-work/statistical-methods-and-policies/technical-note-tsi-documentation",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "BTS",
+    "use": "Evidence only"
   },
   {
     "id": "bts_flights",
@@ -316,7 +512,14 @@
     "measure": "US marketing carriers, cancelled flights per scheduled flight",
     "cadence": "Monthly files from 2018",
     "review": "Check changing carrier coverage and reroutes.",
-    "url": "https://www.transtats.bts.gov/TableInfo.asp?QO_fu146_anzr=b0-gvzr&V0s1_b0yB=D&gnoyr_VQ=FGK"
+    "url": "https://www.transtats.bts.gov/TableInfo.asp?QO_fu146_anzr=b0-gvzr&V0s1_b0yB=D&gnoyr_VQ=FGK",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "BTS",
+    "use": "Evidence only"
   },
   {
     "id": "bts_tanker",
@@ -327,7 +530,14 @@
     "measure": "US tanker calls by port, count and median time at berth",
     "cadence": "Weekly dashboard from January 2025",
     "review": "Verify hours, weekly revisions, delay and machine route.",
-    "url": "https://www.bts.gov/ports"
+    "url": "https://www.bts.gov/ports",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "BTS",
+    "use": "Link only"
   },
   {
     "id": "bts_container",
@@ -338,29 +548,50 @@
     "measure": "US containership calls by port, count and median time at berth",
     "cadence": "Weekly dashboard from January 2025",
     "review": "Check comparable calls and container definitions separately.",
-    "url": "https://www.bts.gov/ports"
-  },
-  {
-    "id": "imf_ports",
-    "area": "LOG",
-    "status": "On hold",
-    "shipping": true,
-    "publisher": "IMF PortWatch",
-    "measure": "Global port calls by class, count",
-    "cadence": "Daily from 2019, revised",
-    "review": "No independent coverage proof. Verify roster and UN terms.",
-    "url": "https://portwatch.imf.org/"
+    "url": "https://www.bts.gov/ports",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "BTS",
+    "use": "Link only"
   },
   {
     "id": "imf_passage",
     "area": "LOG",
-    "status": "On hold",
+    "status": "Candidate",
     "shipping": true,
     "publisher": "IMF PortWatch",
     "measure": "Maritime passage transits, count",
     "cadence": "Daily from 2019, revised",
-    "review": "Verify tanker class, direction, rights and boundary versions.",
-    "url": "https://www.elibrary.imf.org/view/journals/001/2025/093/article-A001-en.xml"
+    "review": "First priority. Verify both directions, vessel classes, passage boundaries and independent AIS coverage.",
+    "url": "https://www.elibrary.imf.org/view/journals/001/2025/093/article-A001-en.xml",
+    "jurisdiction": "International",
+    "region": "Global",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "PortWatch via UN AIS",
+    "use": "Research only"
+  },
+  {
+    "id": "imf_ports",
+    "area": "LOG",
+    "status": "Candidate",
+    "shipping": true,
+    "publisher": "IMF PortWatch",
+    "measure": "Global port calls by class, count",
+    "cadence": "Daily from 2019, revised",
+    "review": "Second priority. Verify stable port boundaries and independent AIS coverage per port-day.",
+    "url": "https://portwatch.imf.org/",
+    "jurisdiction": "International",
+    "region": "Global",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "PortWatch via UN AIS",
+    "use": "Research only"
   },
   {
     "id": "eia_chokepoints",
@@ -371,7 +602,14 @@
     "measure": "International petroleum routes, million barrels/day",
     "cadence": "Period estimates",
     "review": "Identify shared tracking vendors. No daily observations implied.",
-    "url": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
+    "url": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints",
+    "jurisdiction": "US",
+    "region": "Global",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "EIA",
+    "use": "Link only"
   },
   {
     "id": "eia_movements",
@@ -382,7 +620,14 @@
     "measure": "Domestic PADD tanker and barge movements by product, thousand barrels",
     "cadence": "Monthly",
     "review": "Match Gulf to East, exclude rail and pipeline. Cannot split vessel types.",
-    "url": "https://www.eia.gov/petroleum/supply/monthly/pdf/psmnotes.pdf"
+    "url": "https://www.eia.gov/petroleum/supply/monthly/pdf/psmnotes.pdf",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "EIA",
+    "use": "Evidence only"
   },
   {
     "id": "census_imports",
@@ -393,7 +638,14 @@
     "measure": "US inbound VES_WGT_MO, kg",
     "cadence": "Monthly customs period",
     "review": "Check HS codes and suppressed imports. Keep crude separate.",
-    "url": "https://api.census.gov/data/timeseries/intltrade/imports/hs/variables.html"
+    "url": "https://api.census.gov/data/timeseries/intltrade/imports/hs/variables.html",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "US Census",
+    "use": "Evidence only"
   },
   {
     "id": "census_exports",
@@ -404,7 +656,14 @@
     "measure": "US outbound VES_WGT_MO, kg",
     "cadence": "Monthly customs period",
     "review": "Check Schedule B codes, revisions and re-exports.",
-    "url": "https://api.census.gov/data/timeseries/intltrade/exports/hs/variables.html"
+    "url": "https://api.census.gov/data/timeseries/intltrade/exports/hs/variables.html",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "US Census",
+    "use": "Evidence only"
   },
   {
     "id": "gpr",
@@ -415,7 +674,14 @@
     "measure": "Global news attention, daily GPR index points",
     "cadence": "Weekly Monday, next business day on federal holiday",
     "review": "Require all seven daily values and measure revisions.",
-    "url": "https://www.matteoiacoviello.com/gpr.htm"
+    "url": "https://www.matteoiacoviello.com/gpr.htm",
+    "jurisdiction": "Unknown",
+    "region": "Global",
+    "license": "CC BY 4.0",
+    "evidence": "https://github.com/dullroar/mad-index/blob/main/DESIGN.md",
+    "reviewed": "2026-12-21",
+    "upstream": "Caldara and Iacoviello",
+    "use": "Reviewed weekly aggregates"
   },
   {
     "id": "epu",
@@ -426,7 +692,14 @@
     "measure": "US daily EPU newspaper index, points",
     "cadence": "Daily series from 1985",
     "review": "Check underlying publication mix, NewsBank terms and shared news cycles.",
-    "url": "https://policyuncertainty.com/us_monthly.html"
+    "url": "https://policyuncertainty.com/us_monthly.html",
+    "jurisdiction": "Unknown",
+    "region": "US",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "Baker, Bloom and Davis",
+    "use": "Research only"
   },
   {
     "id": "ucdp_candidate",
@@ -437,7 +710,14 @@
     "measure": "Global preliminary organized violence records, count",
     "cadence": "Monthly release",
     "review": "Compare event precision and revisions by release.",
-    "url": "https://ucdp.uu.se/downloads/index.html"
+    "url": "https://ucdp.uu.se/downloads/index.html",
+    "jurisdiction": "Sweden",
+    "region": "Global",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "UCDP",
+    "use": "Research only"
   },
   {
     "id": "ucdp_ged",
@@ -448,7 +728,14 @@
     "measure": "Global GED 26.1 weekly contained records, count",
     "cadence": "Annual, 1989 through 2025",
     "review": "Historical check only. Verify each new codebook.",
-    "url": "https://ucdp.uu.se/downloads/index.html"
+    "url": "https://ucdp.uu.se/downloads/index.html",
+    "jurisdiction": "Sweden",
+    "region": "Global",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "UCDP",
+    "use": "Evidence only"
   },
   {
     "id": "cisa_kev",
@@ -459,7 +746,14 @@
     "measure": "Catalog scope, distinct CVEs by dateAdded",
     "cadence": "Event updates, usually US business hours",
     "review": "Require complete catalog and compare curation/backfills.",
-    "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+    "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+    "jurisdiction": "US",
+    "region": "Provider scope",
+    "license": "CC0 1.0",
+    "evidence": "https://github.com/dullroar/mad-index/blob/main/DESIGN.md",
+    "reviewed": "2026-12-21",
+    "upstream": "CISA KEV",
+    "use": "Reviewed weekly aggregates"
   },
   {
     "id": "kev_mirror",
@@ -470,7 +764,14 @@
     "measure": "Same catalog by commit, distinct additions",
     "cadence": "From 2025-01-27, typically minutes behind",
     "review": "Verify release identity and complete original before using.",
-    "url": "https://github.com/CISAGov/kev-data"
+    "url": "https://github.com/CISAGov/kev-data",
+    "jurisdiction": "US",
+    "region": "Provider scope",
+    "license": "CC0 1.0",
+    "evidence": "https://github.com/dullroar/mad-index/blob/main/DESIGN.md",
+    "reviewed": "2026-12-21",
+    "upstream": "CISA KEV",
+    "use": "Research only"
   },
   {
     "id": "first_epss",
@@ -481,7 +782,14 @@
     "measure": "Fixed CVE universe, proportion above threshold",
     "cadence": "Daily, free without registration",
     "review": "Separate model shifts. Verify denominator and intended use.",
-    "url": "https://www.first.org/epss/data"
+    "url": "https://www.first.org/epss/data",
+    "jurisdiction": "Unknown",
+    "region": "Provider scope",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "FIRST",
+    "use": "Research only"
   },
   {
     "id": "sec_8k",
@@ -492,18 +800,32 @@
     "measure": "US reporting issuers, distinct Item 1.05 disclosures",
     "cadence": "Filing day, generally four business days after materiality determination",
     "review": "Track exceptions and amendments. Avoid incident-date claims.",
-    "url": "https://www.sec.gov/files/rules/final/2023/33-11216.pdf"
+    "url": "https://www.sec.gov/files/rules/final/2023/33-11216.pdf",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "SEC",
+    "use": "Research only"
   },
   {
     "id": "hhs_breach",
     "area": "CYB",
-    "status": "On hold",
+    "status": "Evidence only",
     "shipping": false,
     "publisher": "US HHS",
     "measure": "US HIPAA reports affecting at least 500 individuals, aggregate count",
     "cadence": "Notification cycle, up to 60 days after discovery for large breaches",
-    "review": "Require a cleared aggregate series. Exclude personal records.",
-    "url": "https://www.hhs.gov/hipaa/for-professionals/breach-notification/breach-reporting/index.html"
+    "review": "Prefer SEC Item 1.05. Do not retrieve names, reports or breach rows.",
+    "url": "https://www.hhs.gov/hipaa/for-professionals/breach-notification/breach-reporting/index.html",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "US HHS",
+    "use": "Evidence only"
   },
   {
     "id": "nvd_cve",
@@ -514,7 +836,14 @@
     "measure": "Published CVEs, count with CVSS 3.1 base at least 9.0",
     "cadence": "Publication and later enrichment",
     "review": "Freeze vintage and check missing scores. Severity differs from exploitation.",
-    "url": "https://nvd.nist.gov/vuln-metrics/cvss"
+    "url": "https://nvd.nist.gov/vuln-metrics/cvss",
+    "jurisdiction": "US",
+    "region": "Provider scope",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "NIST NVD",
+    "use": "Evidence only"
   },
   {
     "id": "ioda_alerts",
@@ -525,7 +854,14 @@
     "measure": "IODA country alerts, counts and intervals",
     "cadence": "Near real time",
     "review": "Check geolocation, alert changes and overlapping events.",
-    "url": "https://api.ioda.inetintel.cc.gatech.edu/v2/"
+    "url": "https://api.ioda.inetintel.cc.gatech.edu/v2/",
+    "jurisdiction": "US",
+    "region": "Provider scope",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "Georgia Tech",
+    "use": "Research only"
   },
   {
     "id": "ioda_bgp",
@@ -536,7 +872,14 @@
     "measure": "Five-country BGP visibility, shortfall share of eligible hours",
     "cadence": "300 seconds, local study from 2022-12-05",
     "review": "Check peers, panel and coverage against existing contract.",
-    "url": "https://api.ioda.inetintel.cc.gatech.edu/v2/"
+    "url": "https://api.ioda.inetintel.cc.gatech.edu/v2/",
+    "jurisdiction": "US",
+    "region": "CA, DE, JP, KE, BR",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "Georgia Tech",
+    "use": "Research only"
   },
   {
     "id": "ripe_atlas",
@@ -547,7 +890,14 @@
     "measure": "Public Atlas panel, reachable probes per eligible probe interval",
     "cadence": "By existing measurement interval",
     "review": "Require stable target and probe cohorts. No new measurements.",
-    "url": "https://www.ripe.net/about-us/legal/ripe-atlas-service-terms-and-conditions/"
+    "url": "https://www.ripe.net/about-us/legal/ripe-atlas-service-terms-and-conditions/",
+    "jurisdiction": "Netherlands",
+    "region": "Provider scope",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "RIPE NCC",
+    "use": "Research only"
   },
   {
     "id": "ripe_ris",
@@ -558,7 +908,14 @@
     "measure": "RIS collector panel, visible routes per fixed peer set",
     "cadence": "MRT updates each five minutes and dumps each eight hours",
     "review": "Test missing dumps, peer churn and shared BGP inputs.",
-    "url": "https://www.ris.ripe.net/docs/mrt/"
+    "url": "https://www.ris.ripe.net/docs/mrt/",
+    "jurisdiction": "Netherlands",
+    "region": "Provider scope",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "RIPE NCC",
+    "use": "Research only"
   },
   {
     "id": "cloud_incidents",
@@ -569,18 +926,32 @@
     "measure": "Affected products and regions, distinct incidents and minutes",
     "cadence": "Event updates",
     "review": "Check public history versus personalized notices.",
-    "url": "https://docs.cloud.google.com/service-health/docs/overview"
+    "url": "https://docs.cloud.google.com/service-health/docs/overview",
+    "jurisdiction": "US",
+    "region": "Provider scope",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "Google Cloud",
+    "use": "Evidence only"
   },
   {
     "id": "identity_incidents",
     "area": "NET",
-    "status": "On hold",
+    "status": "Link only",
     "shipping": false,
     "publisher": "Auth0",
     "measure": "Identity service regions, distinct interruptions and minutes",
     "cadence": "Event evidence needed",
-    "review": "Availability design gives no history. Confirm public regional coverage.",
-    "url": "https://auth0.com/availability-trust"
+    "review": "Public history does not establish automated access or consistent regional coverage.",
+    "url": "https://auth0.com/availability-trust",
+    "jurisdiction": "US",
+    "region": "Provider scope",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "Auth0",
+    "use": "Link only"
   },
   {
     "id": "dns_incidents",
@@ -591,7 +962,14 @@
     "measure": "DNS component, distinct incidents and minutes",
     "cadence": "Event updates",
     "review": "Check component scope and actual impact timeline.",
-    "url": "https://developers.cloudflare.com/support/cloudflare-status/"
+    "url": "https://developers.cloudflare.com/support/cloudflare-status/",
+    "jurisdiction": "US",
+    "region": "Provider scope",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "Cloudflare",
+    "use": "Evidence only"
   },
   {
     "id": "saas_incidents",
@@ -602,7 +980,14 @@
     "measure": "Microsoft 365 services, distinct incidents and minutes",
     "cadence": "Event updates",
     "review": "Tenant visibility can differ. Require public corroboration.",
-    "url": "https://learn.microsoft.com/en-us/microsoft-365/enterprise/view-service-health"
+    "url": "https://learn.microsoft.com/en-us/microsoft-365/enterprise/view-service-health",
+    "jurisdiction": "US",
+    "region": "Provider scope",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "Microsoft",
+    "use": "Evidence only"
   },
   {
     "id": "fema_disasters",
@@ -613,7 +998,14 @@
     "measure": "US declarations by disaster number and declaration date, count",
     "cadence": "Since 1953, administrative events",
     "review": "Deduplicate area rows. Check lag, partial fire records and pagination.",
-    "url": "https://catalog.data.gov/dataset/disaster-declarations-summaries"
+    "url": "https://catalog.data.gov/dataset/disaster-declarations-summaries",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "OpenFEMA terms",
+    "evidence": "https://github.com/dullroar/mad-index/blob/main/DESIGN.md",
+    "reviewed": "2026-12-21",
+    "upstream": "FEMA via DHS",
+    "use": "Reviewed weekly aggregates"
   },
   {
     "id": "usgs_comcat",
@@ -624,7 +1016,14 @@
     "measure": "Global event IDs by origin time, count and magnitude type",
     "cadence": "Event updates",
     "review": "Track merged IDs, completeness above threshold and contributing networks.",
-    "url": "https://earthquake.usgs.gov/data/comcat/"
+    "url": "https://earthquake.usgs.gov/data/comcat/",
+    "jurisdiction": "US",
+    "region": "Global",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "USGS",
+    "use": "Research only"
   },
   {
     "id": "usgs_pager",
@@ -635,7 +1034,14 @@
     "measure": "Global covered earthquakes, alert tier",
     "cadence": "Event product, multiple versions",
     "review": "Match event and product time. Estimated impact can change.",
-    "url": "https://earthquake.usgs.gov/data/pager/faq.php"
+    "url": "https://earthquake.usgs.gov/data/pager/faq.php",
+    "jurisdiction": "US",
+    "region": "Global",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "USGS",
+    "use": "Research only"
   },
   {
     "id": "nasa_firms",
@@ -646,7 +1052,14 @@
     "measure": "Fixed area and sensor, active fire pixel detections per observed area",
     "cadence": "Global near real time within three hours of observation",
     "review": "Verify overpasses and clouds independently. Avoid duplicate pixels.",
-    "url": "https://firms.modaps.eosdis.nasa.gov/"
+    "url": "https://firms.modaps.eosdis.nasa.gov/",
+    "jurisdiction": "US",
+    "region": "Provider scope",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "NASA LANCE",
+    "use": "Research only"
   },
   {
     "id": "drought_monitor",
@@ -657,7 +1070,14 @@
     "measure": "US area in D1 or worse, percent",
     "cadence": "Tuesday cutoff, Thursday release",
     "review": "Verify area denominator, weekly dates and full credit.",
-    "url": "https://droughtmonitor.unl.edu/"
+    "url": "https://droughtmonitor.unl.edu/",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "NDMC and partners",
+    "use": "Evidence only"
   },
   {
     "id": "nws_alerts",
@@ -668,7 +1088,14 @@
     "measure": "US CAP alert identifiers by zone and issue time, count",
     "cadence": "Event stream",
     "review": "Trace cancellations and updates. Check archive continuity and zone changes.",
-    "url": "https://www.weather.gov/documentation/services-web-alerts"
+    "url": "https://www.weather.gov/documentation/services-web-alerts",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "NWS",
+    "use": "Evidence only"
   },
   {
     "id": "gfz_nowcast",
@@ -679,7 +1106,14 @@
     "measure": "Planetary Kp nowcast, hours at or above 7",
     "cadence": "Near real time, three-hour slots",
     "review": "Require 56 final slot observations for this vintage. Check revisions.",
-    "url": "https://kp.gfz.de/en/about-kp"
+    "url": "https://kp.gfz.de/en/about-kp",
+    "jurisdiction": "Germany",
+    "region": "Global",
+    "license": "CC BY 4.0",
+    "evidence": "https://github.com/dullroar/mad-index/blob/main/DESIGN.md",
+    "reviewed": "2026-12-21",
+    "upstream": "GFZ",
+    "use": "Reviewed historical context"
   },
   {
     "id": "gfz_kp",
@@ -690,7 +1124,14 @@
     "measure": "Definitive planetary Kp, hours at or above 7",
     "cadence": "Monthly, three-hour slots from 1932",
     "review": "Compare later definitive slots. Never backfill nowcasts.",
-    "url": "https://kp.gfz.de/en/data"
+    "url": "https://kp.gfz.de/en/data",
+    "jurisdiction": "Germany",
+    "region": "Global",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "GFZ",
+    "use": "Research only"
   },
   {
     "id": "noaa_swpc",
@@ -701,7 +1142,14 @@
     "measure": "Estimated planetary Kp, index units",
     "cadence": "Three-hour estimate, minute display updates",
     "review": "Check station overlap and unfinished intervals. Never splice with GFZ.",
-    "url": "https://www.spaceweather.gov/products/planetary-k-index"
+    "url": "https://www.spaceweather.gov/products/planetary-k-index",
+    "jurisdiction": "US",
+    "region": "Global",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "NOAA SWPC",
+    "use": "Research only"
   },
   {
     "id": "evidence_register",
@@ -712,7 +1160,14 @@
     "measure": "Reviewed service, dependency, restoration and AI evidence, one record per event",
     "cadence": "Dated public sources, manual revisions",
     "review": "Example provider timeline only. Require evidence for each claim and separate rights.",
-    "url": "https://blog.cloudflare.com/cloudflare-outage-february-20-2026/"
+    "url": "https://blog.cloudflare.com/cloudflare-outage-february-20-2026/",
+    "jurisdiction": "Unknown",
+    "region": "Provider scope",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "MAD reviewer",
+    "use": "Evidence only"
   },
   {
     "id": "bts_waiting",
@@ -723,7 +1178,14 @@
     "measure": "Container ships waiting for berths at US ports",
     "cadence": "Weekly, subject to revision",
     "review": "LA and Long Beach include drift and holding areas. A queue count does not measure time at berth.",
-    "url": "https://data.bts.gov/d/y5ut-ibwt"
+    "url": "https://data.bts.gov/d/y5ut-ibwt",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "US public domain",
+    "evidence": "https://github.com/dullroar/mad-index/blob/main/docs/dashboard-operations.md",
+    "reviewed": "2026-12-21",
+    "upstream": "BTS via MARAD",
+    "use": "Reviewed historical context"
   },
   {
     "id": "bts_anchored",
@@ -734,7 +1196,14 @@
     "measure": "Inbound container ships at anchor by US coast",
     "cadence": "Weekly, subject to revision",
     "review": "A ship can appear in both the anchorage and queue snapshots. Never add the two counts.",
-    "url": "https://data.bts.gov/d/y5ut-ibwt"
+    "url": "https://data.bts.gov/d/y5ut-ibwt",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "US public domain",
+    "evidence": "https://github.com/dullroar/mad-index/blob/main/docs/dashboard-operations.md",
+    "reviewed": "2026-12-21",
+    "upstream": "BTS via MARAD",
+    "use": "Reviewed historical context"
   },
   {
     "id": "bts_capacity",
@@ -745,7 +1214,14 @@
     "measure": "Container capacity of ships calling at US ports",
     "cadence": "Weekly, subject to revision",
     "review": "Capacity in twenty-foot equivalent units measures vessel space. It cannot show how much cargo moved.",
-    "url": "https://data.bts.gov/d/y5ut-ibwt"
+    "url": "https://data.bts.gov/d/y5ut-ibwt",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "US public domain",
+    "evidence": "https://github.com/dullroar/mad-index/blob/main/docs/dashboard-operations.md",
+    "reviewed": "2026-12-21",
+    "upstream": "BTS via MARAD",
+    "use": "Reviewed historical context"
   },
   {
     "id": "cdc_hrd",
@@ -756,7 +1232,14 @@
     "measure": "US inpatient bed occupancy",
     "cadence": "Weekly",
     "review": "Wednesday occupancy sets the Health flag when at least 80% of hospitals report. ICU occupancy and respiratory admissions provide context. CDC can revise recent weeks.",
-    "url": "https://data.cdc.gov/d/ua7e-t2fy"
+    "url": "https://data.cdc.gov/d/ua7e-t2fy",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "US public domain",
+    "evidence": "https://github.com/dullroar/mad-index/blob/main/docs/dashboard-operations.md",
+    "reviewed": "2026-12-21",
+    "upstream": "CDC NHSN",
+    "use": "Reviewed weekly aggregates"
   },
   {
     "id": "usdt",
@@ -767,7 +1250,14 @@
     "measure": "Jurisdictions reporting measles, pertussis and invasive meningococcal disease",
     "cadence": "Weekly",
     "review": "Reporting dates and coverage vary. One jurisdiction can have several overlapping records.",
-    "url": "https://github.com/USDiseaseTracker/USDT/tree/main/data"
+    "url": "https://github.com/USDiseaseTracker/USDT/tree/main/data",
+    "jurisdiction": "US",
+    "region": "US",
+    "license": "MIT",
+    "evidence": "https://github.com/dullroar/mad-index/blob/main/docs/dashboard-operations.md",
+    "reviewed": "2026-12-21",
+    "upstream": "Jurisdictions and CDC NNDSS",
+    "use": "Reviewed historical context"
   },
   {
     "id": "who_don",
@@ -778,7 +1268,14 @@
     "measure": "Disease Outbreak News",
     "cadence": "Event updates",
     "review": "Selected notices only. Check the original authority and independent evidence.",
-    "url": "https://www.who.int/emergencies/disease-outbreak-news/"
+    "url": "https://www.who.int/emergencies/disease-outbreak-news/",
+    "jurisdiction": "International",
+    "region": "Global",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "WHO",
+    "use": "Evidence only"
   },
   {
     "id": "ecdc",
@@ -789,6 +1286,13 @@
     "measure": "Current threats",
     "cadence": "Event updates",
     "review": "Check whether other notices cite the same authority. No hospital measure.",
-    "url": "https://www.ecdc.europa.eu/en/current-threats"
+    "url": "https://www.ecdc.europa.eu/en/current-threats",
+    "jurisdiction": "EU",
+    "region": "Europe",
+    "license": "Unknown",
+    "evidence": "Unknown",
+    "reviewed": "2026-12-21",
+    "upstream": "ECDC",
+    "use": "Evidence only"
   }
 ]
