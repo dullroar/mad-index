@@ -67,7 +67,7 @@ class Interim(unittest.TestCase):
                 pub.refresh(api,Path(tmp),now)
             api.files.update(pub.outputs(version='0123456789abcdef',interim=[self.first]))
             pub.refresh(api,Path(tmp),now)
-            self.assertEqual(api.changes,[pub.SITE])
+            self.assertEqual(api.changes,[])
 
     def test_full_year_size(self):
         interim = [fixture(day,self.grants,full=True) for day in d.INTERIM]

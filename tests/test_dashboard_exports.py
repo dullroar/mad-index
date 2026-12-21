@@ -26,6 +26,24 @@ class Exports(unittest.TestCase):
                 self.assertTrue(row[key])
         self.assertIn(latest['revision'].encode(),files['index.html'])
 
+    def test_credits_travel_with_every_edition(self):
+        from hashlib import sha256
+        files = d.build()
+        html = files['index.html']
+        license_text = html.split(b'<pre style="white-space:pre-wrap">MIT License',1)[1].split(b'</pre>',1)[0]
+        self.assertEqual(sha256(b'MIT License'+license_text).hexdigest(),
+                         'a47f60379efa047547438c3735978b345f78152981dcb2465e054136d57dad07')
+        self.assertIn(b'github.com/USDiseaseTracker/USDT/blob/main/data/README.md',html)
+        docs = [json.loads(files['latest.json'])['weekly']]
+        docs.extend(json.loads(entry.findtext('{*}content'))
+                    for entry in ET.fromstring(files['feed.xml']).findall('{*}entry'))
+        for doc in docs:
+            self.assertIn('Source: CDC',doc['notice'])
+            self.assertIn('available free',doc['notice'])
+            self.assertIn('ATSDR, HHS',doc['notice'])
+            self.assertIn('OpenFEMA',doc['notice'])
+            self.assertIn('112(4)',doc['areas']['GEO']['credit'])
+
     def test_fail_closed(self):
         files = d.build()
         with tempfile.TemporaryDirectory() as tmp:
@@ -54,7 +72,7 @@ class Exports(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, self.assertRaises(ValueError):
             pub.refresh(api,Path(tmp),datetime.now(timezone.utc))
         self.assertFalse(api.changes)
-        for repo,paths in [(pub.MAD,[pub.PAGE,pub.ROWS]),(pub.SITE,[pub.MIRROR,pub.PAGE])]:
+        for repo,paths in [(pub.MAD,[pub.PAGE,pub.ROWS]),('dullroar/website',['site/'+pub.PAGE]),('dullroar/website',pub.PUBLIC|{pub.ROWS})]:
             with self.assertRaises(ValueError):
                 pub.GitHub('gh',False).propose(repo,'main','a',{k:b'x' for k in paths},'test')
 

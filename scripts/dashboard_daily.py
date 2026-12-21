@@ -11,7 +11,23 @@ from urllib.parse import urlsplit
 from urllib.request import build_opener, HTTPRedirectHandler
 import re
 
-ROUTES = {}
+MIRROR = 'https://raw.githubusercontent.com/cisagov/kev-data/develop/'
+ROUTES = {
+    'cisa-kev': dict(
+        terms=MIRROR + 'LICENSE',
+        terms_hash='8dfcf2d0cba33bede386eb470daf2ac08caf6540fc2516baab10dd546f90938a',
+        endpoint=MIRROR + 'known_exploited_vulnerabilities.json',
+        hosts={'raw.githubusercontent.com'},
+        area='CYB', url='https://github.com/cisagov/kev-data',
+        credit='CISA Known Exploited Vulnerabilities Catalog', license='CC0 1.0',
+        method='catalog-date-added-v1', window='day', unit='catalog additions',
+        meaning='MAD counts distinct entries by the day CISA lists them.',
+        limit='A later catalog can change earlier counts. This does not measure attacks or losses.',
+        mechanism='Check whether affected products are in use before deciding on a response.',
+        footprint='CISA catalog, no location filter', tail='neither',
+        count=True, ranked=False, rule='none',
+    )
+}
 DAY = timedelta(days=1)
 FIELDS = {
     'series',
@@ -112,6 +128,12 @@ def validate(row):
     ):
         raise ValueError('daily chronology')
     state, value, rank = row['state'], row['value'], row['rank']
+    if row['series'] == 'cisa-kev':
+        end = instant(str(day + DAY) + 'T00:00:00Z')
+        if (state != 'complete' or type(value) is not int or row['weeks'] != 0
+                or not row['issued'] or instant(row['issued']) < end
+                or expected != end.replace(hour=22, minute=30) or expiry != end + 3 * DAY):
+            raise ValueError('ineligible catalog window')
     if state not in STATES or type(row['weeks']) is not int or not 0 <= row['weeks'] <= 156:
         raise ValueError('daily coverage')
     if state in ('complete', 'partial'):
@@ -350,6 +372,42 @@ def acquire(series, read):
     if sha256(read(spec['terms'])).hexdigest() != spec['terms_hash']:
         raise PermissionError('terms changed')
     return read(spec['endpoint'])
+
+
+def catalog_days(raw, now, history):
+    """Count dated additions in one complete CISA catalog. Never fill beyond release."""
+    from collections import Counter
+    from src.mad_index.collect.kev import parse_catalog
+
+    catalog = parse_catalog(raw)
+    stop = catalog.released_at.date()
+    first = now.date() - 30 * DAY
+    previous = {row['through']: row for row in history if row['series'] == 'cisa-kev'}
+    if (catalog.released_at > now or stop <= first
+            or any(instant(row['issued']) > catalog.released_at for row in previous.values())):
+        raise ValueError('future, old or regressed catalog')
+    counts = Counter(entry['dateAdded'] for entry in catalog.entries)
+    stamp = now.strftime('%Y-%m-%dT%H:%M:%SZ')
+    issued = catalog.released_at.strftime('%Y-%m-%dT%H:%M:%SZ')
+    spec = ROUTES['cisa-kev']
+    rows = []
+    for i in range((stop - first).days):
+        day = first + i * DAY
+        through = str(day)
+        old = previous.get(through)
+        # A new catalog issue alone does not revise a past measurement.
+        if old and old['value'] == counts[through]:
+            rows.append(old)
+            continue
+        rows.append(dict(
+            series='cisa-kev', through=through, issued=issued, seen=stamp,
+            initial=old['initial'] if old else stamp, checked=stamp, reviewed=stamp,
+            expected=str(day + DAY) + 'T22:30:00Z',
+            expires=str(day + 4 * DAY) + 'T00:00:00Z',
+            state='complete', value=counts[through], rank=None, ties=None, weeks=0,
+            **{k: spec[k] for k in ('license', 'credit', 'method', 'window')},
+        ))
+    return rows
 
 
 def kev(raw, start, stop, complete):

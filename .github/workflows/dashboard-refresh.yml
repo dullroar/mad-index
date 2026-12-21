@@ -21,7 +21,6 @@ jobs:
     timeout-minutes: 6
     outputs:
       daily: ${{ steps.collect.outputs.daily }}
-      monitor: ${{ steps.collect.outputs.monitor }}
       data: ${{ steps.collect.outputs.data }}
       failed: ${{ steps.collect.outputs.failed }}
     steps:
@@ -29,7 +28,7 @@ jobs:
         with:
           persist-credentials: false
       - id: collect
-        run: python3 scripts/dashboard_refresh.py collect
+        run: python3 -m scripts.dashboard_refresh collect
         env:
           GH_TOKEN: ${{ github.token }}
   daily:
@@ -43,27 +42,11 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - run: python3 scripts/dashboard_refresh.py daily
+      - run: python3 -m scripts.dashboard_refresh daily
         env:
           GH_TOKEN: ${{ github.token }}
           CANDIDATE: ${{ needs.collect.outputs.daily }}
           BASE: ${{ needs.collect.outputs.data }}
-  weekly:
-    needs: collect
-    if: vars.MAD_REFRESH_ACTIVE == 'true' && vars.MAD_REFRESH_STOP != 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: write
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          persist-credentials: false
-      - run: python3 scripts/dashboard_refresh.py weekly
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CANDIDATE: ${{ needs.collect.outputs.monitor }}
   pages:
     needs: daily
     if: vars.MAD_REFRESH_ACTIVE == 'true' && vars.MAD_REFRESH_STOP != 'true'
@@ -73,7 +56,7 @@ jobs:
       id-token: write
     uses: ./.github/workflows/dashboard-pages.yml
   health:
-    needs: [collect, daily, weekly, pages]
+    needs: [collect, daily, pages]
     if: always() && needs.collect.outputs.failed == 'true'
     runs-on: ubuntu-latest
     permissions: {}

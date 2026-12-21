@@ -47,6 +47,32 @@ class Fake:
         return outputs == self.published
 
 
+class RegisteredRoute(unittest.TestCase):
+    def test_real_registry_and_bounded_repeat(self):
+        self.assertEqual(set(r.COLLECTORS), {'cisa-kev'})
+        self.assertEqual(set(d.daily.ROUTES), set(r.COLLECTORS))
+        api = Fake()
+        spec = d.daily.ROUTES['cisa-kev']
+        raw = json.dumps(dict(title='Catalog', count=1, catalogVersion='1',
+            dateReleased='2026-12-08T20:00:00Z',
+            vulnerabilities=[dict(cveID='CVE-2026-1234',dateAdded='2026-12-07')])).encode()
+        with patch.object(d.daily,'Reader',return_value=Mock(return_value=b'changed')) as reader:
+            with self.assertRaises(PermissionError):
+                r.collect(api,MAIN,NOW)
+            reader.return_value.assert_called_once_with(spec['terms'])
+        with patch.dict(spec,terms_hash=sha256(b'terms').hexdigest()), patch.object(
+                d.daily,'Reader',side_effect=lambda *a: Mock(side_effect=[b'terms', raw])):
+            for minute in (1, 2):
+                result=r.collect(api,MAIN,NOW,lambda: NOW.replace(minute=minute))
+                candidate=r.decode(r.encode(result['daily']))
+                self.assertFalse(result['failed'])
+                self.assertEqual(candidate[-1]['checked'],'2026-12-08T23:01:00Z')
+                self.assertEqual(r.promote(api,MAIN,result['data'],candidate,NOW.replace(minute=3)), NEW)
+            self.assertEqual(len(api.writes),1)
+            self.assertEqual(len(api.history),30)
+            api.propose.assert_not_called()
+
+
 class Refresh(unittest.TestCase):
     def setUp(self):
         self.api = Fake()
@@ -58,7 +84,7 @@ class Refresh(unittest.TestCase):
             hosts={'example.org'},
         )
         self.enterContext(patch.dict(d.daily.ROUTES, {'test': self.spec}))
-        self.enterContext(patch.dict(r.COLLECTORS, {'test': lambda raw, now, old: sample(1)}))
+        self.enterContext(patch.dict(r.COLLECTORS, {'test': lambda raw, now, old: [sample(1)]}, clear=True))
 
     def test_off_switch_and_moved_heads(self):
         env = dict(GITHUB_REPOSITORY=pub.MAD, GITHUB_REF='refs/heads/main', GITHUB_SHA=MAIN)
@@ -195,8 +221,10 @@ class Refresh(unittest.TestCase):
         self.assertIn('30 13,22 * * *', refresh)
         self.assertIn("vars.MAD_REFRESH_ACTIVE == 'true'", refresh)
         self.assertNotIn('write', refresh.split('  daily:\n')[0])
-        self.assertEqual(refresh.count('contents: write'), 2)
-        self.assertEqual(refresh.count('pull-requests: write'), 1)
+        self.assertEqual(refresh.count('contents: write'), 1)
+        self.assertNotIn('pull-requests: write', refresh)
+        self.assertNotIn('  weekly:', refresh)
+        self.assertFalse(r.MONITORS)
         self.assertIn('uses: ./.github/workflows/dashboard-pages.yml', refresh)
         self.assertIn('dashboard_refresh.py verify', pages)
         for workflow in (refresh, pages):

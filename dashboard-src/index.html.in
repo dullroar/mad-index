@@ -50,7 +50,28 @@ details{margin-top:15px}summary{cursor:pointer;font-weight:600;color:#116860}cod
 <section class="paper"></section><noscript>This dashboard requires JavaScript. The linked methodology describes the measures and their limits.</noscript><main aria-live="polite"></main><aside class="feedback"><b>What took a second look?</b> Tell us which week, label or number was hard to interpret. <a id="feedback" href="https://github.com/dullroar/mad-index/issues/new">Open a public GitHub issue ↗</a></aside>
 <footer><b>Weekly observations · UTC · Since January 2025</b>
 <p>Later snapshots show what was reported for those weeks. They cannot establish what was available at a Friday cutoff. Network remains unscored because there is no fixed probe panel. Only reviewed Friday editions count toward the reliability test.</p>
-<p id="notice"></p><p><a href="https://github.com/dullroar/mad-index/blob/main/DESIGN.md">Read the method</a> · <a href="https://github.com/dullroar/mad-index">Source and license</a> · <a href="https://github.com/dullroar/mad-index/issues/new">GitHub Issues</a></p><p>Space weather uses <a href="https://doi.org/10.5880/Kp.0001">GFZ German Research Centre for Geosciences nowcasts</a> (<a href="https://doi.org/10.1029/2020SW002641">Matzka et al., 2021</a>), grouped into weekly hours and ranks under CC BY 4.0. News measure adapted from Dario Caldara and Matteo Iacoviello (2022), <a href="https://www.matteoiacoviello.com/gpr.htm">Measuring Geopolitical Risk</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. MAD calculates weekly means and ranks. Agency names identify the data sources. No endorsement is implied.</p></footer></div>
+<p id="notice"></p><p><a href="https://github.com/dullroar/mad-index/blob/main/DESIGN.md">Read the method</a> · <a href="https://github.com/dullroar/mad-index">Source and license</a> · <a href="https://github.com/dullroar/mad-index/issues/new">GitHub Issues</a></p><p>Space weather uses <a href="https://doi.org/10.5880/Kp.0001">GFZ German Research Centre for Geosciences nowcasts</a> (<a href="https://doi.org/10.1029/2020SW002641">Matzka et al., 2021</a>), grouped into weekly hours and ranks under CC BY 4.0. News measure adapted from Caldara, Dario and Matteo Iacoviello (2022), “<a href="https://www.matteoiacoviello.com/gpr.htm">Measuring Geopolitical Risk</a>,” American Economic Review, April, 112(4), pp.1194-1225. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. MAD calculates weekly means and ranks. Agency names identify the data sources. No endorsement is implied.</p><details><summary>U.S. Disease Tracker credit and license</summary><a href="https://github.com/USDiseaseTracker/USDT">USDT repository</a> · <a href="https://github.com/USDiseaseTracker/USDT/blob/main/data/README.md">Data documentation</a><pre style="white-space:pre-wrap">MIT License
+
+Copyright (c) 2026 USDiseaseTracker
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</pre></details></footer></div>
 <script>
 const [W,A,notice,trial,catalog,BTS,HLT,snapshots,definitions,slices,summaries,pulse]=__DATA__, ids=Object.keys(A), $=q=>document.querySelector(q)
 const titles={brief:'Weekly brief',daily:'Daily Pulse',history:'History',area:'Area detail',shipping:'Shipping','public-health':'Health',health:'Data health',sources:'Sources',comparison:'Earlier study',trial:'Schedule'}
@@ -74,9 +95,11 @@ const table=(col,body,style='')=>'<div class="panel" tabindex="0"><table class="
 const legend='<div class="legend"><span class="flag hot">High rank ≥ 90</span><span class="flag watch">Watch 85 to &lt;90</span> Exact ranks determine the label. Three simultaneous highs trigger review.</div>'
 const hero=(top,h,p,metrics=[])=>'<div class="hero"><div class="eyebrow">'+top+'</div><h1>'+h+'</h1><p>'+p+'</p><div class="metric">'+metrics.map(([v,t])=>'<div><b>'+v+'</b><small>'+t+'</small></div>').join('')+'</div></div>'
 const source=id=>'<a href="'+A[id][4]+'" target="_blank" rel="noopener noreferrer">'+A[id][2]+'</a>'
+const trackerLinks=' · <a href="https://github.com/USDiseaseTracker/USDT">USDT repository</a> · <a href="https://github.com/USDiseaseTracker/USDT/blob/main/data/README.md">Dataset documentation</a>'
 const credit=id=>{
  const item=catalog.find(s=>s.id===id||(s.area===id&&s.status==='Weekly'))
- return '<small><a href="'+item.url+'">'+item.publisher+'</a> · '+item.license+'</small>'
+ const who=item.id==='cdc_hrd'?A.HLT[2]:item.publisher
+ return '<small><a target="_blank" rel="noopener noreferrer" href="'+item.url+'">'+who+'</a> · '+item.license+(id==='usdt'?trackerLinks:'')+'</small>'
 }
 const names={...Object.fromEntries(ids.map(id=>[id,A[id][0]])),NET:'Network',context:'Context'}
 const options=items=>Object.entries(items).map(([v,label])=>'<option value="'+v+'">'+label+'</option>').join('')
@@ -203,11 +226,10 @@ function showHealth(w,key,year){
   return '<a href="'+healthLink(t,key,year)+'" '+(t===w?'aria-current="date"':'')+' title="'+label+'" aria-label="'+label+'"><i class="'+(v==null?'absent':'')+'" style="height:'+((v??0)*100/limit)+'%"></i></a>'
  }).join('')+'</div><div class="row"><small>'+saturday(weeks[0])+'</small><small>'+saturday(weeks.at(-1))+'</small></div></div>'
  html+='<div class="note">'+(hospital?
-  '<b>Hospital pressure</b><p>We require at least 80% of hospitals to report the measure. A rank of 90 means the reading exceeds about 90% of the reference readings. It does not mean 90% of beds are full. We give ties half weight and exclude the selected week.</p><a href="https://data.cdc.gov/d/ua7e-t2fy">CDC · NHSN weekly hospital respiratory data</a> · Snapshot '+snapshots.hospital:
-  '<b>Reporting reach</b><p>We count jurisdictions with at least one positive weekly case entry. We skip overlapping breakdowns when counting jurisdictions. A correction flags a negative entry. It does not cancel a positive entry. Measles uses confirmed cases. The other two diseases include probable cases.</p><a href="https://usdiseasetracker.org/">U.S. Disease Tracker</a> · Johns Hopkins and partners · USDT and CDC NNDSS reports · Snapshot '+snapshots.tracker)+
+  '<b>Hospital pressure</b><p>We require at least 80% of hospitals to report the measure. A rank of 90 means the reading exceeds about 90% of the reference readings. It does not mean 90% of beds are full. We give ties half weight and exclude the selected week.</p><a target="_blank" rel="noopener noreferrer" href="https://data.cdc.gov/d/ua7e-t2fy">CDC · NHSN weekly hospital respiratory data</a> · Snapshot '+snapshots.hospital:
+  '<b>Reporting reach</b><p>We count jurisdictions with at least one positive weekly case entry. We skip overlapping breakdowns when counting jurisdictions. A correction flags a negative entry. It does not cancel a positive entry. Measles uses confirmed cases. The other two diseases include probable cases.</p><a href="https://usdiseasetracker.org/">U.S. Disease Tracker</a> · Johns Hopkins and partners · USDT and CDC NNDSS reports'+trackerLinks+' · Snapshot '+snapshots.tracker)+
   '<p>Recent reports can change. Inpatient occupancy gives Health one vote. The other six Health measures give context. <a href="https://github.com/dullroar/mad-index/blob/main/DESIGN.md#health">Method and limits</a></p></div>'
  html+='<p><b>International notices</b> · <a href="https://www.who.int/emergencies/disease-outbreak-news/">WHO</a> · <a href="https://www.ecdc.europa.eu/en/current-threats">ECDC</a> · These notices can share sources. They do not measure US hospital pressure.</p>'
- html+='<details><summary>U.S. Disease Tracker credit and license</summary><a href="https://github.com/USDiseaseTracker/USDT">USDT repository</a> · <a href="https://github.com/USDiseaseTracker/USDT/blob/main/data/README.md">Data documentation</a><pre style="white-space:pre-wrap">MIT License\n\nCopyright (c) 2026 USDiseaseTracker\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n</pre></details>'
  html+='<h2>Weekly history</h2>'+table(['Monday','Week ending',metric,secondary,'Credit'],weeks.slice().reverse().map(t=>'<tr class="'+(t===w?'selected':'')+'"><th scope="row"><a href="'+healthLink(t,key,year)+'">'+t.d+'</a></th><td>'+saturday(t)+'</td><td>'+display(t)+'</td><td>'+detail(t)+'</td><td>'+credit(hospital?'cdc_hrd':'usdt')+'</td></tr>').join(''))
  $('main').innerHTML=html+slicePanel(w)
  $('#measure').value=key
@@ -224,7 +246,7 @@ function showCatalog(link,group){
  const groups={'':'All areas',Shipping:'Shipping',...names}
  if(Object.hasOwn(groups,group)) Object.assign(sourceFilters,{group,state:'',query:'',region:'',license:''})
  const filterOptions=key=>options({'':'All',...Object.fromEntries([...new Set(catalog.map(s=>s[key]))].sort().map(v=>[v,v]))})
- const states=['Weekly','Historical','Candidate','Evidence only','Link only','On hold']
+ const states=['Weekly','Daily','Historical','Candidate','Evidence only','Link only','On hold']
  $('main').innerHTML=hero('Source directory','What we track','Rail, declarations, diesel and hospitals measure US systems. CISA selects known exploited vulnerabilities. This selection can reflect US priorities and does not represent all attacks. Check shared providers before inferring independent confirmation.',
  [[catalog.length,'Sources reviewed'],[catalog.filter(s=>s.shipping).length,'Shipping sources'],[ids.length,'Weekly measures']])+
  '<div class="filters"><label>Search sources<input type="search" id="query" placeholder="Try shipping, ports or diesel"></label><label>Area or topic<select id="group">'+options(groups)+'</select></label><label>Use<select id="state">'+options({'':'All uses',...Object.fromEntries(states.map(x=>[x,x]))})+'</select></label><label>Observation region<select id="region">'+filterOptions('region')+'</select></label><label>License<select id="license">'+filterOptions('license')+'</select></label><button id="reset">Clear</button></div>'+
@@ -235,8 +257,8 @@ function showCatalog(link,group){
    [s.publisher,s.jurisdiction,s.upstream,s.measure,s.id,names[s.area],s.shipping?'shipping maritime':''].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
   hits.sort((a,b)=>states.indexOf(a.status)-states.indexOf(b.status))
   $('#count').textContent=hits.length+' of '+catalog.length+' sources. '+(hits.length?'Expand a card for the source and its limits.':'Try clearing a filter.')
-  $('#matches').innerHTML=hits.map(s=>'<details><summary><span class="flag '+(s.status==='Weekly'?'':s.status==='On hold'?'watch':'gap')+'">'+s.status+'</span> '+s.publisher+'<b>'+s.measure+'</b><small>'+names[s.area]+(s.shipping?' · Shipping':'')+' · '+s.cadence+'</small></summary><p>'+s.review+'</p><p>Publisher jurisdiction · '+s.jurisdiction+'<br>Observation region · '+s.region+'<br>Upstream · '+s.upstream+'<br>Reviewed '+s.reviewed+' · '+s.use+'<br>License · '+(s.evidence==='Unknown'?'Unknown': '<a href="'+s.evidence+'">'+s.license+'</a>')+'</p><a href="'+s.url+'" target="_blank" rel="noopener noreferrer">Open source ↗</a>'+
-   (s.status==='Weekly'?' · <a href="'+link('area',undefined,s.area)+'">Weekly readings</a>':s.status==='Historical'&&s.shipping?' · <a href="'+shippingLink(lastMarine(s.id.slice(4)),s.id.slice(4))+'">Shipping analysis</a>':s.status==='Historical'&&s.area==='HLT'?' · <a href="'+sourceLink(s.id==='usdt'?'measles':'inpatient')+'">Health analysis</a>':s.status==='Historical'?' · <a href="'+link('comparison',compareWeeks.at(-1),'Kp')+'">Historical readings</a>':'')+'</details>').join('')
+  $('#matches').innerHTML=hits.map(s=>'<details><summary><span class="flag '+(s.status==='Weekly'?'':s.status==='On hold'?'watch':'gap')+'">'+s.status+'</span> '+s.publisher+'<b>'+s.measure+'</b><small>'+names[s.area]+(s.shipping?' · Shipping':'')+' · '+s.cadence+'</small></summary><p>'+s.review+(s.id==='usdt'?trackerLinks:'')+'</p><p>Publisher jurisdiction · '+s.jurisdiction+'<br>Observation region · '+s.region+'<br>Upstream · '+s.upstream+'<br>Reviewed '+s.reviewed+' · '+s.use+'<br>License · '+(s.evidence==='Unknown'?'Unknown': '<a href="'+s.evidence+'">'+s.license+'</a>')+'</p><a href="'+s.url+'" target="_blank" rel="noopener noreferrer">Open source ↗</a>'+
+   (s.status==='Daily'?' · <a href="#daily">Daily Pulse</a>':s.status==='Weekly'?' · <a href="'+link('area',undefined,s.area)+'">Weekly readings</a>':s.status==='Historical'&&s.shipping?' · <a href="'+shippingLink(lastMarine(s.id.slice(4)),s.id.slice(4))+'">Shipping analysis</a>':s.status==='Historical'&&s.area==='HLT'?' · <a href="'+sourceLink(s.id==='usdt'?'measles':'inpatient')+'">Health analysis</a>':s.status==='Historical'?' · <a href="'+link('comparison',compareWeeks.at(-1),'Kp')+'">Historical readings</a>':'')+'</details>').join('')
  }
  for(const key of Object.keys(sourceFilters)){
   const el=$('#'+key)
@@ -431,7 +453,7 @@ function showDaily(){
  const latest=series.map(id=>rows.findLast(r=>r.series===id))
  const active=r=>r.alert&&r.alert!=='Onset unknown'&&fresh(r)==='Within release window'
  let html=hero('Provisional / Intra-week · '+today+' UTC','Daily Pulse',
-   rows.length?'Only complete comparable windows can have ranks. Check timing before acting. Daily observations never change weekly votes.':'Daily observations unavailable on this copy. No approved hosted release is present. A gap says nothing about conditions.',
+   rows.length?'Only complete comparable windows can have ranks. Check timing before acting. Daily observations never change weekly votes.':'Daily observations unavailable on this copy. Use the canonical page for the latest release. A gap says nothing about conditions.',
    [[series.length,'Series on this copy'],[rows.length?latest.filter(active).length:'—','Active alerts'],[(week?.complete??0)+' / 7','Complete weekly inputs this week']])
  html+='<p class="note">No weekly prediction. Overlapping windows share observations. A missed run cannot refresh a static page. <a href="'+canonical+'#daily">Check the canonical page</a> · <a href="https://github.com/dullroar/mad-index/actions">Check run history</a></p>'
  for(const [day,period] of Object.entries(pulse.periods)){
@@ -454,7 +476,7 @@ function showDaily(){
    '<div class="note">'+fresh(r)+' · through '+r.through+' · '+age(r)+' days old · '+r.window+' · '+(r.value??'Unavailable')+' '+spec.unit+
    '<br>1 day '+signed(r.changes[0])+' · 7 days '+signed(r.changes[1])+' · rank '+pct(r.rank)+' · '+r.weeks+' reference weeks · ties '+(r.ties??'unknown')+
    '<br>'+(active(r)?'Active · ':'')+(r.alert||'No confirmed alert')+' · '+spec.mechanism+'</div>'+
-   '<p>Issued '+(r.issued||'unknown')+' · first seen '+r.initial+' · checked '+r.checked+' · reviewed '+r.reviewed+' · expected '+r.expected+' · expires '+r.expires+' · last complete '+(good?.through||'unknown')+'</p>'+
+   '<p>Issued '+(r.issued||'unknown')+' · first seen '+r.initial+' · checked for this revision '+r.checked+' · reviewed '+r.reviewed+' · expected '+r.expected+' · expires '+r.expires+' · last complete '+(good?.through||'unknown')+'</p>'+
    '<div class="bars" role="img" aria-label="'+trend.map(([d,v])=>d+' '+(v??'gap')).join(', ')+'">'+trend.map(([d,v])=>'<a title="'+d+' · '+(v??'Gap')+'"><i class="'+(v==null?'absent':'')+'" style="height:'+(v==null?0:5+95*(v-min)/(max-min||1))+'%"></i></a>').join('')+'</div>'+
    '<details><summary>14-day trend and revision log</summary>'+table(['Through','State','Seen','Value','Rank','Credit'],history.flatMap(x=>[...x.revisions,x]).map(x=>'<tr><th>'+x.through+'</th><td>'+x.state+(x.significant?' · changed':'')+'</td><td>'+x.seen+'</td><td>'+(x.value??'—')+'</td><td>'+pct(x.rank)+'</td><td>'+x.credit+' · '+x.license+'</td></tr>').join(''))+'</details>'
  }

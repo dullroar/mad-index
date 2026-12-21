@@ -22,7 +22,7 @@ BRANCH = 'daily-data'
 LIMIT = 85_000
 # Each new permission requires reviewed code and tests. Never route from catalog.json.
 MONITORS = frozenset()
-COLLECTORS = {}
+COLLECTORS = {'cisa-kev': d.daily.catalog_days}
 
 
 def encode(value):
@@ -130,7 +130,7 @@ def checked_monitor(new):
     return old
 
 
-def collect(api, main, now):
+def collect(api, main, now, clock=None):
     if not COLLECTORS and not MONITORS:
         raise PermissionError('no hosted grants')
     data = revision(api.head(pub.MAD, BRANCH))
@@ -142,11 +142,15 @@ def collect(api, main, now):
         spec = d.daily.ROUTES[key]
         read = d.daily.Reader([spec['terms'], spec['endpoint']], spec['hosts'])
         try:
-            row = adapter(d.daily.acquire(key, read), now, old)
-            if row['series'] != key:
-                raise ValueError('unexpected source')
-            d.daily.validate(row)
-            additions.append(row)
+            raw = d.daily.acquire(key, read)
+            received = clock() if clock else now
+            rows = adapter(raw, received, old)
+            for row in rows:
+                if row['series'] != key:
+                    raise ValueError('unexpected source')
+                d.daily.validate(row)
+            additions.extend(rows)
+            now = max(now, received)
         except PermissionError:
             raise PermissionError('hosted permission review needed') from None
         except (OSError, ValueError, KeyError, TypeError):
@@ -230,20 +234,16 @@ def output(name, value):
 
 def run(action, env):
     main = trusted(env, action not in ('package', 'verify'))
-    api = Remote('gh', action in ('daily', 'weekly'))
+    api = Remote('gh', action == 'daily')
     now = datetime.now(timezone.utc)
     if action == 'collect':
-        result = collect(api, main, now)
+        result = collect(api, main, now, lambda: datetime.now(timezone.utc))
         output('data', result['data'])
-        for key in ('daily', 'monitor'):
-            output(key, b64encode(encode(result[key])).decode())
+        output('daily', b64encode(encode(result['daily'])).decode())
         output('failed', str(result['failed']).lower())
-    elif action in ('daily', 'weekly'):
+    elif action == 'daily':
         payload = decode(b64decode(env['CANDIDATE'], validate=True))
-        if action == 'daily':
-            promote(api, main, revision(env['BASE']), payload, now)
-        else:
-            weekly(api, main, payload)
+        promote(api, main, revision(env['BASE']), payload, now)
     elif action == 'package':
         deploy, sha = package(api, main, env.get('MAD_ACTIVE') == 'true', Path(env['RUNNER_TEMP']) / 'public')
         output('deploy', str(deploy).lower())

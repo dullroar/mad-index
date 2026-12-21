@@ -174,8 +174,8 @@ in at least seven of eight weeks. Count missed weeks in the denominator.
    six nulls. Invalid evidence stops projection. Keep corrections separate.
 4. [The publisher](scripts/dashboard_publish.py) checks the published
    prefix before appending rows. It defaults to read-only. With `--submit`
-   it proposes the rebuilt page and changed trial or monitor files by PR. The website copy
-   follows the merged MAD page in a separate PR. A study `STOP` file
+   it proposes the rebuilt page and changed trial or monitor files by PR. Only GitHub Pages
+   publishes the public artifacts. A study `STOP` file
    stops publication. See [operations](docs/dashboard-operations.md) and
    the [Pages workflow](.github/workflows/dashboard-pages.yml).
 
@@ -288,7 +288,7 @@ The update key takes the latest receipt, cutoff or Health snapshot date
 at UTC midnight. The latter gives day precision only. A changed revision
 under the same ID replaces the previous result. Compare crossings only
 across adjacent observations. The selected week supports JSON, CSV,
-Markdown and print. Only the HTML goes to the site mirror.
+Markdown and print. GitHub Pages is the sole target.
 
 ## Optional Interim editions
 
@@ -321,13 +321,15 @@ No daily item contributes a weekly vote.
 
 The offline checks cover KEV, separate nominal and real curves,
 earthquake counts, PAGER revisions and daily New CISS changes.
-These transformations have synthetic coverage only. No hosted
-transport is approved. The local monitor retains its archive path.
+Only the [CISA catalog](https://github.com/cisagov/kev-data) under
+[CC0 1.0](https://github.com/cisagov/kev-data/blob/develop/LICENSE)
+has a daily grant. Use the [dated decision](docs/validation/rights/erm-public.md#approved-scope).
+The local weekly monitor retains its archive and PR role.
 
 ## Hosted publication controls
 
-A disabled refresh workflow separates read-only collection, a single
-data file writer, monitor review and Pages. The combined build identifies
+The opt-in refresh separates read-only collection, a single data
+file writer and Pages. The combined build identifies
 both revisions. The default build uses the empty daily fixture. Stage
 only the three verified files. Never run data-branch code. A changed
 base, lost history, unexpected file or missing permission stops the

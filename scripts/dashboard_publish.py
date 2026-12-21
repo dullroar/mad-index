@@ -19,14 +19,12 @@ else:
     import dashboard_trial
 
 MAD = 'dullroar/mad-index'
-SITE = 'dullroar/website'
 PAGE = 'dashboards/index.html'
-MIRROR = 'site/' + PAGE
 ROWS = 'dashboard-src/trial.json'
 MONITOR = 'dashboard-src/monitor.json'
 INTERIM = 'dashboard-src/interim.json'
 PUBLIC = {'dashboards/' + name for name in dashboard.OUTPUTS}
-ALLOWED = {MAD: PUBLIC | {ROWS, MONITOR}, SITE: {MIRROR}}
+ALLOWED = PUBLIC | {ROWS, MONITOR}
 
 
 def outputs(**options):
@@ -39,6 +37,8 @@ class GitHub:
         self.submit = submit
 
     def api(self, repo, path, payload=None, *, method='POST'):
+        if repo != MAD:
+            raise PermissionError('MAD only')
         if method != 'POST' and (method != 'PATCH' or repo != MAD or path != 'git/refs/heads/daily-data'
                                  or not payload or set(payload) != {'sha', 'force'} or payload['force'] is not False):
             raise PermissionError('unexpected ref update')
@@ -57,7 +57,7 @@ class GitHub:
         return self.api(repo, 'commits/' + base)['sha']
 
     def read(self, repo, commit, name):
-        if name not in ALLOWED[repo] and (repo != MAD or name != INTERIM):
+        if repo != MAD or name not in ALLOWED | {INTERIM}:
             raise ValueError('unexpected file')
         item = self.api(repo, 'contents/' + name + '?ref=' + commit)
         if item['type'] != 'file' or item['encoding'] != 'base64' or not 0 < item['size'] < 500000:
@@ -68,8 +68,8 @@ class GitHub:
         return data
 
     def propose(self, repo, base, commit, files, title):
-        if (set(files) != ALLOWED[repo] and not (repo == MAD and set(files) in
-                (PUBLIC | {ROWS}, PUBLIC | {MONITOR}))) or any(
+        if repo != MAD or base != 'main' or set(files) not in (
+                ALLOWED, PUBLIC | {ROWS}, PUBLIC | {MONITOR}) or any(
                 not 0 < len(data) < dashboard.MAX_BYTES for data in files.values()):
             raise ValueError('unexpected publication scope')
         print(repo, title)
@@ -103,8 +103,7 @@ class GitHub:
             raise ValueError('default branch moved')
         pr = self.api(repo, 'pulls', dict(title=title, head=branch, base=base,
                       body='Review the weekly dashboard update. Check coverage, dates and gaps. '
-                           'This change includes only the public dashboard files. '
-                           'The website copy follows the merged MAD page.'))
+                           'This change includes only the public MAD dashboard files.'))
         print(pr['html_url'])
 
 
@@ -125,9 +124,6 @@ def refresh(api, pilot, now, archive=None):
         raise ValueError('page changed, update the local publisher')
     if (pilot / 'STOP').exists():
         raise PermissionError('operator stop')
-    website = api.head(SITE, 'master')
-    if api.read(SITE, website, MIRROR) != page:
-        api.propose(SITE, 'master', website, {MIRROR: page}, 'Sync the reviewed MAD dashboard from ' + main[:10])
     due = now.date() >= dashboard_trial.FRIDAYS[0]
     if not due and archive is None:
         return

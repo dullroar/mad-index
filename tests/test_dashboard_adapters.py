@@ -57,6 +57,44 @@ class Adapters(TestCase):
         with self.assertRaises(ValueError):
             a.kev(data(str(stop)),start,stop,False)
 
+    def test_catalog_release_gaps_and_corrections(self):
+        def data(added, released):
+            return json.dumps(dict(catalogVersion='1', title='Catalog', count=1,
+                dateReleased=released, vulnerabilities=[
+                    dict(cveID='CVE-2026-1234', dateAdded=added)])).encode()
+
+        now = datetime(2026, 12, 11, 14, tzinfo=timezone.utc)
+        first = data('2026-12-07', '2026-12-09T23:00:00Z')
+        rows = a.catalog_days(first, now, [])
+        self.assertEqual(len(rows), 28)
+        self.assertEqual(rows[-1]['through'], '2026-12-08')
+        self.assertEqual(rows[-1]['expires'], '2026-12-12T00:00:00Z')
+        self.assertEqual([r['value'] for r in rows[-2:]], [1, 0])
+        later = now.replace(hour=15)
+        self.assertEqual(a.catalog_days(first, later, rows), rows)
+        corrected = data('2026-12-08', '2026-12-11T14:30:00Z')
+        added = a.catalog_days(corrected, later, rows)
+        history = a.roll(rows, added, '2026-12-11T15:00:00Z')
+        self.assertEqual(len(history), 32)
+        items = a.project(history)
+        self.assertEqual(len(items), 30)
+        self.assertEqual(items[-3]['revisions'], [rows[-1]])
+        self.assertEqual(items[-3]['value'], 1)
+        self.assertEqual(items[-3]['initial'], rows[-1]['initial'])
+        self.assertTrue(all(r['rank'] is None and r['alert'] is None for r in items))
+        with self.assertRaises(ValueError):
+            a.catalog_days(first, later, history)
+        with self.assertRaises(ValueError):
+            a.catalog_days(corrected, now, [])
+        for bad in (dict(expires=rows[0]['expires']), dict(issued=None), dict(credit=''),
+                    dict(license=''), dict(state='partial'), dict(rank=91)):
+            with self.assertRaises(ValueError):
+                a.validate(dict(rows[-1], **bad))
+        for output in d.build(daily_rows=history).values():
+            self.assertIn(b'CISA Known Exploited Vulnerabilities Catalog', output)
+            self.assertIn(b'CC0 1.0', output)
+            self.assertNotIn(b'CVE-2026-1234', output)
+
     def test_sessions(self):
         row={'10y':4,'2y':3,'3m':5,'kind':'nominal','unit':'percent','day':'a'}
         self.assertEqual(a.curves([row],['a'],'nominal')['a'],{'2y':1,'3m':-1})

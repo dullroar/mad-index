@@ -75,6 +75,30 @@ The threshold is an experiment. We have no evidence that it predicts a loss.
 Several measures can respond to the same shock. A count cannot establish
 independence, causation or exposure.
 
+## Data revisions
+
+A weekly brief identifies a week and a content revision. Compare the
+same week at two Git revisions to see what changed. Health and Shipping
+recompute on the local schedule. A changed series needs a review PR.
+Revised hospital data can change a weekly vote. A trial edition keeps
+its six original readings. Interim corrections retain earlier releases.
+
+Finance uses reviewed snapshots. MAD does not track corrections to
+the [Office of Financial Research Financial Stress Index](https://www.financialresearch.gov/financial-stress-index/)
+automatically. Its correction for May 15, 18, 21 and 22, 2026 falls
+outside both the 2023–25 reference and the eight October to December
+editions. A correction inside a reference can change ranks for other
+weeks even if their readings stay fixed. Review all affected results.
+
+For Daily Pulse, MAD counts entries in the [CISA Known Exploited
+Vulnerabilities Catalog](https://github.com/cisagov/kev-data)
+under [CC0 1.0](https://github.com/cisagov/kev-data/blob/develop/LICENSE).
+A later catalog can add, remove or redate entries. The revision log
+retains the first receipt and each changed count within the window.
+Equal counts can conceal a change in membership. The count cannot
+tell a lender whether it uses an affected product. Check inventory,
+name a decision owner and set a time to reassess the exposure.
+
 ## Coverage and missing data
 
 For October 26 the [CSXT exclusion](docs/decisions/0006-validation-shadow.md)
@@ -144,6 +168,10 @@ Los Angeles and Long Beach ranked 97.95 together. A local queue can be
 unusually large even when the national queue is near its median.
 
 ## Health
+
+Source: CDC. Original [NHSN data](https://data.cdc.gov/d/ua7e-t2fy)
+are free. These links and MAD calculations imply no endorsement by
+CDC, ATSDR, HHS or the U.S. Government.
 
 [Open Health](https://dullroar.github.io/mad-index/#public-health).
 The first release covers weeks ending January 11, 2025 through

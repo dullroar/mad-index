@@ -156,7 +156,8 @@ def validate_catalog(entries):
                 or item['evidence'] != 'Unknown' and not item['evidence'].startswith('https://')
                 or item['id'] in seen or not item['url'].startswith('https://')
                 or item['area'] not in (*AREAS, 'HLT', 'NET', 'context')
-                or item['status'] not in ('Weekly', 'Historical', 'Candidate', 'On hold',
+                or (item['status'] == 'Daily') != (item['id'] == 'kev_mirror')
+                or item['status'] not in ('Weekly', 'Daily', 'Historical', 'Candidate', 'On hold',
                                           'Evidence only', 'Link only')):
             raise ValueError('invalid catalog source')
         seen.add(item['id'])
@@ -515,27 +516,11 @@ def publish_files(outputs, folder, check):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--website', type=Path, help='root of the website checkout')
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     outputs = build()
     publish_files(outputs, OUTPUT.parent, args.check)
     expected = outputs['index.html']
-    targets = []
-    if args.website:
-        site = args.website / 'site'
-        if not (site / 'index.md').is_file():
-            parser.error('expected website checkout with site/index.md')
-        targets.append(site / 'dashboards/index.html')
-    for target in targets:
-        if target.is_symlink() or target.parent.is_symlink():
-            raise ValueError('refusing symlink')
-        if args.check:
-            if not target.exists() or target.read_bytes() != expected:
-                parser.error('stale dashboard, run python scripts/dashboard.py')
-        else:
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(expected)
     print('Dashboard SHA-256', hashlib.sha256(expected).hexdigest())
 
 

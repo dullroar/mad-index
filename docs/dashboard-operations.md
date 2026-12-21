@@ -1,8 +1,7 @@
 # Updating the weekly dashboard
 
-The public source lives in MAD. The website serves a copy of one
-self-contained HTML file. The website has no dashboard build step.
-Keep its home page under the site owner's control.
+GitHub Pages is the sole publication target. Keep the three weekly
+artifacts in MAD. Do not submit a website PR or change the old copy.
 
 ## When a collector changes
 
@@ -13,18 +12,16 @@ Keep its home page under the site owner's control.
    `trial.json`. Do not add rows for weeks without an edition. Set `through`
    in `sources.json` to the last calendar Sunday reviewed. Check each source
    against `catalog.json`. A directory entry grants no collection rights.
-2. Run the following commands with the website checkout on a work branch.
-   Omit the website argument for a MAD-only check.
+2. Run the following commands on the MAD work branch.
 
 ```sh
-python scripts/dashboard.py --website /path/to/website
-python scripts/dashboard.py --check --website /path/to/website
-python -m unittest discover -s tests -p 'test_dashboard*.py'
+python3 scripts/dashboard.py
+python3 scripts/dashboard.py --check
+python3 -m unittest discover -s tests -p 'test_dashboard*.py'
 ```
 
-3. Review the changes to [the public inputs](../dashboard-src/),
-   [the output](../dashboards/index.html) and the website copy in
-   `site/dashboards/index.html`. Open the page locally. Test dates across
+3. Review the [inputs](../dashboard-src/) and [output](../dashboards/).
+   Open the page locally. Test dates across
    years, rank and status filters, shipping, missing rail, the earlier
    study, the Friday calendar and feedback links.
 4. Include the rebuilt page in the PR. The context job runs a snapshot
@@ -33,9 +30,18 @@ python -m unittest discover -s tests -p 'test_dashboard*.py'
    methodology files. Any such change invalidates stale output. This
    checks the build. It cannot certify new measurements or source rights.
 5. A merge to main publishes the verified HTML, latest.json and feed.xml to GitHub Pages.
-   The local publisher checks the website default branch against the
-   merged page. If the copy differs, it opens a website PR. Website
-   deployment follows the normal site process. Leave site navigation alone.
+   The Pages workflow adds provisional records only when enabled.
+
+## Review a correction
+
+Compare the source issue date with the receipt and affected observation
+dates. Identify all affected weeks, reference pools and dependent
+comparisons. Preserve the original release. Show the old and new values,
+ranks, threshold decisions and cause in the review PR. Keep the original
+trial receipts and sealed result unchanged. Use the stable week ID and
+compare the content revision in the feed before and after the merge.
+Do not infer an original publication date from a later download.
+See [revision limits](../DESIGN.md#data-revisions).
 
 ## Reproduce the shipping analysis
 
@@ -72,7 +78,11 @@ The dashboard review task checks [Health](../DESIGN.md#health) and
 before the first Friday. It uses the CDC national series, the U.S.
 Disease Tracker data file and the BTS freight export. The December 21
 review covers derived analysis only. Check the CDC and BTS public domain
-identifiers and the tracker license on each run. Keep the MIT notice.
+identifiers and the tracker license on each run. Keep the MIT notice and cite the [U.S. Disease Tracker repository](https://github.com/USDiseaseTracker/USDT)
+and [dataset documentation](https://github.com/USDiseaseTracker/USDT/blob/main/data/README.md).
+Source: CDC. [NHSN data](https://data.cdc.gov/d/ua7e-t2fy) are free.
+Use of CDC data and links implies no endorsement by CDC, ATSDR, HHS
+or the U.S. Government.
 Do not collect from the international links or other port dashboards.
 
 Keep downloads by SHA-256 and a receipt log in the operator archive.
@@ -89,9 +99,10 @@ license failures in the operator log. Keep the last reviewed data for
 a failed source. Other valid updates can still go to review. Unchanged
 results keep their snapshot date.
 
-Use a reviewed copy of `dashboard.py`, `dashboard_publish.py`,
-`dashboard_trial.py`, `dashboard_monitor.py`, `bts_shipping.py` and
-`dashboard-src` outside the study. Set `MAD_TRIAL_SEAL` in the local
+Stage the reviewed dashboard scripts, including the daily, slices and
+reference modules, bts_shipping.py and dashboard-src outside the study.
+Verify the file manifest and the exact merged three-file render.
+Set `MAD_TRIAL_SEAL` in the local
 launcher from the previously approved digest. Do not trust a seal taken
 from an unverified file at run time. Use the operator's signed-in GitHub
 CLI session and the existing local study directory. Do not place tokens
@@ -108,7 +119,7 @@ the sealed dates, reference, selected receipts and rank calculation,
 and permits only the six named aggregates. It marks missing weeks after
 the scheduled check. It refuses changes to published weeks. Review
 corrections separately. No raw records, credentials, machine details,
-private input files or full receipt logs are part of either PR.
+private input files or full receipt logs are part of a refresh PR.
 
 The publication check runs daily at 12:45 and 18:15 Mountain time on
 the signed-in host. Daily acquisition and Friday refresh are inputs
@@ -116,7 +127,7 @@ to a single Friday edition. They cannot change the public observation
 before the cutoff. The two earlier studies use other rosters. Their
 calendar counts advance with UTC time and make no claim of successful
 collection. No changes mean no PR. An open refresh PR defers further
-proposals for that repo until a later check.
+proposals for MAD until a later check.
 
 Stop the job on a rights change. A STOP file in the study directory
 also stops the publisher. After a page redesign, update the reviewed
@@ -140,8 +151,8 @@ Run a read-only check with STOP, then test with synthetic trial rows
 in isolation. Keep the previous version available for rollback.
 Only the approved operator can switch jobs. A stale file or an output
 of 500,000 bytes or more stops publication. Recheck size with all
-18 upcoming weeks and daily retention before activation. The site
-mirror still receives HTML alone. Subscription links go to Pages.
+18 upcoming weeks and daily retention before activation. Check Pages
+links in the offline file. Never restore a publisher with website access.
 
 ## Optional Interim editions
 
@@ -159,23 +170,15 @@ No Interim input is approved yet.
 
 Keep daily.json empty on main. Only a validated separate payload can
 supply the combined Pages build. Never copy that payload into a weekly
-PR or the website mirror. Verify freshness in run history as well as
-the published observation window. No hosted route is approved.
-
-## Source boundaries
-
-[Hosted decisions](validation/rights/erm-public.md) withhold all new
-requests. Local approved updates still retain replay bytes. For a
-future hosted review use an explicit allowlist, memory-only processing
-and independent terms checks before data. A permission failure stops
-that route. Never publish a failed measurement as zero. SEC, NOAA and
-EPSS need separate approved contracts before adapter work.
+PR. Verify freshness in run history and the published window.
+The [source decision](validation/rights/erm-public.md#approved-scope)
+defines the one daily grant and the separate local feeds.
 
 ## Hosted rehearsal and recovery
 
-The hosted refresh is disabled. No hosted collector is registered.
-Do not change the pinned runtime. Keep the existing local monitor,
-trial, STOP file and website mirror under their present ownership.
+All weekly PRs remain local. The hosted workflow has no PR permission.
+Keep the existing monitor archive, trial, schedule and STOP checks.
+Only the public publisher changes. Do not enable a second monitor.
 
 1. Obtain separate operator approval for each endpoint, budget, terms
    digest, units, calendar, scope, allowed derivation and delay. Review
@@ -199,10 +202,9 @@ trial, STOP file and website mirror under their present ownership.
    on the current main and data heads after any conflict. Verify that
    all three canonical files match. The next run retries a missing or
    stale deployment without an empty commit.
-5. Review monitor changes in a PR with checks on the exact head.
-   Confirm the first real weekly change and the HTML-only site copy.
-   Only then transfer monitor responsibility. Leave the trial and
-   website under local control. Never have two active monitor writers.
+5. Review local monitor PRs on the exact head. Confirm a real weekly
+   change and the three Pages files after merge. Hosted weekly
+   verification remains pending by operator decision.
 6. On a rights change, stop the affected publication and review prior
    output. To roll back, stop hosted jobs, reconcile proposals, restore
    the reviewed weekly build and last permitted data through review,
@@ -211,7 +213,9 @@ trial, STOP file and website mirror under their present ownership.
 
 ## Publication paths
 
-The merged weekly page and website mirror use reviewed inputs only.
-The optional combined Pages build identifies the code and daily data
-revisions. New daily data can never change the weekly brief. Hosted
-refresh remains disabled pending a separately approved rehearsal.
+After a stop, set MAD_REFRESH_ACTIVE to false. Check the reviewed
+weekly build and all pending PRs. Clear MAD_REFRESH_STOP only after
+review. Dispatch the Pages workflow on main to restore the weekly
+files without reading daily-data. Compare all three live responses
+with the tracked bytes. Recheck rights and branch ownership before
+resuming the daily writer. Keep local STOP independent.

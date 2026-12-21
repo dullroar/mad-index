@@ -14,13 +14,15 @@ class Fake:
     def __init__(self):
         self.files = {**pub.outputs(version='0123456789abcdef', trial=[]),
                       pub.INTERIM: b'[]', pub.MONITOR: (d.SOURCE / 'monitor.json').read_bytes(),
-                      pub.ROWS: b'[]', pub.MIRROR: b'old'}
+                      pub.ROWS: b'[]'}
         self.changes = []
 
     def head(self, repo, base):
+        assert (repo,base)==(pub.MAD,'main')
         return 'a' * 40
 
     def read(self, repo, commit, name):
+        assert repo == pub.MAD
         return self.files[name]
 
     def propose(self, repo, base, commit, files, title):
@@ -178,19 +180,20 @@ class Publication(unittest.TestCase):
         with self.assertRaises(ValueError):
             d.validate(rows)
 
-    def test_review_then_mirror_once(self):
+    def test_review_once_and_never_mirror(self):
         api = Fake()
         when = datetime(2027, 3, 5, 19, tzinfo=timezone.utc)
         trial = [dict(week='2027-02-22', areas=dict.fromkeys(d.AREAS))]
         with tempfile.TemporaryDirectory() as tmp, patch.object(pub.dashboard_trial, 'public_weeks', return_value=trial):
             p = Path(tmp)
             pub.refresh(api, p, when)
-            self.assertEqual(api.changes, [pub.SITE, pub.MAD])
-            self.assertNotEqual(api.files[pub.PAGE], api.files[pub.MIRROR])
+            self.assertEqual(api.changes, [pub.MAD])
+            reviewed = dict(api.files)
+            self.assertEqual(json.loads(api.files[pub.ROWS]),trial)
             pub.refresh(api, p, when)
             pub.refresh(api, p, when)
-            self.assertEqual(api.changes, [pub.SITE, pub.MAD, pub.SITE])
-            self.assertEqual(api.files[pub.PAGE], api.files[pub.MIRROR])
+            self.assertEqual(api.changes, [pub.MAD])
+            self.assertEqual(api.files, reviewed)
             (p / 'STOP').touch()
             with self.assertRaises(PermissionError):
                 pub.refresh(api, p, when)
@@ -198,7 +201,6 @@ class Publication(unittest.TestCase):
     def test_refresh_before_first_friday_and_after_merge(self):
         api = Fake()
         api.files[pub.MONITOR] = (d.SOURCE / 'monitor.json').read_bytes()
-        api.files[pub.MIRROR] = api.files[pub.PAGE]
         updated = json.loads(api.files[pub.MONITOR])
         points = updated['shipping']['series']['capacity']
         value = 67.25 if points.get('2026-12-21') != ['2026-12-27', 67.25] else 50.25
@@ -214,10 +216,11 @@ class Publication(unittest.TestCase):
             self.assertEqual(api.changes, [pub.MAD])
             self.assertEqual(api.files[pub.ROWS], b'[]')
             self.assertEqual(json.loads(api.files[pub.MONITOR]), updated)
+            reviewed = dict(api.files)
             self.assertIn(f'2026-12-27",{value}'.encode(), api.files[pub.PAGE])
             pub.refresh(api, p, when, p)
-            self.assertEqual(api.changes, [pub.MAD, pub.SITE])
-            self.assertEqual(api.files[pub.PAGE], api.files[pub.MIRROR])
+            self.assertEqual(api.changes, [pub.MAD])
+            self.assertEqual(api.files, reviewed)
 
     def test_reject_changed_template(self):
         api = Fake()
