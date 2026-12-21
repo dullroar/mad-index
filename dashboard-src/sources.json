@@ -48,6 +48,14 @@
       "Percent change in the US on-highway diesel price from four Mondays earlier. A zero rank can accompany a substantial price decline.",
       "https://www.eia.gov/dnav/pet/hist_xls/EMD_EPD2D_PTE_NUS_DPGw.xls",
       156
+    ],
+    "HLT": [
+      "Health",
+      "pp vs. median occupancy",
+      "CDC · NHSN weekly hospital data",
+      "Wednesday inpatient bed occupancy in US hospitals. The reading shows percentage points above or below the 2023–25 median. At least 80% of hospitals must report. The occupancy rank sets the Health flag.",
+      "https://data.cdc.gov/d/ua7e-t2fy",
+      null
     ]
   },
   "notice": "This product uses the Federal Emergency Management Agency’s OpenFEMA API, but is not endorsed by FEMA. The Federal Government or FEMA cannot vouch for the data or analyses derived from these data after the data have been retrieved from the Agency's website(s)."

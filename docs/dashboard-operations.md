@@ -61,6 +61,12 @@ and the separate weekly port calls and berth times dashboard.
 
 ## Scheduled publication
 
+The T7/1 dashboard adds one Health vote for each edition. Verify the
+inpatient rank, percentage points from the median, band and reporting
+share. A missing or withheld observation leaves the Health cell empty.
+Rebuild all seven votes on a revised CDC report. Keep the separate
+T6/1 study seal, original six observations and reliability counts intact.
+
 The dashboard review task checks [Health](../DESIGN.md#health) and
 [Shipping](../DESIGN.md#container-shipping) at both daily runs, including
 before the first Friday. It uses the CDC national series, the U.S.

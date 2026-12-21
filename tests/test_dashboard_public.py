@@ -79,6 +79,48 @@ class Publication(unittest.TestCase):
         with self.assertRaises(ValueError):
             d.validate(trial[1:], True)
 
+    def test_seven_area_score_and_health_gaps(self):
+        history = original_release()
+        # Two original highs plus one eligible inpatient observation trigger review.
+        history[0]['areas']['CYB'] = dict(history[0]['areas']['CYB'], band='high', rank=95)
+        points = {'2026-10-12': [99, 90, 3, 'high'],
+                  '2026-10-19': [90, 80, 1, 'high'],
+                  '2026-10-26': [91, 85, 2, 'high'],
+                  '2026-11-02': [None, 79.99, None, None],
+                  '2026-11-09': [99, 85, 4, 'high']}
+        weeks = d.timeline(history, [], {}, d.date(2026, 12, 13), points)
+        self.assertEqual(weeks[-9]['kind'], 'No edition')
+        self.assertEqual(weeks[-9]['n'], 0)
+        first, second, third, fourth = weeks[-8:-4]
+        self.assertEqual((first['n'], set(first['high'])), (7, {'CYB', 'GEO', 'HLT'}))
+        self.assertEqual(second['n'], 6)
+        self.assertIsNone(second['cells']['LOG'])
+        self.assertEqual(second['cells']['HLT']['delta'], 1)
+        self.assertEqual(second['cells']['HLT']['run'], 2)
+        self.assertIsNone(third['cells']['HLT'])
+        self.assertEqual(fourth['cells']['HLT']['run'], 1)
+        self.assertIsNone(fourth['cells']['HLT']['delta'])
+        self.assertIsNone(weeks[-1]['cells']['HLT'])
+        self.assertNotIn('HLT', history[0]['areas'])
+
+    def test_public_score_joins_trial_without_changing_original(self):
+        trial = [dict(week='2027-02-22', areas=dict.fromkeys(d.AREAS))]
+        for key in ('FIN', 'CYB'):
+            trial[0]['areas'][key] = dict(value=12, rank=91, band='high', at='2027-03-05T18:00:00Z')
+        data = json.loads((d.SOURCE / 'monitor.json').read_bytes())
+        data['hospital']['asof'] = max('2027-03-06', data['hospital']['asof'])
+        data['hospital']['series']['inpatient']['points']['2027-02-22'] = [99, 85, 2.8, 'high']
+        html = d.render(trial=trial, feeds=data).decode()
+        weeks, areas, _, original, *_ = json.JSONDecoder().raw_decode(html.split('snapshots]=', 1)[1])[0]
+        self.assertEqual(original, trial)
+        self.assertEqual(len(original[0]['areas']), 6)
+        self.assertEqual(set(areas), set(d.PUBLIC_AREAS))
+        row = next(w for w in weeks if w['d'] == '2027-02-22')
+        self.assertEqual(set(row['high']), {'CYB', 'FIN', 'HLT'})
+        self.assertEqual(row['peak'], ['HLT'])
+        self.assertEqual(row['n'], 3)
+        self.assertIsNone(row['cells']['HLT']['at'])
+
     def test_source_inventory_and_comparison(self):
         catalog = json.loads((d.SOURCE / 'catalog.json').read_bytes())
         d.validate_catalog(catalog)

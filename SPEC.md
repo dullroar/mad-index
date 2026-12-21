@@ -1,6 +1,6 @@
 # Mutually Assured Disruption Index
 
-**Specification 0.4 · 2026-12-20 · Implemented behavior**
+**Specification 0.5 · 2026-12-21 · Implemented behavior**
 
 MAD compares weekly observations with each measure's own history. It asks
 which areas look unusual together. A percentile cannot establish the
@@ -9,14 +9,15 @@ experimental dashboard. No production v1 index has passed validation.
 
 | Product | What a reader can reproduce | Entry point |
 | --- | --- | --- |
-| T6/1 weekly dashboard | Weekly aggregates, a source directory and reviewed Friday editions | [Dashboard](dashboards/index.html) · [Design](DESIGN.md) |
+| T7/1 weekly dashboard | Weekly aggregates, a source directory and reviewed Friday editions | [Dashboard](dashboards/index.html) · [Design](DESIGN.md) |
 | MAD-experimental-2, -3 and -6 | Local editions from authorized, pinned inputs | [CLI](docs/operations/cli.md) · [Methods](methodology/) |
 | MAD-resilience-1 sample | Three disclosed domains across 49 weeks from the exploratory study | [Earlier sample](sample-dashboard.html) · [Study](docs/validation/resilience.md) |
 
 Identify the series before comparing weeks. Even the two six-area
 rosters measure different things. Never splice them or use one study's
-coverage to qualify another. This document version changes no method ID,
-data, permissions or scheduled job.
+coverage to qualify another. Version 0.5 adds Health to the public score.
+The sealed T6/1 reliability study retains its six inputs and original
+acceptance rules.
 
 ## Weekly clock and ranks
 
@@ -39,7 +40,7 @@ value, unit and coverage with the rank. Never fill a gap with the previous
 reading or a zero. A complete event list with no matching events can
 establish a real zero.
 
-## T6/1 public dashboard
+## T7/1 public dashboard
 
 ### Measures
 
@@ -51,16 +52,17 @@ establish a real zero.
 | HAZ | Unique OpenFEMA disaster numbers by declaration date | Complete listing with consistent dates across county rows |
 | GEO | Mean daily Geopolitical Risk Index | All seven days |
 | ENE | Signed percent change in EIA US on-highway diesel price from four Mondays earlier | Both prices in dollars per gallon, earlier price above $0.01 |
+| HLT | CDC NHSN national inpatient bed occupancy on Wednesday | At least 80% of hospitals reporting this measure. Assign the Sunday to Saturday report to the Monday it contains. |
 
-Network (NET) has no scored measure in T6/1. Each of the other six areas
+Network (NET) has no scored measure in T7/1. Each of the seven areas
 gets one vote. The page reports readings and counts. It does not compute
 the experimental CLI headline. See [source notes and attribution](DESIGN.md#what-each-area-measures).
 
 Use `other` below 85, `watch` from 85 to below 90 and `high` from 90.
 For example, a rank of 89.74 stays on watch. A high run ends at a gap
 or a lower band. The historical page shows changes from the preceding
-week only when both readings exist. Its rolling rank uses the previous
-156 weeks for comparison. Only the fixed rank decides the band.
+week only when both readings exist. The original six areas also have a rolling comparison over the previous
+156 weeks. Only the fixed rank decides the band.
 
 Three highs call for review. With `h` observed highs and `m` missing areas,
 the possible count runs from `h` through `h + m`. If the range straddles
@@ -78,11 +80,11 @@ denominator or high count. It ends every run. Never bridge a gap with
 a weekly change. A reviewed week with no observations still counts.
 
 The [directory](dashboard-src/catalog.json) includes the December 20 review
-and the [shipping analysis](DESIGN.md#container-shipping). Only the six weekly sources contribute to T6/1.
+and the [shipping analysis](DESIGN.md#container-shipping). Only the seven weekly sources contribute to T7/1.
 The [comparison](dashboard-src/comparison.json) displays the three
 previously published [study series](docs/validation/sample-series.json)
 in a separate table. The snapshot test verifies all 147 readings, ranks
-and bands. Never fill T6/1 cells from this table.
+and bands. Never fill T7/1 cells from this table.
 
 [Shipping](dashboard-src/shipping.json) is an independent comparison.
 Keep one complete panel per Monday week. Omit a week with multiple
@@ -97,7 +99,7 @@ A point contains the BTS date and the following percentile ranks in order.
 Require 104 or more eligible reference weeks with variation after
 excluding the observation. Subtract displayed ranks only for consecutive
 weeks. A missing snapshot breaks the comparison. Never add a shipping
-point to T6/1 coverage, high counts, streaks or Friday reliability.
+point to T7/1 coverage, high counts, streaks or Friday reliability.
 
 [Monitor updates](dashboard-src/monitor.json) contain a snapshot date,
 a source digest and derived series for each feed. Apply changed or
@@ -105,14 +107,23 @@ new BTS panels over the first release. Require the same reference
 counts and retain all published dates. Use only completed calendar
 weeks. Follow the [Health rules](DESIGN.md#health). A hospital point
 has a percentile or null and a reporting percentage or null. A tracker
-point has a jurisdiction count or null and a correction flag. Keep
-those points separate from the six areas and from Friday editions.
+point has a jurisdiction count or null and a correction flag.
+
+For inpatient occupancy also store the difference in percentage points
+from the median of the full eligible 2023–25 reference and the band
+from the unrounded occupancy rank. Exclude the observation itself
+when ranking a reference week. If the rank is missing, leave both
+additional fields null. Exclude ICU, admissions and disease counts
+from scoring. Join the inpatient point to each historical and trial
+row by Monday date. Never substitute another week. A missing point
+leaves HLT missing. A Health report alone cannot create an edition.
 
 ### Public files and trial
 
 [The builder](scripts/dashboard.py) reads [the template and data](dashboard-src/)
-and writes a self-contained [HTML page](dashboards/index.html). The weekly
-rows have a Monday `week` and six `areas`. Each area is null or contains
+and writes a self-contained [HTML page](dashboards/index.html). The original input
+rows retain a Monday `week` and six `areas`. The builder adds HLT
+to the public score. Each area is null or contains
 `value`, `rank`, `band` and UTC receipt time `at`. Historical rows also
 include `rolling`. Historical dates must increase and precede the first
 trial observation. For any approved 2025 reference observations, remove
@@ -121,6 +132,11 @@ if fewer than 104 eligible prior observations exist. Public numbers have at most
 builder checks the supplied rows and stamps the page with a digest of the
 collector files. The public inputs alone cannot reproduce the provider
 observations or the reference distributions.
+
+The public score can change when CDC revises an observation.
+Show the snapshot date separately from Friday receipts. The original
+T6/1 trial uses its six sealed observations only. No later Health
+data can change its Friday coverage or first editions.
 
 The [trial rows](dashboard-src/trial.json) start empty. Eight observation
 weeks start on 2027-02-22 through 2027-04-12. Cutoffs run from March 5
@@ -189,7 +205,7 @@ Show the maximum observed rank with ties and the count of highs.
 Concurrence is `N/A` for two domains. Otherwise three observed highs
 give `true`, even with gaps. With fewer highs a complete basket gives
 `false` and an incomplete one gives `unknown`. This differs from the
-T6/1 count range. [Trends](src/mad_index/score/trend.py) compare like
+T7/1 count range. [Trends](src/mad_index/score/trend.py) compare like
 methods, references and vintages. Report gaps to the previous comparable
 value. A four-week mean needs four consecutive comparable observations.
 

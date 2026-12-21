@@ -63,4 +63,4 @@ Set `version` to 3. Both pin maps must contain exactly `cisa_kev`, `ofr_fsi`,
 `gfz_kp`, `ioda_bgp`, `stb_rail` and `ucdp_ged`. The last three require
 `archive` mode for every supplied pin. They and GFZ are unavailable for
 `as-of` scoring. Missing inputs leave bounds and no headline. Keep this
-series separate from [T6/1](../../SPEC.md#t61-public-dashboard).
+series separate from [T7/1](../../SPEC.md#t71-public-dashboard).
