@@ -1,6 +1,6 @@
 # Mutually Assured Disruption Index
 
-**Specification 0.5 · 2026-12-21 · Implemented behavior**
+**Specification 0.6 · 2026-12-21 · Implemented behavior**
 
 MAD compares weekly observations with each measure's own history. It asks
 which areas look unusual together. A percentile cannot establish the
@@ -69,6 +69,22 @@ the possible count runs from `h` through `h + m`. If the range straddles
 three, the result is uncertain. The initial [historical release](dashboard-src/weeks.json)
 starts 2026-10-19 and ends 2026-12-13. The only gap is LOG on October 26.
 That week has one known high and at most two. No sample week reached three.
+
+### Supporting measures in 0.6
+
+Use displayed fixed ranks for descriptive summaries. Tail Stress measures
+upper-tail concentration. Double the root mean square of positive excess
+over 50 across seven areas. For this and the top-three mean substitute
+zero then 100 for gaps. Keep both bounds. Only official bands decide votes.
+Compare displayed rolling and fixed ranks. Mark band changes or absolute
+differences of at least 15 points. Mark 87.5 through 92.5 as near 90.
+
+Use adjacent readings for one- and four-week changes. Show all tied
+positive leaders. Mark a High new after four consecutive non-high readings
+and persistent with four highs in six consecutive readings including it.
+Mark three consecutive Watch-or-higher readings. Count observed weeks
+in the last 13 calendar weeks. Flag inpatient reporting in [80,83) percent
+or a weekly fall over five points. Coverage never supplies another vote.
 
 ### Calendar and source directory
 

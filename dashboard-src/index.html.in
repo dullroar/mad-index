@@ -41,7 +41,7 @@ details{margin-top:15px}summary{cursor:pointer;font-weight:600;color:#116860}cod
 <p>Later snapshots show what was reported for those weeks. They cannot establish what was available at a Friday cutoff. Network remains unscored because there is no fixed probe panel. Only reviewed Friday editions count toward the reliability test.</p>
 <p id="notice"></p><p><a href="https://github.com/dullroar/mad-index/blob/main/DESIGN.md">Read the method</a> · <a href="https://github.com/dullroar/mad-index">Source and license</a> · <a href="https://github.com/dullroar/mad-index/issues/new">GitHub Issues</a></p><p>Space weather uses <a href="https://doi.org/10.5880/Kp.0001">GFZ German Research Centre for Geosciences nowcasts</a> (<a href="https://doi.org/10.1029/2020SW002641">Matzka et al., 2021</a>), grouped into weekly hours and ranks under CC BY 4.0. News measure adapted from Dario Caldara and Matteo Iacoviello (2022), <a href="https://www.matteoiacoviello.com/gpr.htm">Measuring Geopolitical Risk</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. MAD calculates weekly means and ranks. Agency names identify the data sources. No endorsement is implied.</p></footer></div>
 <script>
-const [W,A,notice,trial,catalog,BTS,HLT,snapshots]=__DATA__, ids=Object.keys(A), $=q=>document.querySelector(q)
+const [W,A,notice,trial,catalog,BTS,HLT,snapshots,definitions]=__DATA__, ids=Object.keys(A), $=q=>document.querySelector(q)
 const titles={brief:'Weekly brief',history:'History',area:'Area detail',shipping:'Shipping','public-health':'Health',health:'Data health',sources:'Sources',comparison:'Earlier study',trial:'Schedule'}
 const editions=W.filter(w=>w.kind!=='No edition')
 const latest=editions.at(-1)
@@ -51,9 +51,9 @@ const num=(x,k)=>x.toFixed(['CYB','HAZ','Kp'].includes(k)?0:2)
 const rank=c=>c?c.p.toFixed(2):'—'
 const diff=(c,k)=>!c||c.delta===null?'No comparison':(c.delta>0?'+':'')+num(c.delta,k)+(['ENE','HLT'].includes(k)?' pp':'')
 const cls=c=>!c?'gap':c.high?'hot':c.watch?'watch':''
-const flag=c=>'<span class="flag '+cls(c)+'">'+(!c?'Missing':c.high?'High':c.watch?'Watch':'Below 85')+'</span>'
+const flag=c=>'<span class="flag '+cls(c)+'">'+(!c?'Missing':c.high?'High rank':c.watch?'Watch':'Below 85')+'</span>'
 const table=(col,body,style='')=>'<div class="panel" tabindex="0"><table class="'+style+'"><thead><tr>'+col.map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table></div>'
-const legend='<div class="legend"><span class="flag hot">High ≥ 90</span><span class="flag watch">Watch 85 to &lt;90</span> Exact ranks determine the label. Three simultaneous highs trigger review.</div>'
+const legend='<div class="legend"><span class="flag hot">High rank ≥ 90</span><span class="flag watch">Watch 85 to &lt;90</span> Exact ranks determine the label. Three simultaneous highs trigger review.</div>'
 const hero=(top,h,p,metrics=[])=>'<div class="hero"><div class="eyebrow">'+top+'</div><h1>'+h+'</h1><p>'+p+'</p><div class="metric">'+metrics.map(([v,t])=>'<div><b>'+v+'</b><small>'+t+'</small></div>').join('')+'</div></div>'
 const source=id=>'<a href="'+A[id][4]+'" target="_blank" rel="noopener noreferrer">'+A[id][2]+'</a>'
 const credit=id=>{
@@ -117,7 +117,7 @@ function showShipping(w,key,place,span){
   explanation+=' '+leaders.join(' and ')+(leaders.length===1?' has':' have')+' the highest local rank ('+pct(best)+'). Each location uses its own history.'
  }
  let html='<div class="tabs">'+Object.entries(marine).map(([id,m])=>'<a class="button '+(id===key?'active':'')+'" href="'+shippingLink(w,id,0,span)+'">'+m.title+'</a>').join('')+'</div>'
- html+=hero('Logistics · US container shipping · '+range(w),title,explanation+' '+note,
+ html+=hero('Logistics · US container shipping · '+range(w),title,explanation+' '+note+' '+interpretation(key),
   [[pct(current),'Percentile · '+locations[place]],[change(w),'Change in rank vs. last week'],[row?.[0]??'—','BTS observation date']])
  html+='<div class="filters"><label>Location<select id="location">'+options(locations)+'</select></label><label>Chart and table<select id="period">'+options({all:'All weeks',...Object.fromEntries([...new Set(W.map(t=>t.d.slice(0,4)))].map(y=>[y,y]))})+'</select></label><a class="button" href="'+shippingLink(last,key,place)+'">Latest · '+points[last.d][0]+'</a></div>'
  html+='<h2>'+locations[place]+' · Weekly percentile</h2><p class="muted">Select a bar for that week. The outline marks your selection. Grey dashes show gaps.</p>'
@@ -171,7 +171,7 @@ function showHealth(w,key,year){
  const what=hospital?(key==='icu'||key==='inpatient'?'Share of beds occupied on Wednesday.':'Weekly new admissions per 100,000 people.')+
   ' A higher rank means a higher US reading relative to 2023–25.':'Each reporting jurisdiction counts once per week. Participation and reporting dates vary. This count cannot measure national incidence.'
  const gapNote=!selected?' No entry for this week.':value(w)!=null?'':hospital?' Rank withheld. Check reporting coverage and data availability.':' No positive entries. The total is unknown.'
- let html=hero('Health · Week ending Saturday '+saturday(w),measures[key],what+gapNote,
+ let html=hero('Health · Week ending Saturday '+saturday(w),measures[key],what+gapNote+' '+interpretation(key)+(hospital?' '+interpretation('reporting'):''),
   [[display(w),metric],[detail(w),secondary],[shown.length+' / '+weeks.length,'Weeks with readings']])
  const years=Object.fromEntries([...new Set(W.map(t=>t.d.slice(0,4)))].map(y=>[y,y]))
  html+='<p class="fresh"><a href="#area/'+w.d+'/HLT">Health score · Inpatient occupancy</a> · '+(w.kind==='No edition'?'No seven-area edition':flag(w.cells.HLT))+'</p>'
@@ -280,6 +280,24 @@ function showHistory(link,w){
  update()
 }
 
+const interpretation=k=>{
+ const v=definitions[k]
+ return v.meaning+'. '+v.limit+'. '+v.example
+}
+const signed=n=>n==null?'Unavailable':(n>0?'+':'')+n.toFixed(2)
+const interval=pair=>[...new Set(pair.map(pct))].join('–')
+const guidance='High means the reading ranks at least 90 against its own history. Three highs prompt a review. Check the measure and your exposure before judging the impact.'
+function insights(w){
+ const summary=w.risers.map(k=>names[k]+' '+signed(w.cells[k].changes[0])).join(', ')
+ return '<p class="note">'+guidance+'<br>Fastest rise · '+(summary||'No comparable increase')+
+  (w.notes.length?'<br>'+w.notes.join(' · '):'')+'</p>'+
+  '<details><summary>Movement and persistence · '+w.review+'</summary><p>Descriptive only. Tail Stress (upper-tail concentration) '+interval(w.tail)+' / 100. Top-three mean '+interval(w.top)+'. Bounds use 0 and 100 for gaps. Lower ranks can still matter.</p>'+
+  table(['Area','1 week','4 weeks','Rolling − fixed','High / observed · 13 weeks','Gaps','Context'],ids.map(k=>{
+   const c=w.cells[k],f=c?.frequency
+   const notes=c?[c.near?'Near 90':'',c.sensitive?'Reference sensitive':'',c.watchRun?'Watch or higher ×3':'',c.new?'New High':'',c.persistent?'Persistent High':'',c.run?'High run '+c.run:''].filter(Boolean).join(' · '):''
+   return '<tr><th scope="row">'+names[k]+'<br>'+credit(k)+'</th>'+(c?c.changes.map(v=>'<td>'+signed(v)+(v!=null&&Math.abs(v)>=15?' · jump':'')+'</td>').join('')+'<td>'+signed(c.spread)+'</td><td>'+f.join(' / ')+'</td><td>'+(13-f[1])+'</td><td>'+notes+'</td>':'<td colspan="6">Missing</td>')+'</tr>'
+  }).join(''))+'<p>Changes are rank points. Near 90 marks 87.5–92.5 for context only. Rolling sensitivity uses displayed bands or a gap of at least 15. Ties in displayed ranks can reflect rounding. Reference tie counts are unavailable.</p></details>'
+}
 function render(){
  let [view,d,k,group,index,period]=location.hash.slice(1).split('/')
  if(!Object.hasOwn(titles,view))view='brief'
@@ -343,13 +361,13 @@ function render(){
   const heading=!w.n?'No readings available':w.high.length===1?names[w.high[0]]+' was the only observed high':w.high.length?w.high.length+' areas reached the high threshold':'No observed highs'
   const summary=w.high.length>=3?'Review this week. ':uncertain(w)?'Missing readings could change the review decision. ':'Below the three-area review threshold. '
   const readings=w.high.map(id=>id==='HLT'?'Health · Inpatient occupancy ranked '+rank(w.cells[id]):names[id]+' · '+num(w.cells[id].x,id)+' '+A[id][1]).join(' / ')
-  html=noEdition?hero(label,'No published edition',missing):hero(label,heading,summary+readings,[[w.n+' / '+ids.length,'Areas reporting'],[bounds(w),'Possible high count'],[rank(w.cells[peak]),peak?'Peak · '+w.peak.map(id=>names[id]).join(' & '):'Peak rank']])
+  html=noEdition?hero(label,'No published edition',missing):hero(label,heading,summary+readings,[[w.n+' / '+ids.length,'Areas reporting'],[w.high.length,'High rank'],[w.watch.length,'Watch'],[bounds(w),'Possible high count'],[rank(w.cells[peak]),peak?'Peak · '+w.peak.map(id=>names[id]).join(' & '):'Peak rank']])
   html+='<p class="fresh">Latest published week ends <a href="'+link('brief',latest)+'">'+latest.end+'</a> · Calendar through '+W.at(-1).end+' · <a href="'+link('trial')+'">Collection schedule</a> · <a href="'+shippingLink(lastMarine('waiting'))+'">Latest shipping analysis</a> · <a href="'+sourceLink('inpatient')+'">Latest Health analysis</a> · '+shipping+'</p>'
   if(!noEdition){
-   html+='<h2>What changed this week</h2><p class="muted">Select an area or a trend bar for the measurement, source and comparisons.</p>'
+   html+=insights(w)+'<h2>What changed this week</h2><p class="muted">Select an area or a trend bar for the measurement, source and comparisons.</p>'
    html+=table(['Area','Reading','Weekly change','Last 8 weeks','Rank','Status'],ids.slice().sort((l,r)=>(w.cells[r]?.p??-1)-(w.cells[l]?.p??-1)).map(id=>{
     const x=w.cells[id]
-    return '<tr><th scope="row">'+areaLink(id)+'<br>'+credit(id)+'</th><td>'+(x?num(x.x,id)+' <small>'+A[id][1]+'</small>':'—')+'</td><td>'+diff(x,id)+'</td><td>'+trend(id)+'</td><td><b>'+rank(x)+'</b></td><td>'+flag(x)+'</td></tr>'
+    return '<tr><th scope="row"><span title="'+interpretation(id)+'">'+areaLink(id)+'</span><br>'+credit(id)+'</th><td>'+(x?num(x.x,id)+' <small>'+A[id][1]+'</small>':'—')+'</td><td>'+diff(x,id)+'</td><td>'+trend(id)+'</td><td><b>'+rank(x)+'</b></td><td>'+flag(x)+'</td></tr>'
    }).join(''),'brief')
    html+=legend+gap(w)+'<p class="muted">Changes compare consecutive weeks. Energy and Health changes use percentage points (pp).</p>'
   }
@@ -358,7 +376,7 @@ function render(){
   html+='<p class="note"><b>Beyond the seven readings</b> · '+shipping+' include port calls, time at berth and maritime passages. Only US rail dwell counts toward Logistics. <a href="'+link('sources')+'">Explore all '+catalog.length+' sources →</a></p>'+earlier
  }else if(view==='area'){
   html='<div class="tabs">'+ids.map(id=>'<a href="'+link('area',w,id)+'" class="button '+(id===k?'active':'')+'">'+names[id]+'</a>').join('')+'</div>'
-  html+=hero(label,a[0],noEdition?missing:a[3],noEdition?[]:[[c?num(c.x,k):'Missing',a[1]],[rank(c),'Fixed rank'],[diff(c,k),'Weekly change'],[c?c.run:'—','Consecutive high weeks']])
+  html+=hero(label,a[0],noEdition?missing:a[3]+' '+interpretation(k),noEdition?[]:[[c?num(c.x,k):'Missing',a[1]],[rank(c),'Fixed rank'],[diff(c,k),'Weekly change'],[c?c.run:'—','Consecutive high weeks']])
   html+=(k==='LOG'&&!noEdition&&!c?gap(w):'')+'<p class="note">'+source(k)+(k==='HLT'?' · Snapshot '+snapshots.hospital:c?' · Retrieved '+receipt(c)+' UTC':'')+' · '+related(k)+(k==='LOG'?' · '+shipping:'')+'</p>'
   if(k==='LOG')html+=shippingSummary(w)
   if(k==='HLT'){

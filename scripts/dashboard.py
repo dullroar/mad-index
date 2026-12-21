@@ -117,6 +117,74 @@ def validate_catalog(entries):
         raise ValueError('weekly roster changed')
 
 
+def validate_definitions(definitions):
+    context = {'waiting', 'anchored', 'capacity', 'icu', 'covid', 'flu', 'rsv',
+               *monitor.TRACKER, 'Kp', 'reporting'}
+    if set(definitions) != set(PUBLIC_AREAS) | context:
+        raise ValueError('definition roster')
+    for key, item in definitions.items():
+        role = 'vote' if key in PUBLIC_AREAS else 'quality' if key == 'reporting' else 'context'
+        tail = ('neither' if key in ('capacity', *monitor.TRACKER) else 'lower' if key == 'reporting'
+                else 'either' if key == 'ENE' else 'upper')
+        if (set(item) != {'unit', 'window', 'meaning', 'limit', 'example', 'tail', 'role', 'reference'}
+                or not all(map(safe_text, item.values())) or item['role'] != role or item['tail'] != tail):
+            raise ValueError('invalid interpretation')
+
+
+def weekly_summary(weeks, w, point, previous_point):
+    cells = w['cells']
+    ranks = []
+    movement = {}
+    for key, c in cells.items():
+        if not c:
+            continue
+        ranks.append(c['p'])
+        prior = [t['cells'][key] for t in weeks[-12:]]
+        run = []
+        for old in reversed(prior):
+            if not old:
+                break
+            run.append(old)
+        c['changes'] = [round(c['p'] - run[n-1]['p'], 2) if len(run) >= n else None for n in (1, 4)]
+        if c['changes'][0] is not None and c['changes'][0] > 0:
+            movement[key] = c['changes'][0]
+        c['watchRun'] = len(run) >= 2 and all(x['high'] or x['watch'] for x in [c, *run[:2]])
+        c['new'] = c['high'] and len(run) >= 4 and not any(x['high'] for x in run[:4])
+        c['persistent'] = c['high'] and len(run) >= 5 and sum(x['high'] for x in run[:5]) >= 3
+        observed = [x for x in [*prior, c] if x]
+        c['frequency'] = [sum(x['high'] for x in observed), len(observed)]
+        r = c['rolling']
+        c['spread'] = None if r is None else round(r - c['p'], 2)
+        c['sensitive'] = r is not None and (abs(c['spread']) >= 15 or
+            (r >= 90, 85 <= r < 90) != (c['high'], c['watch']))
+        c['near'] = 87.5 <= c['p'] <= 92.5
+    h = len(w['high'])
+    m = 7 - len(ranks)
+    total = sum(max(0, p - 50)**2 for p in ranks)
+    coverage = point[1] if point else None
+    old = previous_point[1] if previous_point else None
+    notes = []
+    if coverage is None:
+        notes.append('Hospital report pending or unavailable')
+    elif coverage < 80:
+        notes.append('Hospital reporting below 80% · vote withheld')
+    elif coverage < 83:
+        notes.append('Hospital reporting close to 80%')
+    if old is not None and coverage is not None and round(old - coverage, 2) > 5:
+        notes.append('Reporting fell more than five points')
+    for i in range(7):
+        day = date.fromisoformat(w['d']) + timedelta(days=i)
+        if (day.month, day.day) in {(1, 1), (7, 4), (12, 25)} or (
+                day.month == 11 and day.weekday() == 3 and 22 <= day.day <= 28):
+            notes.append('US holiday week · timing alone cannot establish cause')
+    w.update(watch=[k for k, c in cells.items() if c and c['watch']], bounds=[h, h+m],
+             review='Review' if h >= 3 else 'Uncertain' if h+m >= 3 else 'Below threshold',
+             tail=[round(2 * math.sqrt((total + fill*m)/7), 2) for fill in (0, 2500)],
+             top=[round(sum(sorted(ranks + [fill]*m)[-3:])/3, 2) for fill in (0, 100)],
+             risers=[k for k, v in movement.items() if v == max(movement.values())],
+             reporting=coverage, notes=notes)
+
+
 def timeline(history, trial, comparison, through, inpatient=None):
     """One record per Monday. No edition differs from a reviewed gap."""
     by_date = {row['week']: row['areas'] for row in history + trial}
@@ -135,7 +203,7 @@ def timeline(history, trial, comparison, through, inpatient=None):
             # Join by week, never by latest release. No invented Friday receipt.
             point = (inpatient or {}).get(key)
             health = None
-            if point and point[0] is not None:
+            if point and point[0] is not None and (point[1] or 0) >= 80:
                 rank, _, deviation, band = point
                 health = dict(value=deviation, rank=rank, band=band, at=None)
             row = dict(row, HLT=health)
@@ -159,9 +227,12 @@ def timeline(history, trial, comparison, through, inpatient=None):
                                run=streak[area], delta=round(obs['value'] - old['value'], 2) if old else None)
         previous = row or {}
         ranks = {k: v['p'] for k, v in cells.items() if v}
-        weeks.append(dict(d=key, end=str(d + timedelta(days=6)), cells=cells, high=high,
+        w = dict(d=key, end=str(d + timedelta(days=6)), cells=cells, high=high,
                           kind=kind, comparison=comparison.get(key), n=len(ranks),
-                          peak=[k for k, p in ranks.items() if p == max(ranks.values())]))
+                          peak=[k for k, p in ranks.items() if p == max(ranks.values())])
+        if row is not None:
+            weekly_summary(weeks, w, point, (inpatient or {}).get(str(d - timedelta(days=7))))
+        weeks.append(w)
     return weeks
 
 
@@ -196,12 +267,13 @@ def render(source=SOURCE, version=None, trial=None, feeds=None):
     validate(data)
     validate(trial, True)
     areas = meta['areas']
-    if set(areas) != set(PUBLIC_AREAS) or set(meta) != {'areas', 'notice', 'through'}:
+    if set(areas) != set(PUBLIC_AREAS) or set(meta) != {'areas', 'notice', 'through', 'definitions'}:
         raise ValueError('metadata scope')
     for key, info in areas.items():
         if len(info) != 6 or not info[4].startswith('https://') or any(
                 c in str(info[:5]) for c in '<>"'):
             raise ValueError('invalid source')
+    validate_definitions(meta['definitions'])
     catalog = load('catalog')
     validate_catalog(catalog)
     comparison = load('comparison')
@@ -229,7 +301,7 @@ def render(source=SOURCE, version=None, trial=None, feeds=None):
     inpatient = health['hospital']['inpatient']
     areas['HLT'][5] = inpatient['reference']
     weeks = timeline(data, trial, comparison, through, inpatient['points'])
-    payload = json.dumps([weeks, areas, meta['notice'], trial, catalog, shipping, health, dates], ensure_ascii=False,
+    payload = json.dumps([weeks, areas, meta['notice'], trial, catalog, shipping, health, dates, meta['definitions']], ensure_ascii=False,
                          separators=(',', ':')).replace('<', r'\u003c')
     page = (source / 'index.html.in').read_text(encoding='utf-8')
     if page.count('__DATA__') != 1 or page.count('__VERSION__') != 1:

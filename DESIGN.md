@@ -21,8 +21,9 @@ a service outage.
 ## What each area measures
 
 Each observation runs from Monday through Sunday in UTC unless the
-source uses the reporting period below. A higher reading has the same
-direction in every row.
+source uses the reporting period below. A higher reading cannot reduce its rank against the same
+reference. Harm depends on the measure and exposure. Diesel fell 13.73%
+over four weeks on December 7. Its zero rank does not imply safety.
 
 | Area | Measurement and source | What to keep in mind |
 | --- | --- | --- |
