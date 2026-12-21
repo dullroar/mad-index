@@ -154,3 +154,10 @@ review, eligible T7/1 reference, snapshot digest and receipt timing.
 Label receipts after cutoff as reconstructed. Keep prior releases,
 show the current Health snapshot separately and leave trial.json intact.
 No Interim input is approved yet.
+
+## Provisional data
+
+Keep daily.json empty on main. Only a validated separate payload can
+supply the combined Pages build. Never copy that payload into a weekly
+PR or the website mirror. Verify freshness in run history as well as
+the published observation window. No hosted route is approved.

@@ -11,11 +11,12 @@ from xml.etree import ElementTree as ET
 from pathlib import Path
 
 if __package__:
-    from . import dashboard_monitor as monitor, dashboard_slices as slices, dashboard_reference as reference
+    from . import dashboard_monitor as monitor, dashboard_slices as slices, dashboard_reference as reference, dashboard_daily as daily
 else:
     import dashboard_monitor as monitor
     import dashboard_slices as slices
     import dashboard_reference as reference
+    import dashboard_daily as daily
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'dashboard-src'
@@ -379,11 +380,11 @@ def brief(week, prior, meta, catalog, snapshot):
     return doc
 
 
-def atom(briefs):
+def atom(briefs, pulse):
     root = ET.Element('feed', xmlns='http://www.w3.org/2005/Atom')
     ET.SubElement(root, 'id').text = URL
     ET.SubElement(root, 'title').text = 'MAD weekly review'
-    ET.SubElement(root, 'updated').text = max(b['updated'] for b in briefs)
+    ET.SubElement(root, 'updated').text = max([b['updated'] for b in briefs]+[r['reviewed'] for r in pulse['items']])
     ET.SubElement(ET.SubElement(root, 'author'), 'name').text = 'MAD Index'
     ET.SubElement(root, 'link', rel='self', href=URL+'feed.xml')
     for doc in reversed(briefs):
@@ -394,6 +395,14 @@ def atom(briefs):
         ET.SubElement(item, 'title').text = f"{doc['kind']} · {doc['d']} · {doc['review']}"
         ET.SubElement(item, 'updated').text = doc['updated']
         ET.SubElement(item, 'content', type='text').text = json.dumps(doc, ensure_ascii=False, separators=(',', ':'))
+    for row in reversed(pulse['items']):
+        item = ET.SubElement(root, 'entry')
+        url = URL+'#daily'
+        ET.SubElement(item, 'id').text = '/'.join([url,row['series'],row['through'],row['method'],row['initial']])
+        ET.SubElement(item, 'link', href=url)
+        ET.SubElement(item, 'title').text = f"Provisional · {row['series']} · {row['through']} · {row['state']}"
+        ET.SubElement(item, 'updated').text = row['reviewed']
+        ET.SubElement(item, 'content', type='text').text = json.dumps(row,ensure_ascii=False)
     return ET.tostring(root, encoding='utf-8', xml_declaration=True) + b'\n'
 
 
@@ -401,10 +410,14 @@ def render(*args, **kwargs):
     return build(*args, **kwargs)['index.html']
 
 
-def build(source=SOURCE, version=None, trial=None, feeds=None, interim=None):
+def build(source=SOURCE, version=None, trial=None, feeds=None, interim=None, daily_rows=None, revisions=None):
     def load(name):
         return json.loads((source / (name + '.json')).read_text(encoding='utf-8'))
 
+    if load('daily') != []:
+        raise ValueError('main daily history must remain empty')
+    items = daily.project([] if daily_rows is None else daily_rows)
+    pulse = dict(schema='mad-pulse/1', provisional=True, items=items, revisions=revisions)
     data, meta = load('weeks'), load('sources')
     if trial is None:
         trial = load('trial')
@@ -465,14 +478,15 @@ def build(source=SOURCE, version=None, trial=None, feeds=None, interim=None):
             # Share definitions and cells in HTML. Keep each standalone feed item complete.
             w['brief'] = {k:v for k,v in doc.items() if k not in ('areas', 'notice', 'releases')}
             w['status'] = {k:a['status'] for k,a in doc['areas'].items()}
-    payload = json.dumps([weeks, areas, meta['notice'], trial, catalog, shipping, health, dates, meta['definitions'], context, summaries], ensure_ascii=False,
+    payload = json.dumps([weeks, areas, meta['notice'], trial, catalog, shipping, health, dates, meta['definitions'], context, summaries, pulse], ensure_ascii=False,
                          separators=(',', ':')).replace('<', r'\u003c')
     page = (source / 'index.html.in').read_text(encoding='utf-8')
     if page.count('__DATA__') != 1 or page.count('__VERSION__') != 1:
         raise ValueError('template mismatch')
     html = page.replace('__VERSION__', version or collector_id()).replace('__DATA__', payload).encode()
-    outputs = {'index.html': html, 'latest.json': (json.dumps(briefs[-1], ensure_ascii=False, indent=2)+'\n').encode(),
-               'feed.xml': atom(briefs)}
+    latest_doc = dict(schema='mad-brief/2',weekly=briefs[-1],daily=pulse)
+    outputs = {'index.html': html, 'latest.json': (json.dumps(latest_doc, ensure_ascii=False, indent=2)+'\n').encode(),
+               'feed.xml': atom(briefs,pulse)}
     if any(not 0 < len(v) < MAX_BYTES for v in outputs.values()):
         raise ValueError('dashboard output size')
     return outputs

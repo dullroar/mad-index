@@ -1,6 +1,6 @@
 ---
 id: 09-pulse
-status: pending
+status: done
 depends_on: [08-qualification]
 touches:
   - scripts/dashboard.py
@@ -22,7 +22,7 @@ lane: none
 gate: "PYTHONPATH=tests python3 -m unittest -v test_dashboard_daily test_dashboard_public test_dashboard_exports && python3 scripts/dashboard.py --check && python3 scripts/check_context.py"
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "2026-12-21 · Ran the exact command in gate above. Exit 0. Weekly results invariant under synthetic daily events and corrections."
 ---
 
 # Build the provisional daily view and measure source freshness
@@ -54,4 +54,4 @@ existing tests. Record the gate, date and result before marking done.
 
 ## Resume notes
 
-No work has started.
+See the committed changes and gate evidence above.

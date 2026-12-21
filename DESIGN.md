@@ -265,3 +265,10 @@ review, eligible T7/1 reference, snapshot digest and receipt timing.
 Label receipts after cutoff as reconstructed. Keep prior releases,
 show the current Health snapshot separately and leave trial.json intact.
 No Interim input is approved yet.
+
+## Daily Pulse
+
+Read the provisional banner, age, coverage and last good date together.
+A clock before the last check or after expiry cannot confirm an alert.
+An offline copy cannot know a later job outcome. Daily windows can
+overlap. A partial week cannot establish a complete weekly rank.

@@ -305,3 +305,14 @@ No Interim input is approved yet.
 The [Phase 1 review](docs/validation/erm-results.md) records actual
 coverage and withheld results. The first Interim cutoff is December 25,
 2026. Only the eight historical editions are available at this review.
+
+## Provisional output
+
+latest.json now carries a mad-brief/2 envelope with weekly (mad-weekly/1)
+and daily (mad-pulse/1). Weekly items remain separate. A daily ID binds
+series, window end, method and initial vintage. Append corrections.
+Keep 30 calendar days. Compare complete windows one and seven days
+apart. Daily ranks require variation and at least 104 eligible Monday
+weeks entirely within the reference. Separate daily and seven-day pools.
+Use 95 only for an approved upper crossing. A gap leaves onset unknown.
+No daily item contributes a weekly vote.

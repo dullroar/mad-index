@@ -13,7 +13,10 @@ class Exports(unittest.TestCase):
         files = d.build()
         self.assertEqual(files,d.build())
         atom = ET.fromstring(files['feed.xml'])
-        latest = json.loads(files['latest.json'])
+        envelope = json.loads(files['latest.json'])
+        self.assertEqual(envelope['schema'], 'mad-brief/2')
+        self.assertEqual(envelope['daily']['items'], [])
+        latest = envelope['weekly']
         self.assertEqual(json.loads(atom.findtext('{*}entry/{*}content')),latest)
         self.assertEqual(len(atom.findall('{*}entry')),8)
         self.assertEqual(latest['d'],'2026-12-07')
