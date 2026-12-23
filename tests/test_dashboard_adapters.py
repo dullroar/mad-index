@@ -1,3 +1,4 @@
+from contextlib import redirect_stdout
 from datetime import date, datetime, timezone
 from hashlib import sha256
 import io
@@ -37,13 +38,17 @@ class Adapters(TestCase):
         old=json.loads((d.SOURCE/'monitor.json').read_bytes())
         read=Mock(side_effect=[b'{}',b'changed',b'{"licenseId":"USGOV_WORKS"}',b'example'])
         failures={}
-        with patch.object(m,'project',return_value=old['shipping']['series']),patch.object(
-                m.Path,'write_bytes',side_effect=AssertionError):
+        with (
+            redirect_stdout(io.StringIO()) as log,
+            patch.object(m, 'project', return_value=old['shipping']['series']),
+            patch.object(m.Path, 'write_bytes', side_effect=AssertionError),
+        ):
             new,errors=m.collect(old,datetime.now(timezone.utc),None,read,
                                  authorized=set(m.FEEDS),failures=failures)
         self.assertEqual(old,new)
         self.assertEqual(errors,['hospital','tracker'])
         self.assertEqual(set(failures.values()),{'permission'})
+        self.assertIn('Weekly tracker failed during permission', log.getvalue())
         self.assertEqual(read.call_count,4)
 
     def test_kev(self):

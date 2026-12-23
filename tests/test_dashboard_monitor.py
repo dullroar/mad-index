@@ -28,6 +28,21 @@ def tracker_rows(*rows):
 
 
 class Monitor(unittest.TestCase):
+    def test_cdc_measles_reports_share_the_weekly_jurisdiction_count(self):
+        cdc = dict(data_source='CDC_MEASLES')
+        raw = tracker_rows({}, cdc, dict(cdc, reporting_jurisdiction='IA'),
+                           dict(cdc, reporting_jurisdiction='WA', count=-1),
+                           dict(cdc, reporting_jurisdiction='OR', current_upload_timestamp='20250111-101112'))
+        self.assertEqual(m.tracker(raw, m.bts.START)['measles'], {'2025-01-06': [2, True]})
+        for bad in (
+            dict(data_source='unknown'), dict(cdc, date_type='jurisdiction date hierarchy'),
+            dict(cdc, confirmation_status='confirmed and probable'), dict(cdc, outcome='deaths'),
+            dict(cdc, disease_name='pertussis', confirmation_status='confirmed and probable'),
+            dict(cdc, disease_name='meningococcus', confirmation_status='confirmed and probable'),
+        ):
+            with self.subTest(row=bad), self.assertRaises(ValueError):
+                m.tracker(tracker_rows({}, bad), m.bts.START)
+
     def test_jurisdictions(self):
         raw = tracker_rows({}, dict(age_group='5-9'), dict(reporting_jurisdiction='IA', count=-1),
                            dict(reporting_jurisdiction='ID', time_unit='month'),

@@ -102,7 +102,12 @@ python scripts/dashboard_monitor.py /path/to/monitor-archive
 The [collector](../scripts/dashboard_monitor.py) rebuilds the comparisons
 for complete weeks. Keep the first BTS release for replay. Check revisions
 in the proposed monitor file. Review missing dates, source changes or
-license failures in Actions. A terms failure blocks the proposal.
+license failures in Actions. Check the warnings in `collect` for the
+feed, stage and error type or HTTP status. A terms failure blocks the proposal.
+On `UnexpectedTrackerSource`, check the source labels and case definitions
+in the approved Tracker file. On December 23, 2026, the file included
+`CDC_MEASLES` before the [data dictionary](https://github.com/USDiseaseTracker/USDT/blob/main/data/data_dictionary.csv)
+listed it. Use the [reviewed rules](../DESIGN.md#health).
 Keep the last reviewed data for a failed source. Other valid updates can still go to review. Unchanged
 results keep their snapshot date.
 

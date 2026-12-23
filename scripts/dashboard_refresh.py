@@ -270,7 +270,12 @@ def run(action, env):
         else:
             monitor, changed, failed = collect_weekly(api, main, datetime.now(timezone.utc))
             payload = encode(monitor, sort_keys=False)
-            print('Weekly comparison changed' if changed else 'No weekly change')
+            if changed:
+                print('Weekly comparison changed')
+            elif failed:
+                print('Weekly check incomplete. No changes to propose.')
+            else:
+                print('No weekly change')
             output('failed', str(failed).lower())
             output('changed', str(changed).lower())
             if changed and mode == 'review':

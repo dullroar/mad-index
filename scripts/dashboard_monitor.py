@@ -13,6 +13,7 @@ import math
 from pathlib import Path
 import re
 from statistics import median
+from urllib.error import HTTPError
 from urllib.request import urlopen
 
 if __package__:
@@ -90,6 +91,10 @@ def csv_rows(raw):
     return csv.DictReader(io.StringIO(raw.decode('utf-8-sig')))
 
 
+class UnexpectedTrackerSource(ValueError):
+    """Identify a source change in Actions without logging the provider's value."""
+
+
 def tracker(raw, last):
     groups = {key: {} for key in TRACKER}
     corrections = set()
@@ -101,8 +106,14 @@ def tracker(raw, last):
         end = date.fromisoformat(r['report_period_end'])
         week = monday(end)
         expected = 'confirmed' if key == 'measles' else 'confirmed and probable'
+        source = r['data_source']
+        if source == 'CDC_MEASLES':
+            if key != 'measles' or r['date_type'] != 'cccd':
+                raise UnexpectedTrackerSource('unexpected CDC measles definition')
+        elif source not in ('USDT', 'NNDSS'):
+            raise UnexpectedTrackerSource('unexpected tracker source')
         if (r['time_unit'] != 'week' or key not in groups or r['outcome'] != 'cases'
-                or r['data_source'] not in ('USDT', 'NNDSS') or r['confirmation_status'] != expected
+                or r['confirmation_status'] != expected
                 or r['date_type'] not in ('cccd', 'jurisdiction date hierarchy')
                 or date.fromisoformat(r['report_period_start']) != end - timedelta(days=6)
                 or not re.fullmatch('[A-Z]{2}|NYC', region)):
@@ -220,7 +231,7 @@ def collect(old, now, archive, read=fetch, *, authorized=(), failures=None):
                     raise ValueError('review USDT license')
             elif json.loads(license_info)['licenseId'] != 'USGOV_WORKS':
                 raise ValueError('review government source')
-            stage = 'content'
+            stage = 'download'
             raw = read(url)
             digest = sha256(raw).hexdigest()
             if archive is not None:
@@ -231,8 +242,10 @@ def collect(old, now, archive, read=fetch, *, authorized=(), failures=None):
                     raise ValueError('archive mismatch')
                 with (archive / 'receipts.jsonl').open('a', encoding='utf-8') as log:
                     print(json.dumps(dict(checked=now.isoformat(), url=url, sha256=digest)), file=log)
+            stage = 'projection'
             series = project(name, raw, today)
             if name in old:
+                stage = 'history'
                 prior = old[name]['series']
                 if prior == series:
                     continue
@@ -248,11 +261,15 @@ def collect(old, now, archive, read=fetch, *, authorized=(), failures=None):
                         raise ValueError('lost published dates')
             candidate = dict(asof=str(today), sha256=digest, series=series)
             if old:
+                stage = 'validation'
                 validate({**result, name: candidate})
             result[name] = candidate
         except (OSError, ValueError, TypeError, KeyError, IndexError, csv.Error) as exc:
             if failures is not None:
                 failures[name] = stage
+                # Provider messages can contain raw data, URLs or workflow commands.
+                reason = f'HTTP {exc.code:d}' if isinstance(exc, HTTPError) else type(exc).__name__
+                print(f'::warning::Weekly {name} failed during {stage} ({reason}). Kept reviewed data.')
             if archive is not None:
                 print('Review feed', name, type(exc).__name__)
             errors.append(name)
