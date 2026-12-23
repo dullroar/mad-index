@@ -1256,7 +1256,7 @@
     "license": "MIT",
     "evidence": "https://github.com/USDiseaseTracker/USDT/blob/main/LICENSE",
     "reviewed": "2026-12-21",
-    "upstream": "Jurisdictions and CDC NNDSS",
+    "upstream": "Jurisdictions, CDC NNDSS and CDC measles reports",
     "use": "Reviewed historical context"
   },
   {

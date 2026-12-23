@@ -1,16 +1,20 @@
 """Hosted boundaries with in-memory providers and data refs."""
 
 from base64 import b64encode
+from contextlib import redirect_stdout
 from datetime import datetime, timezone
 from hashlib import sha256
+import io
 import json
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
+from urllib.error import HTTPError
 
 from scripts import dashboard_refresh as r, dashboard as d, dashboard_publish as pub
 from test_dashboard_daily import sample, SPEC
+from test_dashboard_monitor import tracker_rows
 
 MAIN = 'a' * 40
 BASE = 'b' * 40
@@ -229,18 +233,40 @@ class Refresh(unittest.TestCase):
                 self.assertEqual(set(files), pub.PUBLIC | {pub.MONITOR})
                 self.assertEqual(self.api.writes, [])
 
+    def test_weekly_unknown_source_reports_failure_without_a_proposal(self):
+        env = dict(GITHUB_REPOSITORY=pub.MAD, GITHUB_REF='refs/heads/main', GITHUB_SHA=MAIN,
+                   GITHUB_EVENT_NAME='schedule', MAD_WEEKLY='review')
+        raw = tracker_rows(dict(data_source='private-response'))
+        log = io.StringIO()
+        with (
+            patch.object(r, 'Remote', return_value=self.api),
+            patch.object(r, 'MONITORS', {'tracker'}),
+            patch.object(d.daily, 'Reader', return_value=Mock(side_effect=[b'license', raw])),
+            patch.object(d.monitor, 'sha256', return_value=Mock(hexdigest=Mock(
+                return_value='a47f60379efa047547438c3735978b345f78152981dcb2465e054136d57dad07'))),
+            patch.object(r, 'output') as out,
+            redirect_stdout(log),
+        ):
+            r.run('monitor', env)
+        self.assertIn('Weekly tracker failed during projection (UnexpectedTrackerSource)', log.getvalue())
+        self.assertIn('Weekly check incomplete', log.getvalue())
+        self.assertNotIn('private-response', log.getvalue())
+        self.assertEqual([entry.args for entry in out.call_args_list],
+                         [('failed', 'true'), ('changed', 'false')])
+        self.api.propose.assert_not_called()
+
     def test_weekly_source_budgets_and_last_good_series(self):
         feeds = json.loads((d.SOURCE / 'monitor.json').read_bytes())
         now = NOW.replace(day=28)
         terms = b'{"licenseId":"USGOV_WORKS"}'
         denied = [Mock(return_value=b'changed') for _ in d.monitor.FEEDS]
-        with patch.object(d.daily, 'Reader', side_effect=denied):
+        with patch.object(d.daily, 'Reader', side_effect=denied), redirect_stdout(io.StringIO()):
             with self.assertRaises(PermissionError):
                 r.collect_weekly(self.api, MAIN, now)
             for reader, (license_url, _) in zip(denied, d.monitor.FEEDS.values(), strict=True):
                 reader.assert_called_once_with(license_url)
         hospital = Mock(side_effect=[terms, b'private-response'])
-        tracker = Mock(side_effect=[b'license', OSError()])
+        tracker = Mock(side_effect=[b'license', HTTPError('private-url', 503, 'private-reason', {}, None)])
         shipping = Mock(side_effect=[terms, b'shipping'])
         panels = json.loads(json.dumps(feeds['shipping']['series']))
         panels['capacity']['2025-01-06'] = ['2025-01-07', 56.72]
@@ -248,9 +274,13 @@ class Refresh(unittest.TestCase):
             patch.object(d.daily, 'Reader', side_effect=[hospital, tracker, shipping]) as factory,
             patch.object(d.monitor, 'sha256', return_value=Mock(hexdigest=Mock(
                 return_value='a47f60379efa047547438c3735978b345f78152981dcb2465e054136d57dad07'))),
-            patch.object(d.monitor, 'project', side_effect=[ValueError(), panels]),
+            patch.object(d.monitor, 'project', side_effect=[ValueError('private-response'), panels]),
+            redirect_stdout(io.StringIO()) as log,
         ):
             proposed, changed, failed = r.collect_weekly(self.api, MAIN, now)
+            self.assertIn('Weekly hospital failed during projection (ValueError)', log.getvalue())
+            self.assertIn('Weekly tracker failed during download (HTTP 503)', log.getvalue())
+            self.assertNotIn('private-', log.getvalue())
             self.assertTrue(changed and failed)
             self.assertEqual(proposed['tracker'], feeds['tracker'])
             self.assertEqual(proposed['hospital'], feeds['hospital'])

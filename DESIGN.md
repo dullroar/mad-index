@@ -207,7 +207,12 @@ Include probable cases for pertussis and invasive meningococcal disease.
 Use only uploads after the reporting week. Flag negative corrections
 separately. Leave a gap when no positive entry is available.
 
-Direct reports and CDC NNDSS reports can use different dates. Missing
+The Tracker file includes direct reports and CDC NNDSS reports.
+It also uses `CDC_MEASLES` for confirmed measles cases with date type
+`cccd`. Count a jurisdiction once even if several sources report it
+for the same disease and week. Reject other source labels.
+
+Reports can use different dates. Missing
 jurisdictions, reporting delays and corrections change the count. It
 cannot tell us how many people became ill. WHO and ECDC notices are
 separate links. Check the original authority before treating reports
