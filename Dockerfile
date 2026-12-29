@@ -1,7 +1,7 @@
 # Ubuntu environment for this project.
 # Build: docker build -t mad-index .
 # Run:   docker run --rm -it -v "$PWD":/work mad-index
-FROM ubuntu:24.04
+FROM ubuntu:26.04
 
 ENV DEBIAN_FRONTEND=noninteractive
 
