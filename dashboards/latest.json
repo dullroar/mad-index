@@ -6,27 +6,26 @@
     "kind": "Historical",
     "n": 7,
     "high": [
-      "CYB",
+      "CYB"
+    ],
+    "watch": [
       "HLT"
     ],
-    "watch": [],
     "bounds": [
-      2,
-      2
+      1,
+      1
     ],
     "review": "Below threshold",
     "tail": [
-      48.7,
-      48.7
+      47.59,
+      47.59
     ],
     "top": [
-      81.88,
-      81.88
+      81.11,
+      81.11
     ],
-    "notes": [
-      "Hospital reporting close to 80%"
-    ],
-    "reporting": 80.04,
+    "notes": [],
+    "reporting": 84.11,
     "risers": [
       "CYB"
     ],
@@ -56,7 +55,7 @@
         8
       ],
       "HLT": [
-        1,
+        0,
         8
       ]
     },
@@ -67,7 +66,7 @@
     "limits": "Experimental. Gaps widen bounds. Later snapshots can revise scores. No loss forecast.",
     "checklist": "Check common causes, threshold proximity, persistence, regions and independent official reports. Prepare a leadership message. Record owner role and decision time UTC privately.",
     "notice": "This product uses the Federal Emergency Management Agency’s OpenFEMA API, but is not endorsed by FEMA. The Federal Government or FEMA cannot vouch for the data or analyses derived from these data after the data have been retrieved from the Agency's website(s). Source: CDC. The original NHSN data are available free at https://data.cdc.gov/d/ua7e-t2fy. MAD calculates the comparisons. Use of CDC data and links does not imply endorsement by CDC, ATSDR, HHS or the U.S. Government.",
-    "hospital_snapshot": "2026-12-21",
+    "hospital_snapshot": "2026-12-30",
     "cutoff": null,
     "areas": {
       "FIN": {
@@ -312,30 +311,30 @@
       },
       "HLT": {
         "reading": {
-          "x": 2.53,
-          "p": 91.47,
+          "x": 2.41,
+          "p": 89.15,
           "rolling": null,
           "at": null,
-          "high": true,
-          "watch": false,
-          "run": 1,
-          "delta": 0.27,
+          "high": false,
+          "watch": true,
+          "run": 0,
+          "delta": 0.18,
           "changes": [
-            2.32,
-            23.25
+            0.0,
+            20.93
           ],
           "watchRun": false,
-          "new": true,
+          "new": false,
           "persistent": false,
           "frequency": [
-            1,
+            0,
             8
           ],
           "spread": null,
           "sensitive": false,
           "near": true
         },
-        "status": "First crossing",
+        "status": "Below High",
         "definition": {
           "unit": "pp vs. median occupancy",
           "window": "Wednesday",
@@ -352,8 +351,8 @@
       }
     },
     "gaps": [],
-    "updated": "2026-12-21T00:00:00Z",
-    "revision": "4a17eee7f8cdfa4fe279598bf9fa8a0a35096104f7fe88f9327882a4b44f2ee8"
+    "updated": "2026-12-30T00:00:00Z",
+    "revision": "35bf40780988f0c9136e81f431017e0a2d07882ab0a717b5295b1dc1358babcf"
   },
   "daily": {
     "schema": "mad-pulse/1",
