@@ -5,15 +5,20 @@ gist: "Read me when: you change a measure, replay an edition or refresh either d
 # Choose the correct series
 
 Check [SPEC.md](../SPEC.md) before reusing a source ID, threshold or
-fixture. The two six-area products use different inputs even where the
-area code matches.
+fixture. The public dashboard, sealed trial and offline experiments
+use different rosters. Check the series before comparing coverage.
 
-- For [T6/1](../dashboard-src/), HAZ counts declarations, GEO uses GPR
-  and ENE measures diesel price change. NET has no score. Run
+- For the [T7/1 dashboard](../dashboard-src/), HAZ counts declarations,
+  GEO uses GPR and ENE measures diesel price change. NET has no score.
+  The [builder](../scripts/dashboard.py) joins inpatient occupancy to the
+  same week for the seventh vote, Health. Daily Pulse adds no votes. Run
   `python3 scripts/dashboard.py --check`. A change under `src`, `scripts`,
   `sources`, `methodology` or `ops` can change the page digest. Review
   the inputs and regenerate with `python3 scripts/dashboard.py` when
   needed. Never edit the HTML output by hand. See [publication steps](../docs/dashboard-operations.md).
+- The [T6/1 reliability trial](../DESIGN.md#what-the-prospective-test-can-tell-us)
+  counts only the original six areas at the Friday cutoff. A revised Health
+  reading can change a public score without changing trial coverage.
 - For the [earlier public sample](../docs/validation/resilience.md), use
   `python3 scripts/resilience_dashboard.py --check`. Only three domains
   are public in this sample. Never fill the withheld cells from private data.
